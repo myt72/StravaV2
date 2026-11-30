@@ -162,7 +162,7 @@ function SegmentDetail({ id }) {
 }
 
 export default function Segments({ route }) {
-  const { raw, filtered, excludedSet, watchedSet, toggleWatchSegment } = useAppData();
+  const { raw, filtered, watchedSet, toggleWatchSegment } = useAppData();
   const units = useUnits();
   const [watch, setWatch] = useSessionState("segments:watch", "all");
   const [tries, setTries] = useSessionState("segments:tries", "2");
@@ -187,8 +187,8 @@ export default function Segments({ route }) {
     else window.scrollTo(0, scrollY);
   }, [segmentId]);
   const allRows = useMemo(
-    () => buildSegmentAttempts(raw.segmentData, filtered.activities, excludedSet),
-    [raw.segmentData, filtered.activities, excludedSet]
+    () => buildSegmentAttempts(raw.segmentData, filtered.activities),
+    [raw.segmentData, filtered.activities]
   );
   const years = useMemo(() => [...new Set(allRows.flatMap(row => row.attempts
     .filter(attempt => attempt.date)
@@ -197,13 +197,13 @@ export default function Segments({ route }) {
     const query = search.trim().toLowerCase();
     const bound = (text, scale) => { const n = text.trim() === "" ? NaN : Number(text); return Number.isFinite(n) ? n * scale : null; };
     const distScale = units.metric ? 1000 : M_PER_MI;
-    return filterSegmentRanges(buildSegmentAttempts(raw.segmentData, filtered.activities, excludedSet, { year, weekday, type }), {
+    return filterSegmentRanges(buildSegmentAttempts(raw.segmentData, filtered.activities, null, { year, weekday, type }), {
       minDistance: bound(range.minDist, distScale), maxDistance: bound(range.maxDist, distScale),
       minTime: bound(range.minMin, 60), maxTime: bound(range.maxMin, 60)
     }).filter(row => (!query || row.name.toLowerCase().includes(query))
       && row.attempts.length >= Number(tries)
       && (watch === "all" || (watch === "watching") === watchedSet.has(row.id)));
-  }, [raw.segmentData, filtered.activities, excludedSet, year, weekday, type, search, range, units.metric, tries, watch, watchedSet]);
+  }, [raw.segmentData, filtered.activities, year, weekday, type, search, range, units.metric, tries, watch, watchedSet]);
   const missing = filtered.activities.filter(a => a.sport_type === "Ride" && !Object.hasOwn(raw.segmentData || {}, a.id)).length;
   const columns = [
     { key: "name", label: "Segment", wrap: true, render: row => <a href={`#/segments/${encodeURIComponent(row.id)}`} data-segment-id={row.id} onClick={() => { lastOpened.current = { id: row.id, scrollY: window.scrollY }; }}>{row.name}</a> },
@@ -224,7 +224,7 @@ export default function Segments({ route }) {
     <div hidden={!!segmentId} ref={listRef}><div className="content">
       <PageHead title="Segments">Explore cached attempts, ranked from most to fewest. Use the global Bike filter to compare a particular bike.</PageHead>
       {missing > 0 && <div className="notice" role="status">{comma(missing)} filtered rides have no cached segment data. Attempts may be incomplete; use the PR backfill on the <a href="#/admin">Data page</a>.</div>}
-      <p className="hint">Cached attempts may be incomplete. Year and weekday use the attempt date in your browser’s local time zone. Excluded segments and the global filters apply. Solo versus group rides cannot be filtered because the cache does not contain a reliable classification.</p>
+      <p className="hint">Cached attempts may be incomplete. Year and weekday use the attempt date in your browser’s local time zone. The global filters apply; Records exclusions do not. Solo versus group rides cannot be filtered because the cache does not contain a reliable classification.</p>
       <Card title="Segment attempts">
         <div className="toolbar segment-filters">
           <label>Search <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Segment name" /></label>
