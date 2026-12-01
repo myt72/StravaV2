@@ -5,6 +5,7 @@ import { ordinal } from "../lib/format.js";
 
 /* ---------- icons ---------- */
 const paths = {
+  dashboard: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   overview: "M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z",
   trends: "M3 17l6-6 4 4 8-8M15 7h6v6",
   patterns: "M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
