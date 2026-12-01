@@ -29,11 +29,17 @@ test("calendar periods compare matching previous-year intervals and handle ISO w
   assert.equal(key(normalWeek.previousStart), "2023-1-2");
 });
 
-test("period totals are bounded and calendar and longest rides respect their inputs", () => {
+test("period totals are bounded and longest rides respect their inputs", () => {
   const activities = [ride("2023-12-31", 5000), ride("2024-01-01", 10000), ride("2024-02-01", 20000), ride("2024-02-02", 40000, { sport_type: "Run" }), ride("2023-01-02", 30000)];
   const p = dashboard.dashboardPeriod(new Date(2024, 0, 1), "month");
   assert.equal(dashboard.dashboardTotals(dashboard.inDashboardPeriod(activities, p.start, p.end)).distance, 10000);
-  assert.equal(dashboard.dashboardCalendar(activities, 2024, "count").days.get("2024-02-01"), 1);
   assert.deepEqual(dashboard.dashboardLongestRides(activities, 2024, "year").map(a => a.distance), [20000, 10000]);
   assert.deepEqual(dashboard.dashboardLongestRides(activities, 2024, "winners").map(a => a.distance), [20000, 30000]);
+});
+
+test("annual breakdown selection preserves the year for cross-year weeks", () => {
+  const crossYear = dashboard.dashboardBreakdownDate({ weekStart: "2024-12-30" }, "weekly", 2025);
+  assert.equal(key(crossYear), "2025-1-1");
+  assert.equal(dashboard.dashboardPeriod(crossYear, "week").label, "Week 1, 2025");
+  assert.equal(key(dashboard.dashboardBreakdownDate({ monthKey: "2024-02" }, "monthly", 2024)), "2024-2-1");
 });
