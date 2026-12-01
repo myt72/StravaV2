@@ -1,4 +1,4 @@
-import { getDateKey, getWeekNumber, getWeekStartMonday } from "./format.js";
+import { getWeekNumber, getWeekStartMonday } from "./format.js";
 
 export function filterDashboardActivities(activities, filters, units) {
   const minDistance = filters.minDistance === "" ? null : Number(filters.minDistance);
@@ -68,18 +68,10 @@ export function dashboardTotals(activities) {
   }), { count: 0, distance: 0, moving_time: 0, elevation: 0 });
 }
 
-export function dashboardCalendar(activities, year, metric) {
-  const days = new Map();
-  for (const a of activities) {
-    if (!a.start_date) continue;
-    const date = new Date(a.start_date);
-    if (!Number.isFinite(date.getTime()) || date.getFullYear() !== year) continue;
-    const key = getDateKey(date);
-    const value = metric === "count" ? 1 : Number(a[metric === "elevation" ? "total_elevation_gain" : metric]) || 0;
-    days.set(key, (days.get(key) || 0) + value);
-  }
-  const values = [...days.values()].filter(v => v > 0).sort((a, b) => a - b);
-  return { days, thresholds: [0.25, 0.5, 0.75].map(q => values[Math.min(values.length - 1, Math.floor(q * values.length))] || 0) };
+export function dashboardBreakdownDate(row, breakdown, year) {
+  const date = breakdown === "monthly" ? new Date(`${row.monthKey}-01T00:00:00`) : new Date(`${row.weekStart}T00:00:00`);
+  if (date.getFullYear() < year) date.setFullYear(year, 0, 1);
+  return date;
 }
 
 export function dashboardLongestRides(activities, year, mode) {

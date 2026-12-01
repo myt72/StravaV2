@@ -40,13 +40,15 @@ network, so use a trusted network.
 
 The Dashboard is a separate, responsive activity summary. Its activity type,
 bike, distance and elevation filters apply only on that page; changing units
-clears the numeric ranges. Select a metric to color the calendar, flip through
-years, and select a day to compare its year, quarter, month or ISO week with
-the equivalent period in the previous year. Comparisons use full calendar
-periods, so the current period includes only activities recorded so far. Week
-53 has no comparison when the previous ISO year has only 52 weeks. Streaks
-cover all matching history, and Longest rides can show the selected year's top
-10 or the longest ride in each year.
+clears the numeric ranges. The annual summary compares matching years using the
+selected metric, with monthly, weekly and bike breakdowns for the selected year.
+Select a year or a monthly/weekly breakdown, use the year arrows, or choose a
+date to compare its year, quarter, month or ISO week with the equivalent period
+in the previous year. Comparisons use full calendar periods, so the current
+period includes only activities recorded so far. Week 53 has no comparison
+when the previous ISO year has only 52 weeks. Streaks cover all matching history,
+and Longest rides can show the selected year's top 10 or the longest ride in
+each year.
 
 ## Quick Links
 
