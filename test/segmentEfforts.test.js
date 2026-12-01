@@ -44,10 +44,10 @@ test("batch merges only missing efforts into already-fetched activities, paginat
   assert.equal(synced["9"], undefined);
 });
 
-test("known segment 404 is recorded and skipped without merging partial pages", async () => {
+test("segment 404 is recorded and skipped without merging partial pages", async () => {
   const segmentData = { "1": [] };
   const synced = {};
-  const queue = [{ id: 23885115 }, { id: "7" }];
+  const queue = [{ id: 23885115 }, { id: "8" }, { id: "7" }];
   const calls = [];
   const effort = id => ({ activity: { id: 1 }, segment: { id }, start_date: "d", elapsed_time: 60 });
   const result = await se.runEffortBatch({
@@ -56,15 +56,17 @@ test("known segment 404 is recorded and skipped without merging partial pages", 
       calls.push(`${id}:${page}`);
       if (id === 23885115 && page === 1) return { status: 200, ok: true, json: Array.from({ length: se.PER_PAGE }, () => effort(id)) };
       if (id === 23885115) return { status: 404, ok: false };
+      if (id === "8") return { status: 404, ok: false };
       return { status: 200, ok: true, json: [effort(7)] };
     }
   });
-  assert.deepEqual(result, { checked: 2, added: 1, stopped: null, error: null });
-  assert.deepEqual(calls, ["23885115:1", "23885115:2", "7:1"]);
+  assert.deepEqual(result, { checked: 3, added: 1, stopped: null, error: null });
+  assert.deepEqual(calls, ["23885115:1", "23885115:2", "8:1", "7:1"]);
   assert.deepEqual(segmentData["1"], [norm(effort(7))]);
   assert.deepEqual(synced["23885115"], { checkedAt: "2026-01-01T00:00:00.000Z", status: "skipped", reason: "HTTP 404" });
+  assert.equal(synced["8"].reason, "HTTP 404");
   assert.deepEqual(se.selectEffortsToCheck(queue, synced), []);
-  assert.equal(se.selectEffortsToCheck(queue, synced, { refresh: true }).length, 2);
+  assert.equal(se.selectEffortsToCheck(queue, synced, { refresh: true }).length, 3);
 
   await se.runEffortBatch({
     queue: [queue[0]], segmentData, synced, normalize: norm,
@@ -74,8 +76,8 @@ test("known segment 404 is recorded and skipped without merging partial pages", 
   assert.equal(segmentData["1"].length, 2);
 });
 
-test("other 404s and other errors for the known segment still stop the batch", async () => {
-  for (const [id, status] of [["7", 404], ["23885115", 500], ["23885115", 403]]) {
+test("non-404 errors still stop the batch", async () => {
+  for (const [id, status] of [["7", 500], ["23885115", 403]]) {
     const synced = {};
     const result = await se.runEffortBatch({
       queue: [{ id }, { id: "8" }], segmentData: {}, synced, normalize: norm,
