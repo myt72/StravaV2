@@ -267,6 +267,7 @@ export default function Admin() {
           <div style={{ marginTop: 8 }}>
             <Row label="Status">{effortState}</Row>
             <Row label="Segments checked">{comma(effortDone)} / {comma(effortTotal)}</Row>
+            {!!segmentEffort?.skippedNotFound?.length && <Row label="Skipped (Strava HTTP 404)">{segmentEffort.skippedNotFound.join(", ")}</Row>}
             <Row label="Missing efforts added">{comma(segmentEffort?.totalAdded || 0)}</Row>
             <Row label="Last run">{segmentEffort?.lastRunAt ? formatDateTime(segmentEffort.lastRunAt) : "—"}</Row>
             <Row label="Next retry">{segmentEffort?.nextRetryAt ? formatDateTime(segmentEffort.nextRetryAt) : "—"}</Row>
