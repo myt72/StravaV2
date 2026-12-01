@@ -2067,6 +2067,7 @@ function getSegmentEffortStatus() {
     totalCandidates: candidates.length,
     checked: candidates.length - pending.length,
     remaining: pending.length,
+    skippedNotFound: candidates.filter(c => cache.segmentEffortSync[c.id]?.status === "skipped" && cache.segmentEffortSync[c.id]?.reason === "HTTP 404").map(c => c.id),
     totalAdded: meta.totalAdded || 0,
     addedThisRun: segmentEffortJob.addedThisRun,
     completed: candidates.length > 0 && pending.length === 0,
