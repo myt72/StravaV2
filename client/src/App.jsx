@@ -1,21 +1,38 @@
-import { useEffect } from "react";
+import { Component, lazy, Suspense, useEffect } from "react";
 import { useAppData } from "./context/AppData.jsx";
 import { useRoute } from "./lib/router.js";
 import { useTheme } from "./lib/theme.js";
 import { FilterBar, NAV, navFor, Sidebar, useNavCollapsed } from "./components/Shell.jsx";
 import { StateMessage, ViewSkeleton } from "./components/ui.jsx";
-import Overview from "./views/Overview.jsx";
-import Dashboard from "./views/Dashboard.jsx";
-import Trends from "./views/Trends.jsx";
-import Patterns from "./views/Patterns.jsx";
-import Records from "./views/Records.jsx";
-import Segments from "./views/Segments.jsx";
-import Garage from "./views/Garage.jsx";
-import Activities from "./views/Activities.jsx";
-import Admin from "./views/Admin.jsx";
-import Mdr from "./views/Mdr.jsx";
+const Overview = lazy(() => import("./views/Overview.jsx"));
+const Dashboard = lazy(() => import("./views/Dashboard.jsx"));
+const Trends = lazy(() => import("./views/Trends.jsx"));
+const Patterns = lazy(() => import("./views/Patterns.jsx"));
+const Records = lazy(() => import("./views/Records.jsx"));
+const Segments = lazy(() => import("./views/Segments.jsx"));
+const Garage = lazy(() => import("./views/Garage.jsx"));
+const Activities = lazy(() => import("./views/Activities.jsx"));
+const Admin = lazy(() => import("./views/Admin.jsx"));
+const Mdr = lazy(() => import("./views/Mdr.jsx"));
 
 const VIEWS = { dashboard: Dashboard, overview: Overview, trends: Trends, patterns: Patterns, records: Records, segments: Segments, garage: Garage, activities: Activities, admin: Admin, mdr: Mdr };
+
+class ViewErrorBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed) {
+      return <div className="content"><StateMessage title="Couldn’t load this page" actions={<button type="button" className="btn primary" onClick={() => window.location.reload()}>Reload</button>}>
+        The page could not be loaded. Reload to try again.
+      </StateMessage></div>;
+    }
+    return this.props.children;
+  }
+}
 
 function Gate({ viewId, children }) {
   const { status, error, serverMessage, reload } = useAppData();
@@ -75,11 +92,15 @@ export default function App() {
         {viewId !== "dashboard" && viewId !== "mdr" && !(viewId === "segments" && route.segments[1]) && <FilterBar />}
         <main id="main-content" tabIndex={-1} aria-label={title} style={{ outline: "none" }}>
           <div key={viewId} className="view-enter">
-            {viewId === "mdr" ? <View route={route} /> : (
-              <Gate viewId={viewId}>
-                <View route={route} />
-              </Gate>
-            )}
+            <ViewErrorBoundary>
+              <Suspense fallback={<ViewSkeleton />}>
+                {viewId === "mdr" ? <View route={route} /> : (
+                  <Gate viewId={viewId}>
+                    <View route={route} />
+                  </Gate>
+                )}
+              </Suspense>
+            </ViewErrorBoundary>
           </div>
         </main>
       </div>
