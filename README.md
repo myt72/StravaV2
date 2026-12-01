@@ -36,6 +36,18 @@ address if your server has a different IP. Alternatively, set the
 configuration. The default remains localhost. The server is accessible on the
 network, so use a trusted network.
 
+## Dashboard
+
+The Dashboard is a separate, responsive activity summary. Its activity type,
+bike, distance and elevation filters apply only on that page; changing units
+clears the numeric ranges. Select a metric to color the calendar, flip through
+years, and select a day to compare its year, quarter, month or ISO week with
+the equivalent period in the previous year. Comparisons use full calendar
+periods, so the current period includes only activities recorded so far. Week
+53 has no comparison when the previous ISO year has only 52 weeks. Streaks
+cover all matching history, and Longest rides can show the selected year's top
+10 or the longest ride in each year.
+
 ## Quick Links
 
 Put the sidebar thumbnails in `client/public/quick-links/` (create the folder

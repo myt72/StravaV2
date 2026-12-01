@@ -5,6 +5,7 @@ import { useTheme } from "./lib/theme.js";
 import { FilterBar, NAV, navFor, Sidebar, useNavCollapsed } from "./components/Shell.jsx";
 import { StateMessage, ViewSkeleton } from "./components/ui.jsx";
 import Overview from "./views/Overview.jsx";
+import Dashboard from "./views/Dashboard.jsx";
 import Trends from "./views/Trends.jsx";
 import Patterns from "./views/Patterns.jsx";
 import Records from "./views/Records.jsx";
@@ -14,7 +15,7 @@ import Activities from "./views/Activities.jsx";
 import Admin from "./views/Admin.jsx";
 import Mdr from "./views/Mdr.jsx";
 
-const VIEWS = { overview: Overview, trends: Trends, patterns: Patterns, records: Records, segments: Segments, garage: Garage, activities: Activities, admin: Admin, mdr: Mdr };
+const VIEWS = { dashboard: Dashboard, overview: Overview, trends: Trends, patterns: Patterns, records: Records, segments: Segments, garage: Garage, activities: Activities, admin: Admin, mdr: Mdr };
 
 function Gate({ viewId, children }) {
   const { status, error, serverMessage, reload } = useAppData();
@@ -71,7 +72,7 @@ export default function App() {
       <a className="skip-link" href="#main-content" onClick={e => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to content</a>
       <Sidebar current={viewId} themeState={themeState} collapsed={navCollapsed} onToggleNav={toggleNav} />
       <div className="main">
-        {viewId !== "mdr" && !(viewId === "segments" && route.segments[1]) && <FilterBar />}
+        {viewId !== "dashboard" && viewId !== "mdr" && !(viewId === "segments" && route.segments[1]) && <FilterBar />}
         <main id="main-content" tabIndex={-1} aria-label={title} style={{ outline: "none" }}>
           <div key={viewId} className="view-enter">
             {viewId === "mdr" ? <View route={route} /> : (

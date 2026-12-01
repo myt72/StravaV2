@@ -1,0 +1,39 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+let dashboard, units;
+test.before(async () => {
+  dashboard = await import("../client/src/lib/dashboard.js");
+  units = await import("../client/src/lib/units.js");
+});
+
+const ride = (date, distance, extra = {}) => ({ start_date: `${date}T12:00:00`, sport_type: "Ride", distance, moving_time: 3600, total_elevation_gain: 100, ...extra });
+const key = date => date && `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+
+test("dashboard filters use the chosen display units and intersect all constraints", () => {
+  const activities = [ride("2024-01-01", 10000, { gear_id: "a" }), ride("2024-01-02", 20000, { gear_id: "b" }), ride("2024-01-03", 15000, { gear_id: "a", sport_type: "Run" })];
+  const filters = { type: "Ride", bike: "a", minDistance: "9", maxDistance: "11", minElevation: "90", maxElevation: "110" };
+  assert.deepEqual(dashboard.filterDashboardActivities(activities, filters, units.METRIC), [activities[0]]);
+  assert.equal(dashboard.filterDashboardActivities(activities, filters, units.IMPERIAL).length, 0);
+});
+
+test("calendar periods compare matching previous-year intervals and handle ISO week 53", () => {
+  const month = dashboard.dashboardPeriod(new Date(2024, 1, 29), "month");
+  assert.deepEqual([key(month.start), key(month.end), key(month.previousStart), key(month.previousEnd)], ["2024-2-1", "2024-3-1", "2023-2-1", "2023-3-1"]);
+  const quarter = dashboard.dashboardPeriod(new Date(2024, 10, 5), "quarter");
+  assert.deepEqual([key(quarter.start), key(quarter.end), key(quarter.previousStart)], ["2024-10-1", "2025-1-1", "2023-10-1"]);
+  const week = dashboard.dashboardPeriod(new Date(2021, 0, 1), "week");
+  assert.equal(week.label, "Week 53, 2020");
+  assert.equal(week.previousStart, null);
+  const normalWeek = dashboard.dashboardPeriod(new Date(2024, 0, 3), "week");
+  assert.equal(key(normalWeek.previousStart), "2023-1-2");
+});
+
+test("period totals are bounded and calendar and longest rides respect their inputs", () => {
+  const activities = [ride("2023-12-31", 5000), ride("2024-01-01", 10000), ride("2024-02-01", 20000), ride("2024-02-02", 40000, { sport_type: "Run" }), ride("2023-01-02", 30000)];
+  const p = dashboard.dashboardPeriod(new Date(2024, 0, 1), "month");
+  assert.equal(dashboard.dashboardTotals(dashboard.inDashboardPeriod(activities, p.start, p.end)).distance, 10000);
+  assert.equal(dashboard.dashboardCalendar(activities, 2024, "count").days.get("2024-02-01"), 1);
+  assert.deepEqual(dashboard.dashboardLongestRides(activities, 2024, "year").map(a => a.distance), [20000, 10000]);
+  assert.deepEqual(dashboard.dashboardLongestRides(activities, 2024, "winners").map(a => a.distance), [20000, 30000]);
+});

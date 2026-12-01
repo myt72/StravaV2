@@ -8,6 +8,7 @@ import { useUnits } from "../context/Units.jsx";
 import { Icon } from "./ui.jsx";
 
 export const NAV = [
+  { id: "dashboard", label: "Dashboard" },
   { id: "overview", label: "Overview" },
   { id: "trends", label: "Trends" },
   { id: "patterns", label: "Patterns" },
