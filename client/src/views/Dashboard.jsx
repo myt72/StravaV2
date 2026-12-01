@@ -29,20 +29,22 @@ function AnnualSummary({ activities, segmentData, gearName, metric, year, onSele
   const max = rows.reduce((value, row) => Math.max(value, row[metric]), 0);
   const chosen = annual[year];
   return (
-    <section className="dashboard-panel" aria-labelledby="dashboard-annual-title">
+    <section className="dashboard-panel dashboard-annual" aria-labelledby="dashboard-annual-title">
       <div className="dashboard-section-head">
         <div><span className="dashboard-eyebrow">YOUR STORY, YEAR BY YEAR</span><h2 id="dashboard-annual-title">Annual summary</h2><p>Select a year to explore its details. Bars use the metric selected above.</p></div>
         <div className="dashboard-switch" role="group" aria-label="Sort annual summary"><button type="button" aria-pressed={sort === "recent"} onClick={() => setSort("recent")}>Recent</button><button type="button" aria-pressed={sort === "metric"} onClick={() => setSort("metric")}>Highest metric</button></div>
       </div>
       {rows.length ? <>
-        <div className="dashboard-annual-total"><span>All matching years · {comma(total.count)} {total.count === 1 ? "activity" : "activities"}</span><strong>{formatMetric(metric, total[metric])}</strong></div>
-        <div className="dashboard-annual-list" aria-label="Annual totals">
-          {rows.map(row => <button type="button" key={row.year} className="dashboard-annual-row" aria-pressed={row.year === year} onClick={() => onSelectYear(row.year)}>
-            <span className="dashboard-annual-year">{row.year}</span>
-            <span className="dashboard-annual-bar"><span style={{ width: `${max > 0 ? row[metric] / max * 100 : 0}%` }} /></span>
-            <strong>{formatMetric(metric, row[metric])}</strong>
-            <span className="dashboard-annual-count">{comma(row.count)} {row.count === 1 ? "activity" : "activities"}</span>
-          </button>)}
+        <div className="dashboard-annual-layout">
+        <div className="dashboard-annual-years">
+          <div className="dashboard-annual-total"><span>All matching years · {comma(total.count)} {total.count === 1 ? "activity" : "activities"}</span><strong>{formatMetric(metric, total[metric])}</strong></div>
+          <div className="dashboard-annual-list" aria-label="Annual totals">
+            {rows.map(row => <button type="button" key={row.year} className="dashboard-annual-row" aria-pressed={row.year === year} onClick={() => onSelectYear(row.year)}>
+              <span className="dashboard-annual-year">{row.year}</span>
+              <span className="dashboard-annual-bar"><span style={{ width: `${max > 0 ? row[metric] / max * 100 : 0}%` }} /></span>
+              <span className="dashboard-annual-value"><strong>{formatMetric(metric, row[metric])}</strong><span className="dashboard-annual-count">{comma(row.count)} {row.count === 1 ? "activity" : "activities"}</span></span>
+            </button>)}
+          </div>
         </div>
         <div className="dashboard-annual-detail">
           <div className="dashboard-section-head"><div><span className="dashboard-eyebrow">A CLOSER LOOK</span><h3>{year} in detail</h3></div>
@@ -74,6 +76,7 @@ function AnnualSummary({ activities, segmentData, gearName, metric, year, onSele
               })}
             </div>
           </> : <p className="dashboard-empty">No activities in {year} match your filters. Select another year above.</p>}
+        </div>
         </div>
       </> : <p className="dashboard-empty">No activities match your filters. Adjust the filters to see your annual summary.</p>}
     </section>
