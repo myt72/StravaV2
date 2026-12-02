@@ -59,7 +59,9 @@ does not guarantee how far back data is available. The separate
 metrics and sync progress. Protect that file and your backups as personal
 health data; delete it locally if you want to remove the cached Garmin data.
 
-The original Dashboard shows Garmin totals and per-recorded-day averages for
+Overview shows the Garmin page's nine wellness headline panels above the
+activity calendar, independent of Strava filters. The original Dashboard shows
+Garmin totals and per-recorded-day averages for
 its selected period, independent of activity and bike filters. Optional Garmin
 panels on Patterns and Trends compare daily steps with cached Strava activity
 days and show monthly Garmin totals beside filtered Strava totals. Activity
