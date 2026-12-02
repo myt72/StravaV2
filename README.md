@@ -91,6 +91,12 @@ when the previous ISO year has only 52 weeks. Streaks cover all matching history
 and Longest rides can show the selected year's top 10 or the longest ride in
 each year.
 
+**Dashboard 2** is a separate alternative accessible from the sidebar; the
+original Dashboard remains unchanged. It adds six-year annual sparklines,
+a selectable year timeline, a ride ranking with selectable details, and progress
+to the next 1,000-mile or kilometer milestone across matching activities. Its
+filters and selected period are independent of the original page.
+
 ## Quick Links
 
 Put the sidebar thumbnails in `client/public/quick-links/` (create the folder

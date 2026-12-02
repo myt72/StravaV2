@@ -2,10 +2,11 @@ import { useMemo, useState } from "react";
 import { useAppData } from "../context/AppData.jsx";
 import { useUnits } from "../context/Units.jsx";
 import { buildAnnualBreakdowns, buildAnnualSubRows, buildAnnualTotals, buildKpis } from "../lib/analytics.js";
-import { dashboardBreakdownDate, dashboardLongestRides, dashboardPeriod, dashboardTotals, filterDashboardActivities, inDashboardPeriod } from "../lib/dashboard.js";
+import { dashboardBreakdownDate, dashboardDistanceMilestone, dashboardLongestRides, dashboardPeriod, dashboardTotals, dashboardYearTrend, filterDashboardActivities, inDashboardPeriod } from "../lib/dashboard.js";
 import { comma, formatDate, formatDateRange, formatDurationGrouped, getDateKey } from "../lib/format.js";
 import { ActivityLink } from "../components/ui.jsx";
 import "../styles/dashboard.css";
+import "../styles/dashboard-explore.css";
 
 const EMPTY_FILTERS = { type: "all", bike: "all", minDistance: "", maxDistance: "", minElevation: "", maxElevation: "" };
 const PERIODS = ["year", "quarter", "month", "week"];
@@ -16,7 +17,7 @@ const METRICS = [
   { key: "elevation", label: "Elevation" }
 ];
 
-function AnnualSummary({ activities, segmentData, gearName, metric, year, onSelectYear, onSelectPeriod, formatMetric, units }) {
+function AnnualSummary({ activities, segmentData, gearName, metric, year, onSelectYear, onSelectPeriod, formatMetric, units, explore }) {
   const [breakdown, setBreakdown] = useState("monthly");
   const [sort, setSort] = useState("recent");
   const datedActivities = useMemo(() => activities.filter(a => a.start_date && Number.isFinite(new Date(a.start_date).getTime())), [activities]);
@@ -36,15 +37,21 @@ function AnnualSummary({ activities, segmentData, gearName, metric, year, onSele
       {rows.length ? <>
         <div className="dashboard-annual-layout">
         <div className="dashboard-annual-years">
-          <div className="dashboard-switch dashboard-annual-sort" role="group" aria-label="Sort annual summary"><button type="button" aria-pressed={sort === "recent"} onClick={() => setSort("recent")}>Recent</button><button type="button" aria-pressed={sort === "metric"} onClick={() => setSort("metric")}>Highest metric</button></div>
+          {!explore && <div className="dashboard-switch dashboard-annual-sort" role="group" aria-label="Sort annual summary"><button type="button" aria-pressed={sort === "recent"} onClick={() => setSort("recent")}>Recent</button><button type="button" aria-pressed={sort === "metric"} onClick={() => setSort("metric")}>Highest metric</button></div>}
           <div className="dashboard-annual-total"><span>All matching years · {comma(total.count)} {total.count === 1 ? "activity" : "activities"}</span><strong>{formatMetric(metric, total[metric])}</strong></div>
-          <div className="dashboard-annual-list" aria-label="Annual totals">
+          {explore ? <div className="explore-timeline" role="group" aria-label="Annual timeline, newest first">
+            {rows.map(row => <button type="button" key={row.year} className="explore-year" aria-pressed={row.year === year} onClick={() => onSelectYear(row.year)}>
+              <span className="explore-year-value">{formatMetric(metric, row[metric])}</span>
+              <span className="explore-year-track"><span style={{ height: `${max > 0 ? Math.max(2, row[metric] / max * 100) : 0}%` }} /></span>
+              <strong>{row.year}</strong><small>{comma(row.count)} {row.count === 1 ? "activity" : "activities"}</small>
+            </button>)}
+          </div> : <div className="dashboard-annual-list" aria-label="Annual totals">
             {rows.map(row => <button type="button" key={row.year} className="dashboard-annual-row" aria-pressed={row.year === year} onClick={() => onSelectYear(row.year)}>
               <span className="dashboard-annual-year">{row.year}</span>
               <span className="dashboard-annual-bar"><span style={{ width: `${max > 0 ? row[metric] / max * 100 : 0}%` }} /></span>
               <span className="dashboard-annual-value"><strong>{formatMetric(metric, row[metric])}</strong><span className="dashboard-annual-count">{comma(row.count)} {row.count === 1 ? "activity" : "activities"}</span></span>
             </button>)}
-          </div>
+          </div>}
         </div>
         <div className="dashboard-annual-detail">
           <div className="dashboard-section-head"><div><span className="dashboard-eyebrow">A CLOSER LOOK</span><h3>{year} in detail</h3></div>
@@ -83,7 +90,15 @@ function AnnualSummary({ activities, segmentData, gearName, metric, year, onSele
   );
 }
 
-export default function Dashboard() {
+function Sparkline({ points, metric }) {
+  const max = Math.max(...points.map(point => point[metric]), 0);
+  const path = points.map((point, index) => `${index * 20},${34 - (max > 0 ? point[metric] / max * 28 : 0)}`).join(" ");
+  return <svg className="explore-sparkline" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points={path} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+  </svg>;
+}
+
+export default function Dashboard({ explore = false }) {
   const { raw, activityTypes, bikes, gearName } = useAppData();
   const units = useUnits();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -91,12 +106,17 @@ export default function Dashboard() {
   const [granularity, setGranularity] = useState("year");
   const [metric, setMetric] = useState("distance");
   const [rideMode, setRideMode] = useState("year");
+  const [selectedRide, setSelectedRide] = useState(null);
   const activities = useMemo(() => filterDashboardActivities(raw.activities, filters, units), [raw.activities, filters, units]);
   const period = useMemo(() => dashboardPeriod(anchor, granularity), [anchor, granularity]);
   const current = useMemo(() => dashboardTotals(inDashboardPeriod(activities, period.start, period.end)), [activities, period]);
   const previous = useMemo(() => dashboardTotals(inDashboardPeriod(activities, period.previousStart, period.previousEnd)), [activities, period]);
   const streaks = useMemo(() => buildKpis(activities.filter(a => a.start_date && Number.isFinite(new Date(a.start_date).getTime())), {}), [activities]);
   const rides = useMemo(() => dashboardLongestRides(activities, anchor.getFullYear(), rideMode), [activities, anchor, rideMode]);
+  const trend = useMemo(() => dashboardYearTrend(activities, anchor.getFullYear()), [activities, anchor]);
+  const milestone = useMemo(() => dashboardDistanceMilestone(activities, units), [activities, units]);
+  const rideDetail = rides.find(ride => ride.id === selectedRide) || rides[0];
+  const maxRideDistance = rides.reduce((max, ride) => Math.max(max, ride.distance), 0);
   const { minYear, maxYear } = useMemo(() => raw.activities.reduce((range, a) => {
     if (!a.start_date) return range;
     const y = new Date(a.start_date).getFullYear();
@@ -112,11 +132,11 @@ export default function Dashboard() {
     || (filters.minElevation !== "" && filters.maxElevation !== "" && Number(filters.minElevation) > Number(filters.maxElevation));
 
   return (
-    <div className="dashboard">
+    <div className={`dashboard${explore ? " dashboard-explore" : ""}`}>
       <header className="dashboard-hero">
-        <div><div className="dashboard-eyebrow">YOUR ACTIVITY, IN FOCUS</div><h1>Dashboard<span>.</span></h1>
+        <div><div className="dashboard-eyebrow">YOUR ACTIVITY, IN FOCUS</div><h1>{explore ? "Dashboard 2" : "Dashboard"}<span>.</span></h1>
           <p>Every effort has a story. Explore yours, one period at a time.</p></div>
-        <a href="#/overview" className="dashboard-deep-link">Explore overview <span aria-hidden="true">↗</span></a>
+        <a href={explore ? "#/dashboard" : "#/overview"} className="dashboard-deep-link">{explore ? "Compare original dashboard" : "Explore overview"} <span aria-hidden="true">↗</span></a>
       </header>
 
       <section className="dashboard-filters" aria-label="Dashboard filters">
@@ -145,6 +165,7 @@ export default function Dashboard() {
             return <button type="button" key={key} className="dashboard-metric" data-active={metric === key} aria-pressed={metric === key} onClick={() => setMetric(key)}>
               <span>{label}</span><strong>{formatMetric(key, current[key])}</strong>
               <small>{!period.previousStart ? "No equivalent week last year" : <>{delta === null ? "No previous baseline" : `${delta >= 0 ? "+" : ""}${delta.toFixed(0)}%`} <span>· {formatMetric(key, previous[key])} prior</span></>}</small>
+              {explore && <><Sparkline points={trend} metric={key} /><span className="explore-spark-label">Annual totals · {year - 5}–{year}</span><span className="sr-only">{trend.map(point => `${point.year}: ${formatMetric(key, point[key])}`).join("; ")}</span></>}
             </button>;
           })}
         </div>
@@ -152,21 +173,35 @@ export default function Dashboard() {
       </section>
 
       <AnnualSummary activities={activities} segmentData={raw.segmentData || {}} gearName={gearName} metric={metric} year={year} onSelectYear={selectYear}
-        onSelectPeriod={(date, mode) => { setAnchor(date); setGranularity(mode); }} formatMetric={formatMetric} units={units} />
+        onSelectPeriod={(date, mode) => { setAnchor(date); setGranularity(mode); }} formatMetric={formatMetric} units={units} explore={explore} />
 
       <div className="dashboard-bottom">
         <section className="dashboard-panel" aria-labelledby="dashboard-rides-title">
           <div className="dashboard-section-head"><div><span className="dashboard-eyebrow">GO THE DISTANCE</span><h2 id="dashboard-rides-title">Longest rides</h2><p>Ride activities matching your filters.</p></div>
             <div className="dashboard-switch" role="group" aria-label="Longest rides view"><button type="button" aria-pressed={rideMode === "year"} onClick={() => setRideMode("year")}>{year} top 10</button><button type="button" aria-pressed={rideMode === "winners"} onClick={() => setRideMode("winners")}>By year</button></div></div>
-          {rides.length ? <ol className="dashboard-rides">{rides.map((a, i) => <li key={a.id}><span className="dashboard-rank">{rideMode === "year" ? String(i + 1).padStart(2, "0") : new Date(a.start_date).getFullYear()}</span><div><ActivityLink activity={a} /><small>{formatDate(a.start_date)} · {gearName(a.gear_id)} · {units.fmtElevation(a.total_elevation_gain)}</small></div><strong>{units.fmtDistance(a.distance)}</strong></li>)}</ol> : <p className="dashboard-empty">No rides match this view. Try another year or adjust your filters.</p>}
+          {rides.length ? explore ? <>
+            <ol className="explore-rides">{rides.map((a, i) => <li key={a.id}>
+              <button type="button" className="explore-ride" aria-pressed={rideDetail?.id === a.id} onClick={() => setSelectedRide(a.id)}>
+                <span className="dashboard-rank">{rideMode === "year" ? String(i + 1).padStart(2, "0") : new Date(a.start_date).getFullYear()}</span>
+                <span className="explore-ride-main"><strong>{a.name || a.sport_type}</strong><span className="explore-ride-track"><span style={{ width: `${a.distance / maxRideDistance * 100}%` }} /></span></span>
+                <span>{units.fmtDistance(a.distance)}</span>
+              </button>
+            </li>)}</ol>
+            {rideDetail && <div className="explore-ride-detail"><span className="dashboard-eyebrow">SELECTED RIDE</span><strong><ActivityLink activity={rideDetail} /></strong><span>{formatDate(rideDetail.start_date)} · {gearName(rideDetail.gear_id)} · {units.fmtDistance(rideDetail.distance)} · {units.fmtElevation(rideDetail.total_elevation_gain)} elevation</span></div>}
+          </> : <ol className="dashboard-rides">{rides.map((a, i) => <li key={a.id}><span className="dashboard-rank">{rideMode === "year" ? String(i + 1).padStart(2, "0") : new Date(a.start_date).getFullYear()}</span><div><ActivityLink activity={a} /><small>{formatDate(a.start_date)} · {gearName(a.gear_id)} · {units.fmtElevation(a.total_elevation_gain)}</small></div><strong>{units.fmtDistance(a.distance)}</strong></li>)}</ol> : <p className="dashboard-empty">No rides match this view. Try another year or adjust your filters.</p>}
         </section>
         <section className="dashboard-panel dashboard-streaks" aria-labelledby="dashboard-streaks-title">
           <span className="dashboard-eyebrow">KEEP THE MOMENTUM</span><h2 id="dashboard-streaks-title">Streaks</h2><p>Across all matching activity history.</p>
           <div><span>Longest activity streak</span><strong>{comma(streaks.longestActivityStreak.length)} <small>days</small></strong><small>{formatDateRange(streaks.longestActivityStreak.start, streaks.longestActivityStreak.end)}</small></div>
           <div><span>Longest ride streak</span><strong>{comma(streaks.longestRideStreak.length)} <small>days</small></strong><small>{formatDateRange(streaks.longestRideStreak.start, streaks.longestRideStreak.end)}</small></div>
           <div><span>Current active-week streak</span><strong>{comma(streaks.currentWeekStreak.length)} <small>weeks</small></strong><small>At least one activity per week</small></div>
+          {explore && milestone && <div className="explore-milestone"><span>Next distance milestone</span><strong>{units.fmtDistanceValue(milestone.target, 0)}</strong><small>{units.fmtDistanceValue(milestone.distance, 0)} across matching activities</small><progress max="1" value={milestone.progress} aria-label={`Progress to ${units.fmtDistanceValue(milestone.target, 0)}`} /><small>Progress within the current 1,000 {units.distUnit} interval</small></div>}
         </section>
       </div>
     </div>
   );
+}
+
+export function DashboardExplore() {
+  return <Dashboard explore />;
 }
