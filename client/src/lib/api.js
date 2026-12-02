@@ -67,6 +67,20 @@ export async function runPull(kind) {
   return data;
 }
 
+export async function fetchGarminWellness(statusOnly = false) {
+  const { data } = await request(`/api/garmin-wellness${statusOnly ? "?status=1" : ""}`, undefined, adminFetch);
+  if (data.error) throw new ApiError(data.error);
+  return data;
+}
+
+export async function startGarminWellness(startDate) {
+  const { data } = await request("/api/garmin-wellness/start", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ startDate })
+  }, adminFetch);
+  if (data.error) throw new ApiError(data.error);
+  return data;
+}
+
 export async function fetchPrBackfillStatus() {
   const { data } = await request("/api/pr-backfill/status", undefined, adminFetch);
   return data.prBackfill;

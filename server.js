@@ -3,7 +3,7 @@ const fetch = require("node-fetch");
 const cors = require("cors");
 const fs = require("fs");
 const crypto = require("crypto");
-const { client_id, client_secret, admin_password, redirect_uri, port, bike_types, applyBikeTypes, findUnmatchedBikeTypes } = require("./config");
+const { client_id, client_secret, admin_password, garmin_personal_api_key, redirect_uri, port, bike_types, applyBikeTypes, findUnmatchedBikeTypes } = require("./config");
 const routeMatching = require("./lib/routeMatching");
 const segmentRanks = require("./lib/segmentRanks");
 const segmentDetails = require("./lib/segmentDetails");
@@ -13,6 +13,7 @@ const engagementBackfill = require("./lib/engagementBackfill");
 const photoBackfill = require("./lib/photoBackfill");
 const { findChangedActivities } = require("./lib/activitySync");
 const { stravaActivityId } = require("./lib/stravaIds");
+const { createGarminWellness } = require("./lib/garminWellness");
 
 const app = express();
 app.use(cors());
@@ -22,6 +23,11 @@ let access_token = null;
 let refresh_token = null;
 
 const CACHE_FILE = "./cache.json";
+const garminWellness = createGarminWellness({
+  file: require("path").join(__dirname, "garmin-wellness.json"),
+  apiKey: garmin_personal_api_key,
+  fetch
+});
 
 /* Rate limit tracking */
 let rateLimitRemaining = 600;
@@ -209,6 +215,26 @@ app.use((req, res, next) => {
   res.setHeader("Pragma", "no-cache");
   res.setHeader("Expires", "0");
   next();
+});
+
+app.get("/api/garmin-wellness", requireAdmin, (req, res) => {
+  try {
+    const data = garminWellness.status();
+    if (req.query.status === "1") delete data.days;
+    res.json(data);
+  } catch (error) {
+    console.error("Could not read Garmin wellness cache:", error);
+    res.status(500).json({ error: "Could not read the Garmin wellness cache." });
+  }
+});
+
+app.post("/api/garmin-wellness/start", requireAdmin, (req, res) => {
+  try {
+    const { days, ...status } = garminWellness.start(req.body?.startDate);
+    res.json(status);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
 });
 
 /* ----------------- CACHE ----------------- */

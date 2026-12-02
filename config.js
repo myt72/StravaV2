@@ -1,5 +1,5 @@
 // Settings are read from (in priority order):
-//   1. Environment variables: STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, ADMIN_PASSWORD, PORT, STRAVA_REDIRECT_URI
+//   1. Environment variables: STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, ADMIN_PASSWORD, PORT, STRAVA_REDIRECT_URI, GARMIN_PERSONAL_API_KEY
 //   2. config.local.js (gitignored - copy config.local.example.js to create it)
 // config.local.js is read once at startup: restart the server after editing it.
 // Never put the client secret in this file.
@@ -17,6 +17,7 @@ const port = Number(process.env.PORT || local.port || 5001);
 const client_id = process.env.STRAVA_CLIENT_ID || local.client_id;
 const client_secret = process.env.STRAVA_CLIENT_SECRET || local.client_secret;
 const admin_password = process.env.ADMIN_PASSWORD || local.ADMIN_PASSWORD || "";
+const garmin_personal_api_key = process.env.GARMIN_PERSONAL_API_KEY || local.garmin_personal_api_key || "";
 const redirect_uri = process.env.STRAVA_REDIRECT_URI || local.redirect_uri || `http://localhost:${port}/exchange_token`;
 let redirectUrl;
 try {
@@ -46,6 +47,7 @@ module.exports = {
   client_id,
   client_secret,
   admin_password,
+  garmin_personal_api_key,
   bike_types,
   getBikeType,
   applyBikeTypes,

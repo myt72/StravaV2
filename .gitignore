@@ -7,5 +7,7 @@ config.local.js
 .env
 node_modules/
 cache.json
+garmin-wellness.json
+garmin-wellness.json.tmp
 /calibration/report.latest.json
 client/dist/

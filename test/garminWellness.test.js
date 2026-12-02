@@ -1,0 +1,107 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { createGarminWellness, normalize, validDate } = require("../lib/garminWellness");
+
+const response = (body, status = 200) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  text: async () => body,
+  json: async () => body
+});
+
+async function finished(service) {
+  for (let i = 0; i < 100; i++) {
+    const status = service.status();
+    if (!status.running) return status;
+    await new Promise(resolve => setTimeout(resolve, 5));
+  }
+  throw new Error("Garmin fetch did not finish");
+}
+
+test("Garmin summaries preserve missing metrics, zeros and only requested data", () => {
+  const rows = normalize({ data: [{
+    calendarDate: "2024-01-01",
+    movement: { steps: { value: 0 }, floorsAscended: { value: 2.5 } },
+    intensityMinutes: { moderate: 10, vigorous: 3 },
+    heartRate: { restingValue: 50 }
+  }, { calendarDate: "2024-01-02" }] }, "2024-01-01", "2024-01-31");
+  assert.deepEqual(rows, [
+    { date: "2024-01-01", steps: 0, floors: 2.5, moderate: 10, vigorous: 3 },
+    { date: "2024-01-02", steps: null, floors: null, moderate: null, vigorous: null }
+  ]);
+  assert.equal(validDate("2024-02-30"), false);
+  assert.throws(() => normalize({ data: [ { calendarDate: "2024-01-01" }, { calendarDate: "2024-01-01" } ] }, "2024-01-01", "2024-01-31"), /duplicate/);
+  assert.throws(() => normalize({}, "2024-01-01", "2024-01-31"), /unexpected/);
+});
+
+test("fetch persists successful chunks, resumes after Garmin failure and refreshes on later fetches", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "garmin-wellness-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "wellness.json");
+  let fail = true;
+  const calls = [];
+  const fetch = async (url, options) => {
+    calls.push({ url: String(url), authorization: options.headers.Authorization });
+    if (String(url).includes("personalapitoken")) return response("test-token");
+    const query = new URL(url).searchParams;
+    const start = query.get("startDate");
+    if (start === "2024-02-01" && fail) {
+      fail = false;
+      return response("", 429);
+    }
+    return response({ data: [{ calendarDate: start, movement: { steps: { value: 123 } } }] });
+  };
+  let service = createGarminWellness({ file, apiKey: "test-key", fetch, today: () => "2024-02-03" });
+  assert.throws(() => service.start("2024-02-30"), /valid start date/);
+  service.start("2024-01-01");
+  assert.throws(() => service.start("2024-01-01"), /already running/);
+  let result = await finished(service);
+  assert.match(result.message, /429/);
+  assert.equal(result.sync.nextDate, "2024-02-01");
+  assert.deepEqual(result.days.map(d => d.date), ["2024-01-01"]);
+  service = createGarminWellness({ file, apiKey: "test-key", fetch, today: () => "2024-02-03" });
+  service.start("2024-01-01");
+  result = await finished(service);
+  assert.equal(result.sync.nextDate, "2024-02-04");
+  assert.deepEqual(result.days.map(d => d.date), ["2024-01-01", "2024-02-01"]);
+  assert.equal(calls.filter(c => c.url.includes("startDate=2024-01-01")).length, 1);
+  assert.equal(calls[0].authorization, "ApiKey test-key");
+  assert.equal(calls[1].authorization, "Bearer test-token");
+  assert.doesNotMatch(fs.readFileSync(file, "utf8"), /test-key|test-token/);
+  service.start("2024-01-01");
+  await finished(service);
+  assert.equal(calls.filter(c => c.url.includes("startDate=2024-01-01")).length, 2);
+});
+
+test("Garmin configuration and authentication errors are explicit and leave no credentials in the cache", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "garmin-auth-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "wellness.json");
+  const fetch = async () => response("private response", 401);
+  const missing = createGarminWellness({ file, apiKey: "", fetch, today: () => "2024-01-01" });
+  assert.throws(() => missing.start("2024-01-01"), /Configure/);
+  const service = createGarminWellness({ file, apiKey: "secret", fetch, today: () => "2024-01-01" });
+  service.start("2024-01-01");
+  const status = await finished(service);
+  assert.match(status.message, /HTTP 401/);
+  assert.doesNotMatch(status.message, /secret|private response/);
+  assert.doesNotMatch(fs.readFileSync(file, "utf8"), /secret|private response/);
+  assert.equal(status.sync.nextDate, "2024-01-01");
+});
+
+test("wellness aggregation groups calendar weeks across years and tracks missing values", async () => {
+  const { aggregateGarminWellness } = await import("../client/src/lib/garminWellness.js");
+  const days = [
+    { date: "2024-12-30", steps: 100, floors: null, moderate: 10, vigorous: 5 },
+    { date: "2025-01-01", steps: 0, floors: 2, moderate: null, vigorous: 1 }
+  ];
+  assert.deepEqual(aggregateGarminWellness(days, "week"), [{
+    key: "2024-12-30", days: 2, steps: 100, floors: 2, intensity: 20,
+    counts: { steps: 2, floors: 1, intensity: 1 }
+  }]);
+  assert.deepEqual(aggregateGarminWellness(days, "year").map(r => r.key), ["2025", "2024"]);
+  assert.deepEqual(aggregateGarminWellness(days, "month").map(r => r.key), ["2025-01", "2024-12"]);
+});
