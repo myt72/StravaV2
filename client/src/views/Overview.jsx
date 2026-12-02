@@ -8,6 +8,9 @@ import { usePersistentState } from "../lib/storage.js";
 import { ActivityLink, Card, Empty, PageHead, Segmented } from "../components/ui.jsx";
 import Heatmap from "../components/Heatmap.jsx";
 import PeriodGrid from "../components/PeriodGrid.jsx";
+import { GarminData } from "../components/GarminContext.jsx";
+import GarminHighlights from "../components/GarminHighlights.jsx";
+import { summarizeGarminWellness } from "../lib/garminWellness.js";
 
 export const METRIC_OPTIONS = [
   { value: "distance", label: "Distance" },
@@ -31,6 +34,19 @@ const Delta = ({ value }) => (
   value == null ? <span className="muted">n/a</span> :
   <span className={value >= 0 ? "positive" : "negative"}>{value >= 0 ? "▲ +" : "▼ "}{value.toFixed(0)}%</span>
 );
+
+function OverviewGarminHighlights({ days }) {
+  const summary = useMemo(() => summarizeGarminWellness(days), [days]);
+  return summary ? <GarminHighlights summary={summary} /> : <p className="muted">No Garmin wellness data from 2024 onward has been fetched yet.</p>;
+}
+
+function OverviewGarmin() {
+  return <section aria-labelledby="overview-garmin-heading">
+    <h2 id="overview-garmin-heading">Garmin wellness</h2>
+    <p className="hint">All cached wellness data from 2024 onward, independent of Strava filters. <a href="#/garmin">Open Garmin</a></p>
+    <GarminData>{days => <OverviewGarminHighlights days={days} />}</GarminData>
+  </section>;
+}
 
 export default function Overview() {
   const { filtered, insights, primaryMetric, setPrimaryMetric, gearName } = useAppData();
@@ -63,7 +79,7 @@ export default function Overview() {
   ];
 
   if (!activities.length) {
-    return <div className="content"><PageHead title="Overview" /><Empty>No activities match the current filters.</Empty></div>;
+    return <div className="content"><PageHead title="Overview" /><Empty>No activities match the current filters.</Empty><OverviewGarmin /></div>;
   }
 
   return (
@@ -129,6 +145,8 @@ export default function Overview() {
           <p className="hint" style={{ marginTop: 0 }}>{formatDateRange(kpis.longestOffBikeStreak.start, kpis.longestOffBikeStreak.end)}</p>
         </Card>
       </div>
+
+      <OverviewGarmin />
 
       <Card title={`Activity calendar · ${METRICS[primaryMetric].label.toLowerCase()}`}
         right={<Segmented label="Calendar granularity" value={granularity} options={GRANULARITY_OPTIONS} onChange={setGranularity} />}>

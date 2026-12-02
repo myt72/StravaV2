@@ -16,7 +16,7 @@ function hasSavedPassword() {
   try { return Boolean(localStorage.getItem("adminPw")); } catch { return false; }
 }
 
-function GarminData({ children }) {
+export function GarminData({ children }) {
   const [attempt, setAttempt] = useState(() => hasSavedPassword() ? 1 : 0);
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
