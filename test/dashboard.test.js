@@ -43,3 +43,19 @@ test("annual breakdown selection preserves the year for cross-year weeks", () =>
   assert.equal(dashboard.dashboardPeriod(crossYear, "week").label, "Week 1, 2025");
   assert.equal(key(dashboard.dashboardBreakdownDate({ monthKey: "2024-02" }, "monthly", 2024)), "2024-2-1");
 });
+
+test("dashboard 2 annual trends include empty years and respect the selected year", () => {
+  const rows = dashboard.dashboardYearTrend([ride("2019-01-01", 100), ride("2022-05-01", 12000), ride("2024-01-01", 20000), ride("2025-01-01", 5000)], 2024);
+  assert.deepEqual(rows.map(row => row.year), [2019, 2020, 2021, 2022, 2023, 2024]);
+  assert.deepEqual(rows.map(row => row.distance), [100, 0, 0, 12000, 0, 20000]);
+});
+
+test("dashboard 2 milestone measures progress in the displayed unit", () => {
+  assert.equal(dashboard.dashboardDistanceMilestone([], units.METRIC), null);
+  const metric = dashboard.dashboardDistanceMilestone([ride("2024-01-01", 1250000)], units.METRIC);
+  assert.deepEqual(metric, { distance: 1250, target: 2000, progress: 0.25 });
+  const exact = dashboard.dashboardDistanceMilestone([ride("2024-01-01", 1000000)], units.METRIC);
+  assert.equal(exact.target, 2000);
+  assert.equal(exact.progress, 0);
+  assert.equal(dashboard.dashboardDistanceMilestone([ride("2024-01-01", 1609340)], units.IMPERIAL).target, 2000);
+});

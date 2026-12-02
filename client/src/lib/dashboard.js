@@ -68,6 +68,29 @@ export function dashboardTotals(activities) {
   }), { count: 0, distance: 0, moving_time: 0, elevation: 0 });
 }
 
+// Six calendar years ending in the selected year, including years with no activity.
+export function dashboardYearTrend(activities, year) {
+  const totals = new Map();
+  for (const activity of activities) {
+    if (!activity.start_date) continue;
+    const y = new Date(activity.start_date).getFullYear();
+    if (!Number.isFinite(y) || y < year - 5 || y > year) continue;
+    if (!totals.has(y)) totals.set(y, []);
+    totals.get(y).push(activity);
+  }
+  return Array.from({ length: 6 }, (_, index) => {
+    const y = year - 5 + index;
+    return { year: y, ...dashboardTotals(totals.get(y) || []) };
+  });
+}
+
+export function dashboardDistanceMilestone(activities, units) {
+  const distance = units.distance(dashboardTotals(activities).distance);
+  if (!(distance > 0) || !Number.isFinite(distance)) return null;
+  const target = (Math.floor(distance / 1000) + 1) * 1000;
+  return { distance, target, progress: (distance - (target - 1000)) / 1000 };
+}
+
 export function dashboardBreakdownDate(row, breakdown, year) {
   const date = breakdown === "monthly" ? new Date(`${row.monthKey}-01T00:00:00`) : new Date(`${row.weekStart}T00:00:00`);
   if (date.getFullYear() < year) date.setFullYear(year, 0, 1);

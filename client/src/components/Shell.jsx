@@ -9,6 +9,7 @@ import { Icon } from "./ui.jsx";
 
 export const NAV = [
   { id: "dashboard", label: "Dashboard" },
+  { id: "dashboard-explore", label: "Dashboard 2" },
   { id: "overview", label: "Overview" },
   { id: "trends", label: "Trends" },
   { id: "patterns", label: "Patterns" },
