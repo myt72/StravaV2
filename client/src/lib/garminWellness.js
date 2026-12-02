@@ -1,3 +1,5 @@
+import { getDateKey } from "./format.js";
+
 function weekStart(date) {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
@@ -39,6 +41,55 @@ export function aggregateGarminWellness(days, period) {
 export const METRICS = ["steps", "floors", "intensity"];
 export const STEP_GOAL = 10000;
 export const WEEKLY_INTENSITY_GOAL = 150;
+
+export function garminDaysInPeriod(days, start, end) {
+  const first = getDateKey(start), last = getDateKey(end);
+  return days.filter(day => day.date >= `${GARMIN_FIRST_YEAR}-01-01` && day.date >= first && day.date < last);
+}
+
+export function garminPeriodTotals(days) {
+  const rows = aggregateGarminWellness(days, "day");
+  const result = { days: rows.length, counts: { steps: 0, floors: 0, intensity: 0 }, steps: null, floors: null, intensity: null };
+  for (const row of rows) {
+    for (const metric of METRICS) {
+      if (row[metric] == null) continue;
+      result[metric] = (result[metric] ?? 0) + row[metric];
+      result.counts[metric]++;
+    }
+  }
+  return result;
+}
+
+export function activityDateKey(activity) {
+  const value = activity?.start_date;
+  if (!value || !Number.isFinite(new Date(value).getTime())) return null;
+  return getDateKey(value);
+}
+
+export function garminActivityDayComparison(days, activities) {
+  const activityDays = new Set(activities.map(activityDateKey).filter(Boolean));
+  const groups = [{ key: "activity", label: "With a Strava activity", total: 0, count: 0 }, { key: "none", label: "Without a Strava activity", total: 0, count: 0 }];
+  for (const day of days) {
+    if (day.date < `${GARMIN_FIRST_YEAR}-01-01` || typeof day.steps !== "number" || !Number.isFinite(day.steps)) continue;
+    const group = groups[activityDays.has(day.date) ? 0 : 1];
+    group.total += day.steps;
+    group.count++;
+  }
+  return groups.map(group => ({ ...group, average: group.count ? group.total / group.count : null }));
+}
+
+export function garminMonthlyComparison(days, activities) {
+  const rows = new Map(aggregateGarminWellness(days, "month").map(row => [row.key, { ...row, activityCount: 0, distance: 0 }]));
+  for (const activity of activities) {
+    const key = activityDateKey(activity)?.slice(0, 7);
+    if (!key || key < `${GARMIN_FIRST_YEAR}-01`) continue;
+    if (!rows.has(key)) rows.set(key, { key, steps: null, floors: null, intensity: null, counts: { steps: 0, floors: 0, intensity: 0 }, days: 0, activityCount: 0, distance: 0 });
+    const row = rows.get(key);
+    row.activityCount++;
+    row.distance += Number(activity.distance) || 0;
+  }
+  return [...rows.values()].sort((a, b) => b.key.localeCompare(a.key));
+}
 
 // Key of the highest value per metric among rows, using totals or per-day averages.
 export function bestPeriods(rows, basis = "total") {

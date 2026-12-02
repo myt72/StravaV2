@@ -9,6 +9,7 @@ import { useUnits } from "../context/Units.jsx";
 import { M_PER_MI } from "../lib/units.js";
 import { Card, Chip, DataTable, Drawer, PageHead } from "../components/ui.jsx";
 import ActivityVideos from "../components/ActivityVideos.jsx";
+import { ActivityGarmin } from "../components/GarminContext.jsx";
 
 function FeaturedActivities({ activities, gearName, open }) {
   const units = useUnits();
@@ -65,6 +66,7 @@ function ActivityDrawer({ activity, efforts, gearName, onClose }) {
           <><dt>Avg speed</dt><dd className="num">{units.fmtSpeed((activity.distance / M_PER_MI) / (activity.moving_time / 3600))}</dd></>
         )}
       </dl>
+      <ActivityGarmin activity={activity} />
       {isValidHttpUrl(activity.url) && (
         <a className="btn primary" href={activity.url} target="_blank" rel="noopener noreferrer">View on Strava</a>
       )}
