@@ -3,6 +3,7 @@ import { SEGMENT_RANKINGS_ENABLED } from "../lib/features.js";
 import { isBackfillActive, useAppData } from "../context/AppData.jsx";
 import { comma, formatDateTime } from "../lib/format.js";
 import { Card, ConfirmDialog, PageHead } from "../components/ui.jsx";
+import GarminFetch from "../components/GarminFetch.jsx";
 
 function Row({ label, children }) {
   return <div className="stat-row"><span className="muted">{label}</span><span className="num">{children}</span></div>;
@@ -84,6 +85,8 @@ export default function Admin() {
       <PageHead title="Data & Admin">Refresh your data from Strava and manage the PR / segment backfill. These actions use your Strava rate limit.</PageHead>
 
       {notice && <div className={`notice ${notice.type}`} role="status" aria-live="polite">{notice.text}</div>}
+
+      <GarminFetch />
 
       <div className="grid two">
         <Card title="Pull data from Strava">

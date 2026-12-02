@@ -36,6 +36,40 @@ address if your server has a different IP. Alternatively, set the
 configuration. The default remains localhost. The server is accessible on the
 network, so use a trusted network.
 
+## Garmin wellness
+
+The optional Garmin Connect Personal API integration fetches **daily steps,
+floors climbed and intensity minutes**, not Garmin activities. Create a key at
+[Garmin Connect Personal API keys](https://connect.garmin.com/app/settings/personalApiToken)
+while signed in. Garmin displays it only once and lets you choose its expiry;
+replace it when it expires. Set `GARMIN_PERSONAL_API_KEY` on the server or add
+`garmin_personal_api_key` to the gitignored `config.local.js`, then restart the
+server. No Garmin username, password, client ID or client secret is needed.
+Keep the key private; never paste it into the app or commit it. The server
+exchanges it for a short-lived access token kept only in memory.
+If you change to a different Garmin account, delete the existing wellness cache
+before fetching so the two accounts' data cannot be combined.
+
+On **Data & Admin**, choose the earliest date to import and select **Fetch
+Garmin wellness**. The job fetches through today in date ranges and saves each
+successful range. If interrupted or rate limited, use the same start date to
+resume; after completion, fetching again refreshes the selected range. Garmin
+does not guarantee how far back data is available. The separate
+`garmin-wellness.json` cache is gitignored and contains only these requested
+metrics and sync progress. Protect that file and your backups as personal
+health data; delete it locally if you want to remove the cached Garmin data.
+
+On **Trends**, load Garmin wellness to view yearly, monthly, Monday-start
+weekly or daily totals. Vigorous minutes count twice in the intensity total.
+Garmin values are independent of Strava filters; missing values are not zero,
+and partial periods and days without returned data can make comparisons
+incomplete. The panel reports per-metric coverage among days Garmin returned.
+Both fetching and reading this data require the Data & Admin password. The
+app's existing password is stored in the browser, and the server uses HTTP and
+listens on the network; use only a trusted network and protect the server,
+browser and cache. See [Garmin's Personal API FAQ](https://developer.garmin.com/gc-developer-program/personal/personal-faq/)
+for key management and expiry.
+
 ## Dashboard
 
 The Dashboard is a separate, responsive activity summary. Its activity type,
