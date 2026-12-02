@@ -247,8 +247,8 @@ function RouteThumb({ polyline, name }) {
   );
 }
 
-function MatchedRides() {
-  const { raw, filtered, excludedSet, status } = useAppData();
+export function MatchedRides() {
+  const { raw, filtered, status } = useAppData();
   const units = useUnits();
   const [savedLimit, setLimit] = usePersistentState("matchedLimit", 25);
   const limit = normalizeMatchedLimit(savedLimit);
@@ -290,8 +290,8 @@ function MatchedRides() {
 
   const coverage = useMemo(() => buildGeoCoverage(raw?.activities), [raw]);
   const consistencyRows = useMemo(() => (
-    consistency ? buildSegmentConsistency(raw?.segmentData, filtered.activities, excludedSet, { limit }) : []
-  ), [consistency, raw, filtered.activities, excludedSet, limit]);
+    consistency ? buildSegmentConsistency(raw?.segmentData, filtered.activities, null, { limit }) : []
+  ), [consistency, raw, filtered.activities, limit]);
   const consistencyColumns = [
     { key: "rank", label: "#", sortable: false, render: r => consistencyRows.indexOf(r) + 1 },
     { key: "name", label: "Segment", wrap: true, render: r => <a href={getStravaSegmentUrl(r.segmentId)} target="_blank" rel="noopener noreferrer">{r.name}</a> },
@@ -304,14 +304,14 @@ function MatchedRides() {
   ];
   const gearLabel = gid => getGearName(raw?.gearDetails, gid);
   const bikeCmpData = useMemo(() => (
-    bikeCmp ? buildSegmentBikeComparison(raw?.segmentData, filtered.activities, excludedSet, { limit }) : null
-  ), [bikeCmp, raw, filtered.activities, excludedSet, limit]);
+    bikeCmp ? buildSegmentBikeComparison(raw?.segmentData, filtered.activities, null, { limit }) : null
+  ), [bikeCmp, raw, filtered.activities, limit]);
   const speedData = useMemo(() => {
     if (!bikeSpeed) return null;
     return kind === "routes"
       ? buildRouteBikeSpeed(raw?.routeClusters, filtered.activities, { limit, basis: speedBasis })
-      : buildSegmentBikeSpeed(raw?.segmentData, filtered.activities, excludedSet, { limit, basis: speedBasis });
-  }, [bikeSpeed, kind, raw, filtered.activities, excludedSet, limit, speedBasis]);
+      : buildSegmentBikeSpeed(raw?.segmentData, filtered.activities, null, { limit, basis: speedBasis });
+  }, [bikeSpeed, kind, raw, filtered.activities, limit, speedBasis]);
   const none = () => null;
   const bikeCmpColumns = (() => {
     if (!bikeCmpData) return [];
@@ -378,8 +378,8 @@ function MatchedRides() {
   const rows = useMemo(() => (
     kind === "routes"
       ? buildRouteLeaderboard(raw?.routeClusters, filtered.activities, opts)
-      : buildSegmentLeaderboard(raw?.segmentData, filtered.activities, excludedSet, opts)
-  ), [kind, raw, filtered.activities, excludedSet, opts]);
+      : buildSegmentLeaderboard(raw?.segmentData, filtered.activities, null, opts)
+  ), [kind, raw, filtered.activities, opts]);
   const toggle = key => setOpen(prev => {
     const next = new Set(prev);
     if (next.has(key)) next.delete(key); else next.add(key);
@@ -508,6 +508,7 @@ function MatchedRides() {
       <p className="hint">
         Routes are matched from GPS summaries (start/finish, Hausdorff, DTW, overlap and, for rides, shared segments); reversed rides count as a different route.
         Rides, and Walks + Hikes, are matched separately. Counts follow the global filters above, including the activity type. Expand a row to see its rides.
+        {kind === "segments" && " Excluded segments are included in this panel."}
         {bikeCmp && " By bike shows your fastest time per bike on segments ridden on 2+ bikes (up to six bikes shown). Wind, group rides and e-bikes affect fairness; bikes with few efforts are less reliable."}
         {bikeSpeed && ` Bike speed compares bikes on the same ${kind === "routes" ? "route" : "segment"}; expand a row to see only the bikes that rode it. Average speed = total distance / total time; fastest speed = the fastest single ${kind === "routes" ? "ride" : "effort"}. Average time = total time / rides; fastest time = the quickest single effort. Rank by sets the ranking basis (★), fastest bike, difference and index. Average bases need ${MIN_RIDES_PER_BIKE}+ rides per bike; “1 ride - not ranked” means the bike needs more rides to qualify for averages. Fastest bases need one. Wind, group rides, e-bikes and few shared rides can skew results.`}
         {bikeSpeed && kind === "routes" && timeBasis && " Time comparisons on route clusters can be unfair because rides may differ by about 10% in distance; speed is the fairer basis for routes."}
