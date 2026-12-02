@@ -59,8 +59,12 @@ does not guarantee how far back data is available. The separate
 metrics and sync progress. Protect that file and your backups as personal
 health data; delete it locally if you want to remove the cached Garmin data.
 
-On **Trends**, load Garmin wellness to view yearly, monthly, Monday-start
-weekly or daily totals. Vigorous minutes count twice in the intensity total.
+On **Trends**, cached Garmin wellness loads automatically to show yearly,
+monthly, Monday-start weekly or daily totals. The app asks for the Data & Admin
+password if it is not already saved in the browser. Refreshing Garmin data from
+the server remains a separate action on Data & Admin. Vigorous minutes count
+twice in the intensity total.
+Dates are displayed as day/month/year (monthly totals as month/year).
 Garmin values are independent of Strava filters; missing values are not zero,
 and partial periods and days without returned data can make comparisons
 incomplete. The panel reports per-metric coverage among days Garmin returned.

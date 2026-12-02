@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchGarminWellness, startGarminWellness } from "../lib/api.js";
 import { Card } from "./ui.jsx";
+import { formatGarminPeriod } from "../lib/garminWellness.js";
 
 export default function GarminFetch() {
   const [status, setStatus] = useState(null);
@@ -48,8 +49,8 @@ export default function GarminFetch() {
         {status?.running || starting ? "Fetching…" : "Fetch Garmin wellness"}
       </button>
     </div>
-    {status?.message && <p className="hint" role="status">{status.message}</p>}
-    {status?.sync && <p className="hint">Requested {status.sync.startDate} through {status.sync.endDate}. {status.sync.nextDate <= status.sync.endDate ? `Next date: ${status.sync.nextDate}. Retry with the same start date to resume.` : "Fetch complete."} {status.sync.lastUpdated && `Last saved: ${new Date(status.sync.lastUpdated).toLocaleString()}.`}</p>}
+    {status?.message && <p className="hint" role="status">{status.message.replace(/\b\d{4}-\d{2}-\d{2}\b/g, formatGarminPeriod)}</p>}
+    {status?.sync && <p className="hint">Requested {formatGarminPeriod(status.sync.startDate)} through {formatGarminPeriod(status.sync.endDate)}. {status.sync.nextDate <= status.sync.endDate ? `Next date: ${formatGarminPeriod(status.sync.nextDate)}. Retry with the same start date to resume.` : "Fetch complete."} {status.sync.lastUpdated && `Last saved: ${new Date(status.sync.lastUpdated).toLocaleString("en-GB")}.`}</p>}
     {error && <p className="notice error" role="alert">{error}</p>}
   </Card>;
 }

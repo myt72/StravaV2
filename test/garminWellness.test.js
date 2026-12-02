@@ -105,3 +105,10 @@ test("wellness aggregation groups calendar weeks across years and tracks missing
   assert.deepEqual(aggregateGarminWellness(days, "year").map(r => r.key), ["2025", "2024"]);
   assert.deepEqual(aggregateGarminWellness(days, "month").map(r => r.key), ["2025-01", "2024-12"]);
 });
+
+test("Garmin period labels display day first without changing sort keys", async () => {
+  const { formatGarminPeriod } = await import("../client/src/lib/garminWellness.js");
+  assert.equal(formatGarminPeriod("2024-12-30"), "30/12/2024");
+  assert.equal(formatGarminPeriod("2024-12"), "12/2024");
+  assert.equal(formatGarminPeriod("2024"), "2024");
+});
