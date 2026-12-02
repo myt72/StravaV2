@@ -106,9 +106,24 @@ test("wellness aggregation groups calendar weeks across years and tracks missing
   assert.deepEqual(aggregateGarminWellness(days, "month").map(r => r.key), ["2025-01", "2024-12"]);
 });
 
-test("Garmin period labels display day first without changing sort keys", async () => {
+test("Garmin period labels display month first without changing sort keys", async () => {
   const { formatGarminPeriod } = await import("../client/src/lib/garminWellness.js");
-  assert.equal(formatGarminPeriod("2024-12-30"), "30/12/2024");
+  assert.equal(formatGarminPeriod("2024-12-30"), "12/30/2024");
   assert.equal(formatGarminPeriod("2024-12"), "12/2024");
   assert.equal(formatGarminPeriod("2024"), "2024");
+});
+
+test("rolling 12-month Garmin totals start after a full year and ignore pre-2024 data", async () => {
+  const { buildGarminRolling, aggregateGarminWellness } = await import("../client/src/lib/garminWellness.js");
+  const days = [{ date: "2023-12-31", steps: 999, floors: 9, moderate: 1, vigorous: 1 }];
+  for (let m = 1; m <= 13; m++) {
+    const date = m <= 12 ? `2024-${String(m).padStart(2, "0")}-01` : "2025-01-01";
+    days.push({ date, steps: 100, floors: 1, moderate: 10, vigorous: 5 });
+  }
+  const rolling = buildGarminRolling(days);
+  assert.deepEqual(rolling.map(r => r.label), ["12/2024", "01/2025"]);
+  assert.equal(rolling[0].steps, 1200);
+  assert.equal(rolling[1].steps, 1200);
+  assert.equal(rolling[0].intensity, 240);
+  assert.deepEqual(aggregateGarminWellness(days, "year").map(r => r.key), ["2025", "2024"]);
 });
