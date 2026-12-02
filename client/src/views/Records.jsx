@@ -22,7 +22,6 @@ const TABS = [
 
 const RECORD_SECTIONS = [
   { id: "bikes", title: "Bikes" },
-  { id: "weeks", title: "Biggest weeks" },
   { id: "activities", title: "Activities" }
 ];
 
@@ -40,7 +39,7 @@ function buildRecordCards(h, gearName, units) {
     bike("bikes", "longestused", "Longest-used bike", h.longestUsedBike, h.longestUsedBike && formatYearsBetween(h.longestUsedBike.firstRide, h.longestUsedBike.lastRide),
       h.longestUsedBike ? `${formatDate(h.longestUsedBike.firstRide)} – ${formatDate(h.longestUsedBike.lastRide)}` : ""),
     bike("weeks", "mileweek", "Biggest mileage week", h.biggestMileageWeekBike, h.biggestMileageWeekBike && units.fmtDistance(h.biggestMileageWeekBike.distance), h.biggestMileageWeekBike?.label, true),
-    bike("weeks", "climbweek", "Biggest climbing week", h.biggestClimbingWeekBike, h.biggestClimbingWeekBike && units.fmtElevation(h.biggestClimbingWeekBike.elevation), h.biggestClimbingWeekBike?.label),
+    bike("activities", "climbweek", "Biggest climbing week", h.biggestClimbingWeekBike, h.biggestClimbingWeekBike && units.fmtElevation(h.biggestClimbingWeekBike.elevation), h.biggestClimbingWeekBike?.label),
     act("longest", "Longest single activity", h.longestActivity, h.longestActivity && units.fmtDistance(h.longestActivity.distance || 0), true),
     act("elevation", "Most elevation in a single activity", h.highestElevationActivity, h.highestElevationActivity && units.fmtElevation(h.highestElevationActivity.total_elevation_gain || 0)),
     act("time", "Longest activity time", h.longestMovingTimeActivity, h.longestMovingTimeActivity && formatDuration(h.longestMovingTimeActivity.moving_time || 0)),
@@ -255,12 +254,10 @@ export default function Records() {
       )}
 
       {tab === "records" && <>
-        <RecordsLongestRides activities={filtered.activities} gearName={gearName} units={units} search={search} />
-        {(
-        records.length ? (
+        {records.length ? (
           <RecordsOverview records={records} />
-        ) : <Empty>No records match.</Empty>
-        )}
+        ) : <Empty>No records match.</Empty>}
+        <RecordsLongestRides activities={filtered.activities} gearName={gearName} units={units} search={search} />
       </>}
 
       {tab === "summary" && (
