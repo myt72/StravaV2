@@ -41,7 +41,7 @@ export default function GarminFetch() {
   }
 
   return <Card title="Garmin wellness fetch">
-    <p className="small muted">Fetch daily steps, floors climbed and intensity minutes, not Garmin activities. Choose the earliest date to import. See Trends for the results.</p>
+    <p className="small muted">Fetch daily steps, floors climbed and intensity minutes, not Garmin activities. Choose the earliest date to import. See the Garmin page for the results.</p>
     {!status?.configured && status && <p className="notice">Configure a Garmin Personal API key on the server and restart it. See the setup instructions in the README.</p>}
     <div className="toolbar">
       <label>Start date <input type="date" value={startDate} onChange={event => setStartDate(event.target.value)} /></label>

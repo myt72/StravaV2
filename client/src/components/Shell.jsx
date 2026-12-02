@@ -16,6 +16,7 @@ export const NAV = [
   { id: "segments", label: "Segments" },
   { id: "garage", label: "Garage" },
   { id: "activities", label: "Activities" },
+  { id: "garmin", label: "Garmin" },
   { id: "admin", label: "Data" },
   { id: "mdr", label: "Macrodata Refinement", themeId: "severance" }
 ];

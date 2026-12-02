@@ -8,7 +8,6 @@ import { navigate } from "../lib/router.js";
 import { readStored, usePersistentState } from "../lib/storage.js";
 import EngagementPanel from "./EngagementPanel.jsx";
 import { RideProgressPanels } from "../components/RidePanels.jsx";
-import GarminTrends from "../components/GarminTrends.jsx";
 import { Card, ChartTip, Chip, DataTable, Empty, PageHead, Segmented, YoyTip } from "../components/ui.jsx";
 
 const OPTIONS = [
@@ -219,7 +218,6 @@ export default function Trends() {
           <EngagementPanel activities={activities} gearName={gearName} snapshots={raw?.athleteSnapshots} />
         </>
       )}
-      <GarminTrends />
     </div>
   );
 }

@@ -13,6 +13,7 @@ const paths = {
   segments: "M4 19l5-6 4 3 7-11M16 5h4v4",
   garage: "M5 17a3 3 0 100-.01M19 17a3 3 0 100-.01M5 17l5-9h5l4 9M10 8l3 5h6",
   activities: "M4 6h16M4 12h16M4 18h10",
+  garmin: "M3 12h4l2-6 4 12 2-6h6",
   admin: "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z",
   mdr: "M3 4h18v16H3zM3 9h18M3 14h18M9 4v16M15 4v16",
   menu: "M3 6h18M3 12h18M3 18h18",
@@ -185,7 +186,7 @@ export function DataTable({ columns, rows, rowKey, initialSort, sort: controlled
         onClick={onRowClick && !pinned ? () => onRowClick(row) : undefined}>
         {expand?.position === "start" && expandCell}
         {columns.map(c => (
-          <td key={c.key} className={`${c.align === "r" ? "r num" : ""} ${c.wrap ? "wrap" : ""}`}>
+          <td key={c.key} className={`${c.align === "r" ? "r num" : ""} ${c.wrap ? "wrap" : ""} ${c.cellClass?.(row) || ""}`.trim()}>
             {c.render ? c.render(row) : row[c.key]}
           </td>
         ))}
