@@ -100,7 +100,8 @@ test("wellness aggregation groups calendar weeks across years and tracks missing
   ];
   assert.deepEqual(aggregateGarminWellness(days, "week"), [{
     key: "2024-12-30", days: 2, steps: 100, floors: 2, intensity: 20,
-    counts: { steps: 2, floors: 1, intensity: 1 }
+    counts: { steps: 2, floors: 1, intensity: 1 },
+    avg: { steps: 50, floors: 2, intensity: 20 }
   }]);
   assert.deepEqual(aggregateGarminWellness(days, "year").map(r => r.key), ["2025", "2024"]);
   assert.deepEqual(aggregateGarminWellness(days, "month").map(r => r.key), ["2025-01", "2024-12"]);
@@ -121,9 +122,28 @@ test("rolling 12-month Garmin totals start after a full year and ignore pre-2024
     days.push({ date, steps: 100, floors: 1, moderate: 10, vigorous: 5 });
   }
   const rolling = buildGarminRolling(days);
-  assert.deepEqual(rolling.map(r => r.label), ["12/2024", "01/2025"]);
+  assert.deepEqual(rolling.map(r => r.label), ["01/2025", "12/2024"]);
   assert.equal(rolling[0].steps, 1200);
   assert.equal(rolling[1].steps, 1200);
-  assert.equal(rolling[0].intensity, 240);
+  assert.equal(rolling[1].intensity, 240);
   assert.deepEqual(aggregateGarminWellness(days, "year").map(r => r.key), ["2025", "2024"]);
+});
+
+test("Garmin summary reports averages, bests, goal streaks and best periods", async () => {
+  const { summarizeGarminWellness, aggregateGarminWellness, bestPeriods, buildWeekdayAverages } = await import("../client/src/lib/garminWellness.js");
+  const days = [
+    { date: "2024-01-01", steps: 12000, floors: 5, moderate: 20, vigorous: 10 },
+    { date: "2024-01-02", steps: 11000, floors: 3, moderate: 0, vigorous: 0 },
+    { date: "2024-01-03", steps: 4000, floors: 1, moderate: 0, vigorous: 0 },
+    { date: "2024-01-04", steps: 15000, floors: 9, moderate: 0, vigorous: 0 }
+  ];
+  const s = summarizeGarminWellness(days);
+  assert.equal(s.avg.steps, 10500);
+  assert.deepEqual(s.bestDay.steps, { date: "2024-01-04", value: 15000 });
+  assert.deepEqual(s.stepGoal.longest, { length: 2, end: "2024-01-02" });
+  assert.equal(s.stepGoal.current, 1);
+  assert.equal(s.stepGoal.days, 3);
+  assert.deepEqual(bestPeriods(aggregateGarminWellness(days, "day")).steps, "2024-01-04");
+  assert.equal(buildWeekdayAverages(days)[0].steps, 12000);
+  assert.equal(summarizeGarminWellness([{ date: "2023-05-01", steps: 1 }]), null);
 });

@@ -12,10 +12,11 @@ const Records = lazy(() => import("./views/Records.jsx"));
 const Segments = lazy(() => import("./views/Segments.jsx"));
 const Garage = lazy(() => import("./views/Garage.jsx"));
 const Activities = lazy(() => import("./views/Activities.jsx"));
+const Garmin = lazy(() => import("./views/Garmin.jsx"));
 const Admin = lazy(() => import("./views/Admin.jsx"));
 const Mdr = lazy(() => import("./views/Mdr.jsx"));
 
-const VIEWS = { dashboard: Dashboard, overview: Overview, trends: Trends, patterns: Patterns, records: Records, segments: Segments, garage: Garage, activities: Activities, admin: Admin, mdr: Mdr };
+const VIEWS = { dashboard: Dashboard, overview: Overview, trends: Trends, patterns: Patterns, records: Records, segments: Segments, garage: Garage, garmin: Garmin, activities: Activities, admin: Admin, mdr: Mdr };
 
 class ViewErrorBoundary extends Component {
   state = { failed: false };
@@ -36,6 +37,7 @@ class ViewErrorBoundary extends Component {
 
 function Gate({ viewId, children }) {
   const { status, error, serverMessage, reload } = useAppData();
+  if (viewId === "garmin") return children;
   if (status === "loading") return <ViewSkeleton />;
   if (status === "unauth") {
     return (
@@ -89,7 +91,7 @@ export default function App() {
       <a className="skip-link" href="#main-content" onClick={e => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to content</a>
       <Sidebar current={viewId} themeState={themeState} collapsed={navCollapsed} onToggleNav={toggleNav} />
       <div className="main">
-        {viewId !== "dashboard" && viewId !== "mdr" && !(viewId === "segments" && route.segments[1]) && <FilterBar />}
+        {viewId !== "dashboard" && viewId !== "garmin" && viewId !== "mdr" && !(viewId === "segments" && route.segments[1]) && <FilterBar />}
         <main id="main-content" tabIndex={-1} aria-label={title} style={{ outline: "none" }}>
           <div key={viewId} className="view-enter">
             <ViewErrorBoundary>

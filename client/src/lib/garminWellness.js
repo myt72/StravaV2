@@ -28,7 +28,106 @@ export function aggregateGarminWellness(days, period) {
       row.counts[name]++;
     }
   }
-  return [...buckets.values()].sort((a, b) => b.key.localeCompare(a.key));
+  const rows = [...buckets.values()].sort((a, b) => b.key.localeCompare(a.key));
+  for (const row of rows) {
+    row.avg = {};
+    for (const name of METRICS) row.avg[name] = row.counts[name] ? row[name] / row.counts[name] : null;
+  }
+  return rows;
+}
+
+export const METRICS = ["steps", "floors", "intensity"];
+export const STEP_GOAL = 10000;
+export const WEEKLY_INTENSITY_GOAL = 150;
+
+// Key of the highest value per metric among rows, using totals or per-day averages.
+export function bestPeriods(rows, basis = "total") {
+  const best = {};
+  for (const name of METRICS) {
+    let top = null;
+    for (const row of rows) {
+      const value = basis === "avg" ? row.avg[name] : row[name];
+      if (value != null && value > 0 && (top == null || value > top.value)) top = { key: row.key, value };
+    }
+    best[name] = top?.key ?? null;
+  }
+  return best;
+}
+
+function shiftDate(date, count) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + count);
+  return d.toISOString().slice(0, 10);
+}
+
+function average(days, name, from, to) {
+  let sum = 0, n = 0;
+  for (const day of days) {
+    if (day.date < from || day.date > to) continue;
+    const value = name === "intensity" ? intensityOf(day) : day[name];
+    if (typeof value === "number" && Number.isFinite(value)) { sum += value; n++; }
+  }
+  return n ? sum / n : null;
+}
+
+export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+// Average of each metric per weekday (Monday first), over days that have data.
+export function buildWeekdayAverages(days) {
+  const rows = WEEKDAYS.map(label => ({ label, n: { steps: 0, floors: 0, intensity: 0 }, steps: 0, floors: 0, intensity: 0 }));
+  for (const day of visibleDays(days)) {
+    const row = rows[(new Date(`${day.date}T00:00:00Z`).getUTCDay() + 6) % 7];
+    for (const name of METRICS) {
+      const value = name === "intensity" ? intensityOf(day) : day[name];
+      if (typeof value === "number" && Number.isFinite(value)) { row[name] += value; row.n[name]++; }
+    }
+  }
+  return rows.map(({ label, n, ...sums }) => ({ label, ...Object.fromEntries(METRICS.map(name => [name, n[name] ? sums[name] / n[name] : null])) }));
+}
+
+function visibleDays(days) {
+  return days.filter(day => day.date >= `${GARMIN_FIRST_YEAR}-01-01`);
+}
+
+// Headline statistics: averages, personal bests, goal streaks and recent trend.
+export function summarizeGarminWellness(allDays) {
+  const days = visibleDays(allDays);
+  if (!days.length) return null;
+  const last = days[days.length - 1].date;
+  const summary = { first: days[0].date, last, avg: {}, bestDay: {}, bestMonth: {}, trend: {} };
+  const months = aggregateGarminWellness(days, "month");
+  for (const name of METRICS) {
+    summary.avg[name] = average(days, name, "0000", "9999");
+    let best = null;
+    for (const day of days) {
+      const value = name === "intensity" ? intensityOf(day) : day[name];
+      if (typeof value === "number" && value > 0 && (!best || value > best.value)) best = { date: day.date, value };
+    }
+    summary.bestDay[name] = best;
+    let bestMonth = null;
+    for (const m of months) if (m[name] > 0 && (!bestMonth || m[name] > bestMonth.value)) bestMonth = { key: m.key, value: m[name] };
+    summary.bestMonth[name] = bestMonth;
+    const recent = average(days, name, shiftDate(last, -29), last);
+    const prior = average(days, name, shiftDate(last, -59), shiftDate(last, -30));
+    summary.trend[name] = { recent, prior, change: recent != null && prior ? (recent - prior) / prior : null };
+  }
+
+  const goalDays = new Set(days.filter(day => day.steps >= STEP_GOAL).map(day => day.date));
+  const withSteps = days.filter(day => typeof day.steps === "number").length;
+  let longest = { length: 0, end: null }, run = 0, previous = null;
+  for (const day of days) {
+    run = goalDays.has(day.date) ? (previous && goalDays.has(previous) && shiftDate(previous, 1) === day.date ? run + 1 : 1) : 0;
+    if (run > longest.length) longest = { length: run, end: day.date };
+    previous = day.date;
+  }
+  let current = 0;
+  for (let d = last; goalDays.has(d); d = shiftDate(d, -1)) current++;
+  summary.stepGoal = { days: goalDays.size, share: withSteps ? goalDays.size / withSteps : null, longest, current };
+
+  const weeks = aggregateGarminWellness(days, "week").filter(w => w.counts.intensity === 7);
+  const metWeeks = weeks.filter(w => w.intensity >= WEEKLY_INTENSITY_GOAL).length;
+  summary.intensityGoal = { weeks: weeks.length, met: metWeeks, share: weeks.length ? metWeeks / weeks.length : null };
+  return summary;
 }
 
 const intensityOf = day => day.moderate != null && day.vigorous != null ? day.moderate + 2 * day.vigorous : null;
@@ -60,5 +159,5 @@ export function buildGarminRolling(days) {
     }
     rows.push(row);
   }
-  return rows;
+  return rows.reverse();
 }
