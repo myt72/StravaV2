@@ -160,7 +160,7 @@ The Segments page ranks cached individual attempts from most to fewest, includin
 Strava's own "Matched Activities" is not in the public API, so StravaV2 matches routes itself. The
 **Matched rides** card on the Patterns page lists the top 10/25/50/100 routes by number of matched rides (a saved limit of 20 migrates to 25)
 (all time, per year or per month; each row shows first/last ridden, distance, elevation and a route
-thumbnail), or the same leaderboard grouped by segment (from `segmentData`, honouring excluded segments).
+thumbnail), or the same leaderboard grouped by segment (from `segmentData`, including excluded segments).
 The card follows the global filters, including the top-of-page **activity type** filter (see *Sport groups*).
 
 New fields in `cache.json`:
@@ -340,7 +340,8 @@ shows predictions with and without the seed so this can be changed per fixture.
 The committed synthetic fixtures cover noisy repeats, reverse direction, routes sharing a start, and a loop
 versus an out-and-back. They are for deterministic, CI-safe tests and contain no personal GPS data.
 
-API: `GET /api/matched-rides?period=all|year|month&year=YYYY&month=M&limit=N[&type=routes|segments]`,
+API: `GET /api/matched-rides?period=all|year|month&year=YYYY&month=M&limit=N[&type=routes|segments]`
+(unlike the Patterns panel, its segment results respect excluded segments),
 `POST /api/matched-rides/recompute`, `POST /api/geo-backfill/start|stop` and `GET /api/geo-backfill/status`
 (the recompute and geo backfill endpoints require the admin password). Year/month filters on the server use UTC; the UI uses your local time zone.
 
