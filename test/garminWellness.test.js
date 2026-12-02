@@ -147,3 +147,39 @@ test("Garmin summary reports averages, bests, goal streaks and best periods", as
   assert.equal(buildWeekdayAverages(days)[0].steps, 12000);
   assert.equal(summarizeGarminWellness([{ date: "2023-05-01", steps: 1 }]), null);
 });
+
+test("Garmin period summaries use calendar bounds and count only available values", async () => {
+  const { garminDaysInPeriod, garminPeriodTotals } = await import("../client/src/lib/garminWellness.js");
+  const days = [
+    { date: "2023-12-31", steps: 100 },
+    { date: "2024-01-01", steps: 0, floors: null, moderate: 10, vigorous: 5 },
+    { date: "2024-01-02", steps: null, floors: 2, moderate: null, vigorous: 1 },
+    { date: "2024-02-01", steps: 100 }
+  ];
+  const selected = garminDaysInPeriod(days, new Date(2024, 0, 1), new Date(2024, 1, 1));
+  assert.equal(selected.length, 2);
+  const totals = garminPeriodTotals(selected);
+  assert.deepEqual(totals, { days: 2, steps: 0, floors: 2, intensity: 20, counts: { steps: 1, floors: 1, intensity: 1 } });
+  assert.equal(garminPeriodTotals([]).steps, null);
+});
+
+test("Garmin activity-day comparison deduplicates activities and excludes missing steps", async () => {
+  const { garminActivityDayComparison } = await import("../client/src/lib/garminWellness.js");
+  const days = [{ date: "2024-01-01", steps: 100 }, { date: "2024-01-02", steps: 300 }, { date: "2024-01-03", steps: null }, { date: "2023-12-31", steps: 999 }];
+  const activities = [{ start_date: "2024-01-01T12:00:00" }, { start_date: "2024-01-01T14:00:00" }, { start_date: "bad" }];
+  const result = garminActivityDayComparison(days, activities);
+  assert.deepEqual(result.map(row => [row.count, row.average]), [[1, 100], [1, 300]]);
+});
+
+test("monthly Garmin and Strava comparison keeps missing wellness distinct from zero", async () => {
+  const { garminMonthlyComparison } = await import("../client/src/lib/garminWellness.js");
+  const days = [{ date: "2024-01-01", steps: 0, floors: 2, moderate: 10, vigorous: 5 }, { date: "2024-03-01", steps: 5 }];
+  const activities = [{ start_date: "2024-02-01T12:00:00", distance: 1000 }, { start_date: "2024-02-02T12:00:00", distance: 2000 }];
+  const result = garminMonthlyComparison(days, activities);
+  assert.deepEqual(result.map(row => row.key), ["2024-03", "2024-02", "2024-01"]);
+  assert.equal(result[1].steps, null);
+  assert.equal(result[1].activityCount, 2);
+  assert.equal(result[1].distance, 3000);
+  assert.equal(result[2].steps, 0);
+  assert.equal(result[2].intensity, 20);
+});

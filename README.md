@@ -59,6 +59,16 @@ does not guarantee how far back data is available. The separate
 metrics and sync progress. Protect that file and your backups as personal
 health data; delete it locally if you want to remove the cached Garmin data.
 
+The original Dashboard shows Garmin totals and per-recorded-day averages for
+its selected period, independent of activity and bike filters. Optional Garmin
+panels on Patterns and Trends compare daily steps with cached Strava activity
+days and show monthly Garmin totals beside filtered Strava totals. Activity
+details show wellness totals for the activity's calendar date, not the
+activity itself. Activity dates use the browser's local time zone and may differ
+from Garmin's calendar. Missing wellness values are not zero, and an incomplete
+Strava cache affects activity-day comparisons. These panels reuse the admin
+password; if it is not saved, choose Load Garmin wellness to enter it.
+
 On the **Garmin** page, cached Garmin wellness loads automatically to show yearly,
 monthly, Monday-start weekly or daily totals. The app asks for the Data & Admin
 password if it is not already saved in the browser. Refreshing Garmin data from

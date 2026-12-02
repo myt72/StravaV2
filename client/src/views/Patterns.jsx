@@ -14,6 +14,7 @@ import { usePersistentState } from "../lib/storage.js";
 import { useUnits } from "../context/Units.jsx";
 import { Card, ChartTip, DataTable, Empty, PageHead, Segmented } from "../components/ui.jsx";
 import { RidePatternPanels } from "../components/RidePanels.jsx";
+import { PatternsGarmin } from "../components/GarminContext.jsx";
 
 const metricOptions = units => [
   { value: "distance", label: units.metric ? "Kilometers" : "Miles" },
@@ -519,7 +520,7 @@ export function MatchedRides() {
 }
 
 export default function Patterns() {
-  const { filtered } = useAppData();
+  const { filtered, raw } = useAppData();
   const units = useUnits();
   const [metric, setMetric] = usePersistentState("patternMetric", "distance");
   const weekday = useMemo(() => buildWeekdayBreakdown(filtered.activities, metric, units), [filtered.activities, metric, units]);
@@ -533,6 +534,7 @@ export default function Patterns() {
       <PageHead title="Patterns" right={<Segmented label="Metric" value={metric} options={metricOptions(units)} onChange={setMetric} />}>
         When you ride. Click a bar to list those activities. Times use your browser’s local time zone.
       </PageHead>
+      <PatternsGarmin activities={raw.activities} />
       {!filtered.activities.length ? <Empty /> : (
         <>
           <Card title="Month by year">

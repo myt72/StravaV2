@@ -5,6 +5,7 @@ import { buildAnnualBreakdowns, buildAnnualSubRows, buildAnnualTotals, buildKpis
 import { dashboardBreakdownDate, dashboardDistanceMilestone, dashboardLongestRides, dashboardPeriod, dashboardTotals, dashboardYearTrend, filterDashboardActivities, inDashboardPeriod } from "../lib/dashboard.js";
 import { comma, formatDate, formatDateRange, formatDurationGrouped, getDateKey } from "../lib/format.js";
 import { ActivityLink } from "../components/ui.jsx";
+import { DashboardGarmin } from "../components/GarminContext.jsx";
 import "../styles/dashboard.css";
 import "../styles/dashboard-explore.css";
 
@@ -171,6 +172,8 @@ export default function Dashboard({ explore = false }) {
         </div>
         <p className="dashboard-caption">Select a metric to compare years below. Current periods include only recorded activities so far.</p>
       </section>
+
+      {!explore && <DashboardGarmin period={period} />}
 
       <AnnualSummary activities={activities} segmentData={raw.segmentData || {}} gearName={gearName} metric={metric} year={year} onSelectYear={selectYear}
         onSelectPeriod={(date, mode) => { setAnchor(date); setGranularity(mode); }} formatMetric={formatMetric} units={units} explore={explore} />
