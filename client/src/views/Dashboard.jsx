@@ -32,11 +32,11 @@ function AnnualSummary({ activities, segmentData, gearName, metric, year, onSele
     <section className="dashboard-panel dashboard-annual" aria-labelledby="dashboard-annual-title">
       <div className="dashboard-section-head">
         <div><span className="dashboard-eyebrow">YOUR STORY, YEAR BY YEAR</span><h2 id="dashboard-annual-title">Annual summary</h2><p>Select a year to explore its details. Bars use the metric selected above.</p></div>
-        <div className="dashboard-switch" role="group" aria-label="Sort annual summary"><button type="button" aria-pressed={sort === "recent"} onClick={() => setSort("recent")}>Recent</button><button type="button" aria-pressed={sort === "metric"} onClick={() => setSort("metric")}>Highest metric</button></div>
       </div>
       {rows.length ? <>
         <div className="dashboard-annual-layout">
         <div className="dashboard-annual-years">
+          <div className="dashboard-switch dashboard-annual-sort" role="group" aria-label="Sort annual summary"><button type="button" aria-pressed={sort === "recent"} onClick={() => setSort("recent")}>Recent</button><button type="button" aria-pressed={sort === "metric"} onClick={() => setSort("metric")}>Highest metric</button></div>
           <div className="dashboard-annual-total"><span>All matching years · {comma(total.count)} {total.count === 1 ? "activity" : "activities"}</span><strong>{formatMetric(metric, total[metric])}</strong></div>
           <div className="dashboard-annual-list" aria-label="Annual totals">
             {rows.map(row => <button type="button" key={row.year} className="dashboard-annual-row" aria-pressed={row.year === year} onClick={() => onSelectYear(row.year)}>

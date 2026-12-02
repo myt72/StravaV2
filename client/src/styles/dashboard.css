@@ -36,6 +36,7 @@
 .dashboard-annual { container: annual / inline-size; }
 .dashboard-annual-layout { display: grid; gap: 24px; margin-top: 22px; }
 .dashboard-annual-years, .dashboard-annual-detail { min-width: 0; }
+.dashboard-annual-sort { margin-bottom: 14px; }
 .dashboard-annual-total { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; color: var(--text-muted); font-size: .82rem; }
 .dashboard-annual-total strong { color: var(--text); font-size: 1.15rem; }
 .dashboard-annual-list { display: grid; gap: 7px; margin-top: 12px; }
@@ -62,8 +63,9 @@ button.dashboard-breakdown-row:hover { background: var(--surface-2); }
 .dashboard-breakdown-label { font-weight: 700; overflow-wrap: anywhere; }
 .dashboard-breakdown-row small { display: none; }
 @container annual (min-width: 850px) {
-  .dashboard-annual-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .dashboard-annual-detail { padding: 0 0 0 24px; border-top: 0; border-left: 1px solid var(--border); }
+  .dashboard-annual-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .dashboard-annual-detail { display: flex; flex-direction: column; min-height: 0; padding: 0 0 0 24px; border-top: 0; border-left: 1px solid var(--border); }
+  .dashboard-breakdown-list { flex: 1 1 0; min-height: 200px; max-height: none; }
 }
 @container annual-detail (max-width: 475px) {
   .dashboard-breakdown-head { display: none; }
