@@ -103,6 +103,10 @@ when the previous ISO year has only 52 weeks. Streaks cover all matching history
 and Longest rides can show the selected year's top 10 or the longest ride in
 each year.
 
+The Records page also offers Longest rides with a year selector and a by-year
+view. It follows the global activity and bike filters and the Records search;
+the Dashboard panel continues to use its own page filters.
+
 **Dashboard 2** is a separate alternative accessible from the sidebar; the
 original Dashboard remains unchanged. It adds six-year annual sparklines,
 a selectable year timeline, a ride ranking with selectable details, and progress

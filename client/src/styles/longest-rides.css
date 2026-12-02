@@ -1,0 +1,11 @@
+.dashboard-rides { list-style: none; margin: 20px 0 0; padding: 0; }
+.dashboard-rides li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid var(--border); }
+.dashboard-rank { font-size: .8rem; font-weight: 800; color: var(--accent-strong); }
+.dashboard-rides li div { min-width: 0; }
+.dashboard-rides .cell-link { text-align: left; overflow-wrap: anywhere; }
+.dashboard-rides li small { display: block; color: var(--text-muted); margin-top: 3px; }
+.dashboard-rides li > strong { white-space: nowrap; font-size: .9rem; }
+.longest-rides-empty { padding: 28px 0 8px; color: var(--text-muted); }
+@media (max-width: 650px) {
+  .dashboard-rides li { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; }
+}

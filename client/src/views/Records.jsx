@@ -9,7 +9,9 @@ import {
 } from "../lib/format.js";
 import { useUnits } from "../context/Units.jsx";
 import { navigate } from "../lib/router.js";
-import { ActivityLink, Card, DataTable, Empty, PageHead } from "../components/ui.jsx";
+import { dashboardLongestRides } from "../lib/dashboard.js";
+import { ActivityLink, Card, DataTable, Empty, PageHead, Segmented } from "../components/ui.jsx";
+import LongestRidesList from "../components/LongestRidesList.jsx";
 
 const TABS = [
   { id: "records", label: "Records" },
@@ -85,6 +87,34 @@ function RecordsOverview({ records }) {
       })}
     </>
   );
+}
+
+export function RecordsLongestRides({ activities, gearName, units, search }) {
+  const [year, setYear] = useState(() => new Date().getFullYear());
+  const [mode, setMode] = useState("year");
+  const matching = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return query ? activities.filter(a => [a.name, a.sport_type, gearName(a.gear_id), formatDate(a.start_date)].some(value => String(value || "").toLowerCase().includes(query))) : activities;
+  }, [activities, search, gearName]);
+  const years = useMemo(() => {
+    const all = new Set([year]);
+    activities.forEach(a => {
+      if (a.sport_type !== "Ride" || !a.start_date || !(Number(a.distance) > 0)) return;
+      const value = new Date(a.start_date).getFullYear();
+      if (Number.isFinite(value)) all.add(value);
+    });
+    return [...all].sort((a, b) => b - a);
+  }, [activities, year]);
+  const rides = useMemo(() => dashboardLongestRides(matching, year, mode), [matching, year, mode]);
+  return <Card title="Longest rides" right={<div className="toolbar">
+    <label>Year <select aria-label="Longest rides year" value={year} onChange={event => { setYear(Number(event.target.value)); setMode("year"); }}>
+      {years.map(value => <option key={value} value={value}>{value}</option>)}
+    </select></label>
+    <Segmented label="Longest rides view" value={mode} onChange={setMode} options={[{ value: "year", label: `${year} top 10` }, { value: "winners", label: "By year" }]} />
+  </div>}>
+    <p className="hint">Ride activities matching the global filters and section search. Select a year for its top 10, or see the longest ride in each year.</p>
+    <LongestRidesList rides={rides} mode={mode} gearName={gearName} units={units} />
+  </Card>;
 }
 
 function SegmentLink({ row }) {
@@ -224,11 +254,14 @@ export default function Records() {
         </div>
       )}
 
-      {tab === "records" && (
+      {tab === "records" && <>
+        <RecordsLongestRides activities={filtered.activities} gearName={gearName} units={units} search={search} />
+        {(
         records.length ? (
           <RecordsOverview records={records} />
         ) : <Empty>No records match.</Empty>
-      )}
+        )}
+      </>}
 
       {tab === "summary" && (
         <>
