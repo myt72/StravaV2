@@ -6,6 +6,7 @@ import { dashboardBreakdownDate, dashboardDistanceMilestone, dashboardLongestRid
 import { comma, formatDate, formatDateRange, formatDurationGrouped, getDateKey } from "../lib/format.js";
 import { ActivityLink } from "../components/ui.jsx";
 import { DashboardGarmin } from "../components/GarminContext.jsx";
+import LongestRidesList from "../components/LongestRidesList.jsx";
 import "../styles/dashboard.css";
 import "../styles/dashboard-explore.css";
 
@@ -191,7 +192,7 @@ export default function Dashboard({ explore = false }) {
               </button>
             </li>)}</ol>
             {rideDetail && <div className="explore-ride-detail"><span className="dashboard-eyebrow">SELECTED RIDE</span><strong><ActivityLink activity={rideDetail} /></strong><span>{formatDate(rideDetail.start_date)} · {gearName(rideDetail.gear_id)} · {units.fmtDistance(rideDetail.distance)} · {units.fmtElevation(rideDetail.total_elevation_gain)} elevation</span></div>}
-          </> : <ol className="dashboard-rides">{rides.map((a, i) => <li key={a.id}><span className="dashboard-rank">{rideMode === "year" ? String(i + 1).padStart(2, "0") : new Date(a.start_date).getFullYear()}</span><div><ActivityLink activity={a} /><small>{formatDate(a.start_date)} · {gearName(a.gear_id)} · {units.fmtElevation(a.total_elevation_gain)}</small></div><strong>{units.fmtDistance(a.distance)}</strong></li>)}</ol> : <p className="dashboard-empty">No rides match this view. Try another year or adjust your filters.</p>}
+          </> : <LongestRidesList rides={rides} mode={rideMode} gearName={gearName} units={units} /> : <p className="dashboard-empty">No rides match this view. Try another year or adjust your filters.</p>}
         </section>
         <section className="dashboard-panel dashboard-streaks" aria-labelledby="dashboard-streaks-title">
           <span className="dashboard-eyebrow">KEEP THE MOMENTUM</span><h2 id="dashboard-streaks-title">Streaks</h2><p>Across all matching activity history.</p>

@@ -74,13 +74,7 @@ button.dashboard-breakdown-row:hover { background: var(--surface-2); }
   .dashboard-breakdown-row small { display: block; color: var(--text-muted); font-size: .68rem; }
 }
 .dashboard-bottom { display: grid; grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr); gap: 16px; }
-.dashboard-rides { list-style: none; margin: 20px 0 0; padding: 0; }
-.dashboard-rides li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid var(--border); }
-.dashboard-rank { font-size: .8rem; font-weight: 800; color: var(--accent-strong); }
-.dashboard-rides li div { min-width: 0; }
-.dashboard-rides .cell-link { text-align: left; overflow-wrap: anywhere; }
-.dashboard-rides li small, .dashboard-streaks div > small { display: block; color: var(--text-muted); margin-top: 3px; }
-.dashboard-rides li > strong { white-space: nowrap; font-size: .9rem; }
+.dashboard-streaks div > small { display: block; color: var(--text-muted); margin-top: 3px; }
 .dashboard-empty { padding: 28px 0 8px; }
 .dashboard-streaks div { display: grid; padding: 18px 0; border-bottom: 1px solid var(--border); }
 .dashboard-streaks div:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -96,6 +90,5 @@ button.dashboard-breakdown-row:hover { background: var(--surface-2); }
   .dashboard-annual-row { grid-template-columns: 45px minmax(25px, 1fr) minmax(0, auto); gap: 8px; }
   .dashboard-bottom { grid-template-columns: minmax(0, 1fr); }
   .dashboard-metric { padding: 15px; min-height: 135px; }
-  .dashboard-rides li { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .dashboard-annual-bar > span { transition: none; } }
