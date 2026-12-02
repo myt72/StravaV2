@@ -4,6 +4,10 @@ function weekStart(date) {
   return d.toISOString().slice(0, 10);
 }
 
+export function formatGarminPeriod(key) {
+  return key.split("-").reverse().join("/");
+}
+
 export function aggregateGarminWellness(days, period) {
   const buckets = new Map();
   for (const day of days) {
