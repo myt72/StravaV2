@@ -1045,7 +1045,7 @@ const ELEVATION_BUCKETS = {
   ]
 };
 
-/** Smallest segment gain (in the unit system's elevation unit) that Records lists. */
+/** Smallest segment gain (in the unit system's elevation unit) in the elevation ranking. */
 export const minSegmentElevation = (units = IMPERIAL) => ELEVATION_BUCKETS[units.system][0].min;
 
 export function buildSegmentElevationHighlights(data, excludedSegmentIds, minAttempts, units = IMPERIAL) {

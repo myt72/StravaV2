@@ -2595,10 +2595,7 @@ app.get("/api/matched-rides", async (req, res) => {
 
   const cache = ensureCacheShape(loadCache());
   const rows = type === "segments"
-    ? routeMatching.segmentLeaderboard(cache.segmentData, {
-        ...opts,
-        excludedSegmentIds: loadSettings().excludedSegments || []
-      })
+    ? routeMatching.segmentLeaderboard(cache.segmentData, opts)
     : routeMatching.routeLeaderboard(cache.routeClusters, cache.activities, opts);
   return res.json({ type, period, year: opts.year ?? null, month: opts.month ?? null, limit, rows, geoBackfill: getGeoBackfillStatus(), elapsedBackfill: getElapsedBackfillStatus() });
 });

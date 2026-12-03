@@ -100,6 +100,7 @@ export function dashboardBreakdownDate(row, breakdown, year) {
 export function dashboardLongestRides(activities, year, mode) {
   const rides = activities.filter(a => a.sport_type === "Ride" && Number(a.distance) > 0 && a.start_date && Number.isFinite(new Date(a.start_date).getTime()));
   rides.sort((a, b) => b.distance - a.distance || new Date(b.start_date) - new Date(a.start_date));
+  if (mode === "year" && year === "all") return rides.slice(0, 10);
   if (mode === "year") return rides.filter(a => new Date(a.start_date).getFullYear() === year).slice(0, 10);
   const years = new Set();
   return rides.filter(a => {
