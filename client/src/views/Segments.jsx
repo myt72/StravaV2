@@ -9,7 +9,7 @@ import { useSessionState } from "../lib/storage.js";
 import { ActivityLink, Card, DataTable, PageHead } from "../components/ui.jsx";
 import SegmentPanels from "./SegmentPanels.jsx";
 
-const TRIES_OPTIONS = [["1", "All"], ["2", ">1"], ["10", "10+"], ["25", "25+"], ["50", "50+"], ["100", "100+"], ["250", "250+"], ["500", "500+"]];
+const TRIES_OPTIONS = [["1", "All"], ["2", ">1"], ["10", "10+"], ["25", "25+"], ["50", "50+"], ["100", "100+"], ["250", "250+"], ["350", "350+"], ["500", "500+"]];
 const TYPE_LABELS = { climb: "Climb", descent: "Descent", flat: "Flat / rolling" };
 const gradeText = grade => typeof grade === "number" ? `${grade > 0 ? "+" : ""}${grade.toFixed(1)}%` : "—";
 
