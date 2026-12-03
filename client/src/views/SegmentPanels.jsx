@@ -110,10 +110,6 @@ export default function SegmentPanels({ tab }) {
   const rowsOf = items => items.filter(i => !i.empty && match(i.segmentName, i.label));
   const emptyBuckets = items => items.filter(i => i.empty);
 
-  const summaryRows = [
-    summary.mostPrs && { label: "Most PRs", ...summary.mostPrs }
-  ].filter(Boolean);
-
   return (
     <>
       {tab !== "summary" && <div className="toolbar"><input type="search" placeholder="Search…" aria-label="Search this section" value={search} onChange={e => setSearch(e.target.value)} /></div>}
@@ -135,15 +131,6 @@ export default function SegmentPanels({ tab }) {
             <Card><div className="kpi-label">Efforts</div><div className="kpi-value num">{comma(summary.totalEfforts)}</div></Card>
             <Card><div className="kpi-label">PRs</div><div className="kpi-value num">{comma(summary.totalPrs)}</div><div className="kpi-sub">across current filtered activities</div></Card>
           </div>
-          <DataTable rows={summaryRows} rowKey={r => r.label} empty="No segment data available in the current view."
-            columns={[
-              { key: "label", label: "Highlight" },
-              { key: "segmentName", label: "Segment", wrap: true, render: r => <SegmentLink row={r} /> },
-              { key: "attempts", label: "Efforts", align: "r", render: r => comma(r.attempts) },
-              { key: "prCount", label: "PRs", align: "r", render: r => comma(r.prCount) },
-              { key: "lastRidden", label: "Last ridden", value: r => new Date(r.lastRidden).getTime(), render: r => formatDate(r.lastRidden) },
-              { key: "activity", label: "Last activity", sortable: false, wrap: true, render: r => <ActivityLink activity={r.latestActivity} /> }
-            ]} />
           {SEGMENT_RANKINGS_ENABLED && <SegmentRankings rankings={rankings} status={segmentRank} hasRanks={hasRanks} search="" />}
         </>
       )}
