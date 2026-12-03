@@ -111,7 +111,6 @@ export default function SegmentPanels({ tab }) {
   const emptyBuckets = items => items.filter(i => i.empty);
 
   const summaryRows = [
-    summary.mostAttempted && { label: "Most attempted", ...summary.mostAttempted },
     summary.mostPrs && { label: "Most PRs", ...summary.mostPrs }
   ].filter(Boolean);
 
