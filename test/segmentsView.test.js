@@ -70,6 +70,16 @@ test("Segments keeps excluded segments in the summary and list but excludes them
       assert.match(included, />Exclude<\/button>/);
       global.segmentsTestData.excludedSet = new Set(["1"]);
     }
+    const efforts = [[3, "Below threshold", 349], [4, "At threshold", 350], [5, "Above threshold", 351]]
+      .flatMap(([segment_id, segment_name, count]) => Array.from({ length: count }, () => ({ segment_id, segment_name, elapsed_time: 60 })));
+    global.segmentsTestData.raw.segmentData = { "1": efforts };
+    global.segmentsTestData.filtered.segmentData = { "1": efforts };
+    global.sessionStorage.getItem = key => key === "stravaV2:segments:tries" ? JSON.stringify("350") : null;
+    const thresholdList = render(["segments"]);
+    assert.match(thresholdList, /<option value="250">250\+<\/option><option value="350" selected="">350\+<\/option><option value="500">500\+<\/option>/);
+    assert.doesNotMatch(thresholdList, /href="#\/segments\/3"/);
+    assert.match(thresholdList, /href="#\/segments\/4"[^>]*>At threshold<\/a>/);
+    assert.match(thresholdList, /href="#\/segments\/5"[^>]*>Above threshold<\/a>/);
   } finally {
     delete global.segmentsTestData;
     delete global.sessionStorage;
