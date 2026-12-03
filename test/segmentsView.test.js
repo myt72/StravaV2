@@ -49,7 +49,8 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     const list = render(["segments"]);
     assert.match(list, /href="#\/segments\/1"[^>]*>Records excluded<\/a>/);
     assert.match(list, /Tracked segments/);
-    assert.match(list, /Most attempted/);
+    assert.doesNotMatch(list, /Most attempted/);
+    assert.match(list, /Most PRs/);
     assert.match(list, /By distance/);
     assert.match(list, /By elevation/);
     assert.doesNotMatch(list, /Restore segment 1|>Exclude<\/button>/);
