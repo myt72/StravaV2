@@ -2,7 +2,7 @@
 /*
  * Compare segment effort counts between an older cache backup and the current cache.json.
  *
- * Usage: node scripts/compareCacheSegments.js <old-backup.json> [current=cache.json] [--top=15] [--json]
+ * Usage: node scripts/compareCacheSegments.js <old-backup.json> [current=cache.json] [--top=15] [--all] [--json]
  *
  * Read-only. Reports totals, new efforts per segment/activity/year, and suspicious duplicates
  * (same segment on the same activity with the same elapsed_time but a different start_date format/value),
@@ -18,7 +18,7 @@ const flags = Object.fromEntries(args.filter(a => a.startsWith("--")).map(a => {
 }));
 const files = args.filter(a => !a.startsWith("--"));
 if (!files.length) {
-  console.error("Usage: node scripts/compareCacheSegments.js <old-backup.json> [current=cache.json] [--top=15] [--json]");
+  console.error("Usage: node scripts/compareCacheSegments.js <old-backup.json> [current=cache.json] [--top=15] [--all] [--json]");
   process.exit(1);
 }
 const oldFile = path.resolve(files[0]);
@@ -102,6 +102,7 @@ const segDiffs = [...n.perSegment.entries()]
   .map(s => ({ ...s, diff: s.after - s.before }))
   .filter(s => s.diff !== 0)
   .sort((a, b) => b.diff - a.diff);
+const newSegments = segDiffs.filter(s => s.before === 0).sort((a, b) => b.after - a.after);
 const segmentsGone = [...o.perSegment.keys()].filter(id => !n.perSegment.has(id)).length;
 const segmentsNew = [...n.perSegment.keys()].filter(id => !o.perSegment.has(id)).length;
 
@@ -127,6 +128,7 @@ const result = {
   metaTotalAdded: { old: oldCache.segmentEffortMeta?.totalAdded ?? null, current: newCache.segmentEffortMeta?.totalAdded ?? null },
   segmentEffortSync: { old: syncStatus(oldCache), current: syncStatus(newCache), oldCount: Object.keys(oldCache.segmentEffortSync || {}).length, currentCount: Object.keys(newCache.segmentEffortSync || {}).length },
   suspectedDuplicates: { count: dupes.length, sample: dupes.slice(0, top) },
+  newSegments,
   topSegmentsGained: segDiffs.slice(0, top),
   topSegmentsLost: segDiffs.filter(s => s.diff < 0).slice(-top).reverse(),
   topActivitiesGained: addedByActivity.sort((a, b) => b.added - a.added).slice(0, top)
@@ -153,6 +155,9 @@ console.log(`By year: ${Object.entries(addedByYear).sort().map(([y, c]) => `${y}
 console.log(`Efforts in backup missing now: ${f(result.removedFromBackup.efforts)} (${result.removedFromBackup.activities} activities)`);
 console.log(`\n== Suspected duplicates (same activity+segment+elapsed_time) ==\n${f(dupes.length)} groups`);
 dupes.slice(0, top).forEach(d => console.log(`  activity ${d.activity} segment ${d.segment} elapsed ${d.elapsed} x${d.copies}`));
+console.log(`\n== Segments in current but NOT in backup (${f(newSegments.length)}) ==`);
+(flags.all ? newSegments : newSegments.slice(0, top)).forEach(s => console.log(`  ${String(s.after).padStart(5)} efforts  ${s.name} (${s.id})`));
+if (!flags.all && newSegments.length > top) console.log(`  ... ${f(newSegments.length - top)} more (use --all)`);
 console.log(`\n== Top ${top} segments gained ==`);
 result.topSegmentsGained.forEach(s => console.log(`  +${String(s.diff).padEnd(6)} ${s.before} -> ${s.after}  ${s.name} (${s.id})`));
 if (result.topSegmentsLost.length) {
