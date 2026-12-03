@@ -50,7 +50,8 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     assert.match(list, /href="#\/segments\/1"[^>]*>Records excluded<\/a>/);
     assert.match(list, /Tracked segments/);
     assert.doesNotMatch(list, /Most attempted/);
-    assert.match(list, /Most PRs/);
+    assert.doesNotMatch(list, /Most PRs|No segment data available in the current view/);
+    assert.match(list, /kpi-label">PRs<\/div>/);
     assert.match(list, /By distance/);
     assert.match(list, /By elevation/);
     assert.doesNotMatch(list, /Restore segment 1|>Exclude<\/button>/);
