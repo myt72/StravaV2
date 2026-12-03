@@ -7,6 +7,7 @@ import { M_PER_MI } from "../lib/units.js";
 import { polylineToSvgPath } from "../lib/polyline.js";
 import { useSessionState } from "../lib/storage.js";
 import { ActivityLink, Card, DataTable, PageHead } from "../components/ui.jsx";
+import SegmentPanels from "./SegmentPanels.jsx";
 
 const TRIES_OPTIONS = [["1", "All"], ["2", ">1"], ["10", "10+"], ["25", "25+"], ["50", "50+"], ["100", "100+"], ["250", "250+"], ["500", "500+"]];
 const TYPE_LABELS = { climb: "Climb", descent: "Descent", flat: "Flat / rolling" };
@@ -164,6 +165,7 @@ function SegmentDetail({ id }) {
 export default function Segments({ route }) {
   const { raw, filtered, watchedSet, toggleWatchSegment } = useAppData();
   const units = useUnits();
+  const [tab, setTab] = useState("summary");
   const [watch, setWatch] = useSessionState("segments:watch", "all");
   const [tries, setTries] = useSessionState("segments:tries", "2");
   const [year, setYear] = useSessionState("segments:year", "all");
@@ -223,8 +225,13 @@ export default function Segments({ route }) {
     {segmentId && <SegmentDetail key={segmentId} id={segmentId} />}
     <div hidden={!!segmentId} ref={listRef}><div className="content">
       <PageHead title="Segments">Explore cached attempts, ranked from most to fewest. Use the global Bike filter to compare a particular bike.</PageHead>
+      <div className="tabs" role="tablist" aria-label="Segment sections">
+        {[["summary", "Segments"], ["distance", "By distance"], ["elevation", "By elevation"]].map(([id, label]) => <button key={id} type="button" role="tab" className="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+      </div>
+      <SegmentPanels tab={tab} />
+      <div hidden={tab !== "summary"}>
       {missing > 0 && <div className="notice" role="status">{comma(missing)} filtered rides have no cached segment data. Attempts may be incomplete; use the PR backfill on the <a href="#/admin">Data page</a>.</div>}
-      <p className="hint">Cached attempts may be incomplete. Year and weekday use the attempt date in your browser’s local time zone. The global filters apply; Records exclusions do not. Solo versus group rides cannot be filtered because the cache does not contain a reliable classification.</p>
+      <p className="hint">Cached attempts may be incomplete. Year and weekday use the attempt date in your browser’s local time zone. The global filters apply; segment exclusions do not. Solo versus group rides cannot be filtered because the cache does not contain a reliable classification.</p>
       <Card title="Segment attempts">
         <div className="toolbar segment-filters">
           <label>Search <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Segment name" /></label>
@@ -263,6 +270,7 @@ export default function Segments({ route }) {
         <p className="small muted">Distance and best time accept a min and/or max; leave blank for no limit. Best time is the segment’s fastest elapsed time. Type uses Strava’s average grade: climb at +{SEGMENT_TYPE_GRADE}% or steeper, descent at −{SEGMENT_TYPE_GRADE}% or steeper, otherwise flat / rolling. Segments cached without a grade show “—” and are hidden when a type is selected.</p>
         <DataTable columns={columns} rows={rows} rowKey={row => row.id} initialSort={{ key: "count", dir: "desc" }} pageSize={50} caption="Segments by attempts" empty="No segment attempts match the current filters." />
       </Card>
+      </div>
     </div></div>
     </>
   );

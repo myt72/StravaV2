@@ -108,13 +108,15 @@ export default function Dashboard({ explore = false }) {
   const [granularity, setGranularity] = useState("year");
   const [metric, setMetric] = useState("distance");
   const [rideMode, setRideMode] = useState("year");
+  const [rideYear, setRideYear] = useState(() => new Date().getFullYear());
   const [selectedRide, setSelectedRide] = useState(null);
   const activities = useMemo(() => filterDashboardActivities(raw.activities, filters, units), [raw.activities, filters, units]);
   const period = useMemo(() => dashboardPeriod(anchor, granularity), [anchor, granularity]);
   const current = useMemo(() => dashboardTotals(inDashboardPeriod(activities, period.start, period.end)), [activities, period]);
   const previous = useMemo(() => dashboardTotals(inDashboardPeriod(activities, period.previousStart, period.previousEnd)), [activities, period]);
   const streaks = useMemo(() => buildKpis(activities.filter(a => a.start_date && Number.isFinite(new Date(a.start_date).getTime())), {}), [activities]);
-  const rides = useMemo(() => dashboardLongestRides(activities, anchor.getFullYear(), rideMode), [activities, anchor, rideMode]);
+  const rides = useMemo(() => dashboardLongestRides(activities, rideYear, rideMode), [activities, rideYear, rideMode]);
+  const rideYears = useMemo(() => [...new Set([new Date().getFullYear(), ...activities.filter(a => a.sport_type === "Ride" && a.start_date && Number(a.distance) > 0).map(a => new Date(a.start_date).getFullYear()).filter(Number.isFinite)])].sort((a, b) => b - a), [activities]);
   const trend = useMemo(() => dashboardYearTrend(activities, anchor.getFullYear()), [activities, anchor]);
   const milestone = useMemo(() => dashboardDistanceMilestone(activities, units), [activities, units]);
   const rideDetail = rides.find(ride => ride.id === selectedRide) || rides[0];
@@ -182,7 +184,8 @@ export default function Dashboard({ explore = false }) {
       <div className="dashboard-bottom">
         <section className="dashboard-panel" aria-labelledby="dashboard-rides-title">
           <div className="dashboard-section-head"><div><span className="dashboard-eyebrow">GO THE DISTANCE</span><h2 id="dashboard-rides-title">Longest rides</h2><p>Ride activities matching your filters.</p></div>
-            <div className="dashboard-switch" role="group" aria-label="Longest rides view"><button type="button" aria-pressed={rideMode === "year"} onClick={() => setRideMode("year")}>{year} top 10</button><button type="button" aria-pressed={rideMode === "winners"} onClick={() => setRideMode("winners")}>By year</button></div></div>
+            <div className="dashboard-ride-controls"><label>Year <select aria-label="Longest rides year" value={rideYear} onChange={e => { setRideYear(e.target.value === "all" ? "all" : Number(e.target.value)); setRideMode("year"); }}><option value="all">ALL</option>{!rideYears.includes(rideYear) && rideYear !== "all" && <option value={rideYear}>{rideYear}</option>}{rideYears.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+            <div className="dashboard-switch" role="group" aria-label="Longest rides view"><button type="button" aria-pressed={rideMode === "year"} onClick={() => setRideMode("year")}>{rideYear === "all" ? "ALL" : rideYear} top 10</button><button type="button" aria-pressed={rideMode === "winners"} onClick={() => setRideMode("winners")}>By year</button></div></div></div>
           {rides.length ? explore ? <>
             <ol className="explore-rides">{rides.map((a, i) => <li key={a.id}>
               <button type="button" className="explore-ride" aria-pressed={rideDetail?.id === a.id} onClick={() => setSelectedRide(a.id)}>

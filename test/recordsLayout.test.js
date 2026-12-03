@@ -46,6 +46,8 @@ test("Records places climbing week in Activities and longest rides after all rec
     assert.match(html, /Biggest mileage week/);
     assert.match(html, /1,200 m/);
     assert.match(html, /Climbing week/);
+    assert.match(html, /<h1[^>]*>Records<\/h1>/);
+    assert.doesNotMatch(html, /Records sections|Segment summary|By distance|By elevation|segments you ride most/);
   } finally {
     delete global.recordsFixture;
     delete global.recordsUnits;

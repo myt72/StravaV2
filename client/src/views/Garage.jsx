@@ -150,10 +150,10 @@ function Thumb({ gid, alt }) {
 }
 
 function PrSegmentsDrawer({ bike, onClose }) {
-  const { raw, filtered, excludedSet } = useAppData();
+  const { raw, filtered } = useAppData();
   const segments = useMemo(
-    () => buildBikePrSegments(raw?.segmentData, filtered.activities, bike.gid, excludedSet),
-    [raw, filtered.activities, bike.gid, excludedSet]
+    () => buildBikePrSegments(raw?.segmentData, filtered.activities, bike.gid),
+    [raw, filtered.activities, bike.gid]
   );
   const total = segments.reduce((n, r) => n + r.count, 0);
   return (
@@ -177,9 +177,9 @@ function PrSegmentsDrawer({ bike, onClose }) {
             ))}</tbody>
           </table>
         </div>
-      ) : <p className="muted">No PR segment efforts are cached for this bike with the current filters and excluded segments.</p>}
+      ) : <p className="muted">No PR segment efforts are cached for this bike with the current filters.</p>}
       <p className="hint">
-        {comma(segments.length)} segments, {comma(total)} PR efforts (rank 1), following the global filters and excluded segments.
+        {comma(segments.length)} segments, {comma(total)} PR efforts (rank 1), following the global filters.
         {" "}<a href={`#/activities?bike=${encodeURIComponent(bike.gid)}`} onClick={onClose}>View this bike’s activities</a>
       </p>
     </Drawer>

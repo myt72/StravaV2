@@ -100,8 +100,9 @@ date to compare its year, quarter, month or ISO week with the equivalent period
 in the previous year. Comparisons use full calendar periods, so the current
 period includes only activities recorded so far. Week 53 has no comparison
 when the previous ISO year has only 52 weeks. Streaks cover all matching history,
-and Longest rides can show the selected year's top 10 or the longest ride in
-each year.
+and Longest rides defaults to the current year's top 10; select ALL for the
+top 10 across all years, or By year for the longest ride in each year. Its
+year selector is independent of the comparison period.
 
 The Records page also offers Longest rides with a year selector and a by-year
 view. It follows the global activity and bike filters and the Records search;
@@ -203,17 +204,17 @@ over the internet, since the password is sent in a request header.
 
 ## Excluded segments
 
-Segments excluded in the Records view (Segment summary / By distance / By elevation) are stored globally on the server in `settings.json` (gitignored), so they persist across browsers and sessions.
+Segments excluded in the Segments page's By distance or By elevation tabs are stored on the server in `settings.json` (gitignored), so they persist across browsers and sessions. Exclusions apply only to those two tabs, not the segment summary, attempts, garage or matched rides.
 
 ## Segments
 
 Segment list filters and each segment's detail filters are retained in the current browser tab's session, including when navigating to an activity and back. They reset when the session ends.
 
-The Segments page ranks cached individual attempts from most to fewest, including multiple attempts on the same ride. Search by segment name or filter the list by year, weekday and type (climb, descent or flat / rolling, from Strava's average grade; the cutoff is `SEGMENT_TYPE_GRADE` in `analytics.js`); the global period, activity type and bike filters also apply, but Records exclusions do not. Select a segment to open its attempts, elapsed times, bikes and activities, including the number of tries and fastest matching effort for each year and each bike, plus the segment's distance, elevation gain, estimated elevation change, average grade and type (max grade, min/max elevation and the segment shape come from the Data page's segment detail backfill, which makes one Strava request per segment); expand a row to see up to the top 10 efforts in that group. The fastest time in each of those tables is marked "Best". The detail view starts with all cached attempts, independently of the list and global filters, and has its own bike (including no recorded bike), year and weekday filters; select all bikes to compare every bike. Yearly bests require a valid date and elapsed time; bike bests require a valid elapsed time, and bikes without one are shown without a time. Dates use the browser's local time zone. Cached data can be incomplete; use the PR backfill on the Data page to fetch missing ride segment data. Strava's activity detail can also omit some efforts on rides that were fetched, so activity detail requests now send `include_all_efforts=true`, and the Data page's **Segment efforts** backfill asks `GET /segment_efforts?segment_id=…` for every effort on each watched segment and each segment with 2+ cached attempts, adding only efforts missing from rides already in `segmentData` (matched on segment id and start date; results in `cache.segmentEffortSync`). It may need a Strava subscription. Segments that return HTTP 404 are recorded as skipped and shown on the Data page; “Re-check all” retries them. Other errors stop the backfill (429 waits for the rate limit). Solo versus group rides cannot be filtered reliably from the cached data.
+The Segments page ranks cached individual attempts from most to fewest, including multiple attempts on the same ride. Search by segment name or filter the list by year, weekday and type (climb, descent or flat / rolling, from Strava's average grade; the cutoff is `SEGMENT_TYPE_GRADE` in `analytics.js`); the global period, activity type and bike filters also apply, but segment exclusions do not. Select a segment to open its attempts, elapsed times, bikes and activities, including the number of tries and fastest matching effort for each year and each bike, plus the segment's distance, elevation gain, estimated elevation change, average grade and type (max grade, min/max elevation and the segment shape come from the Data page's segment detail backfill, which makes one Strava request per segment); expand a row to see up to the top 10 efforts in that group. The fastest time in each of those tables is marked "Best". The detail view starts with all cached attempts, independently of the list and global filters, and has its own bike (including no recorded bike), year and weekday filters; select all bikes to compare every bike. Yearly bests require a valid date and elapsed time; bike bests require a valid elapsed time, and bikes without one are shown without a time. Dates use the browser's local time zone. Cached data can be incomplete; use the PR backfill on the Data page to fetch missing ride segment data. Strava's activity detail can also omit some efforts on rides that were fetched, so activity detail requests now send `include_all_efforts=true`, and the Data page's **Segment efforts** backfill asks `GET /segment_efforts?segment_id=…` for every effort on each watched segment and each segment with 2+ cached attempts, adding only efforts missing from rides already in `segmentData` (matched on segment id and start date; results in `cache.segmentEffortSync`). It may need a Strava subscription. Segments that return HTTP 404 are recorded as skipped and shown on the Data page; “Re-check all” retries them. Other errors stop the backfill (429 waits for the rate limit). Solo versus group rides cannot be filtered reliably from the cached data.
 
 ## Records, Patterns and Overview additions
 
-- **Records & Segments > By distance** has 10+, 15+ and 20+ mile buckets alongside the existing `5.0+ mi` bucket (cumulative, longest-first ties). This tab has no selector, so there is no selection state to persist. The **Records** tab is grouped into headline records, Bikes, Biggest weeks and Activities.
+- **Segments > By distance** has 10+, 15+ and 20+ mile buckets alongside the existing `5.0+ mi` bucket (cumulative, longest-first ties). This tab has no selector, so there is no selection state to persist. **Records** is grouped into headline records, Bikes and Activities.
 - **Patterns > Weekly distance average per year**: miles per week per year, newest first. Completed years divide by 52/53 ISO weeks; the current year divides by weeks elapsed so far (day of year ÷ 7, rounded up).
 - **Patterns > Long rides by year**: yearly ride counts in exclusive 5-mile bands from 20 mi upward; rides under 20 mi are excluded.
 - **Overview > Streaks & context > Current week streak**: consecutive Monday-start weeks with an activity, counted back from the current week. An empty current week does not break the streak if last week was active; if the latest active week is older than last week the streak is 0.
@@ -350,13 +351,13 @@ newest N even if verified.
 `nextRetryAt`, `lastError`, estimated requests and days) is also included in `/api/analytics/auto` as `photoBackfillStatus`. The Trends
 Engagement panel shows a notice until all photo counts are verified.
 
-## Segment rankings (Records > Segment summary)
+## Segment rankings (Segments)
 
 **Currently disabled.** Strava returns HTTP 403 for the segment leaderboard endpoint for this app, so the panels are hidden.
 Setting `SEGMENT_RANKINGS_ENABLED = true` in `client/src/lib/features.js` brings them back (the backfill would then stop on the same 403 until Strava allows it).
 The description below is of the dormant feature.
 
-The Segment summary tab lists the segments where you currently hold the KOM, 2nd or 3rd place (tiers are exclusive).
+The Segments page lists the segments where you currently hold the KOM, 2nd or 3rd place (tiers are exclusive).
 Strava only reports your own PR rank per effort, so current leaderboard ranks need a backfill:
 
 1. Open **Data & Admin** and press **Start segment ranks** in the "Segment rankings" card. It resumes where it left off if stopped or rate limited.
@@ -404,7 +405,7 @@ The committed synthetic fixtures cover noisy repeats, reverse direction, routes 
 versus an out-and-back. They are for deterministic, CI-safe tests and contain no personal GPS data.
 
 API: `GET /api/matched-rides?period=all|year|month&year=YYYY&month=M&limit=N[&type=routes|segments]`
-(unlike the Patterns panel, its segment results respect excluded segments),
+(segment results include excluded segments),
 `POST /api/matched-rides/recompute`, `POST /api/geo-backfill/start|stop` and `GET /api/geo-backfill/status`
 (the recompute and geo backfill endpoints require the admin password). Year/month filters on the server use UTC; the UI uses your local time zone.
 

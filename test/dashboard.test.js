@@ -37,6 +37,13 @@ test("period totals are bounded and longest rides respect their inputs", () => {
   assert.deepEqual(dashboard.dashboardLongestRides(activities, 2024, "winners").map(a => a.distance), [20000, 30000]);
 });
 
+test("all-years longest rides returns the top 10 rides, not one winner per year", () => {
+  const activities = Array.from({ length: 12 }, (_, i) => ride(`${i < 6 ? 2023 : 2024}-01-${String(i + 1).padStart(2, "0")}`, i + 1));
+  activities.push(ride("2024-02-01", 100, { sport_type: "Run" }), ride("2024-02-02", 0), { sport_type: "Ride", start_date: "invalid", distance: 200 });
+  assert.deepEqual(dashboard.dashboardLongestRides(activities, "all", "year").map(a => a.distance), [12, 11, 10, 9, 8, 7, 6, 5, 4, 3]);
+  assert.deepEqual(dashboard.dashboardLongestRides(activities, 2023, "year").map(a => a.distance), [6, 5, 4, 3, 2, 1]);
+});
+
 test("annual breakdown selection preserves the year for cross-year weeks", () => {
   const crossYear = dashboard.dashboardBreakdownDate({ weekStart: "2024-12-30" }, "weekly", 2025);
   assert.equal(key(crossYear), "2025-1-1");

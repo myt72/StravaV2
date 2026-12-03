@@ -4,7 +4,7 @@ const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const path = require("node:path");
 
-test("Segments shows Records exclusions in the list, year filter and detail while respecting global filters", async () => {
+test("Segments keeps excluded segments in the summary and list but excludes them from distance and elevation", async () => {
   const { createServer } = await import("vite");
   const server = await createServer({
     configFile: path.join(__dirname, "../client/vite.config.mjs"),
@@ -15,7 +15,7 @@ test("Segments shows Records exclusions in the list, year filter and detail whil
       name: "segments-test-app-data",
       enforce: "pre",
       resolveId(source, importer) {
-        if (source === "../context/AppData.jsx" && importer?.endsWith("/views/Segments.jsx")) return "\0segments-test-app-data";
+        if (source === "../context/AppData.jsx" && /\/views\/(Segments|SegmentPanels)\.jsx$/.test(importer || "")) return "\0segments-test-app-data";
       },
       load(id) {
         if (id === "\0segments-test-app-data") return "export const useAppData = () => globalThis.segmentsTestData;";
@@ -28,11 +28,13 @@ test("Segments shows Records exclusions in the list, year filter and detail whil
   ];
   global.segmentsTestData = {
     raw: { activities, segmentData: {
-      "1": [{ segment_id: 1, segment_name: "Records excluded", elapsed_time: 60 }],
+      "1": [{ segment_id: 1, segment_name: "Records excluded", elapsed_time: 60, distance: 2000, elevation_gain: 150, pr_rank: 1 }],
       "2": [{ segment_id: 2, segment_name: "Other bike", elapsed_time: 70 }]
     } },
-    filtered: { activities: [activities[0]] },
+    filtered: { activities: [activities[0]], segmentData: { "1": [{ segment_id: 1, segment_name: "Records excluded", elapsed_time: 60, distance: 2000, elevation_gain: 150, pr_rank: 1 }] } },
     excludedSet: new Set(["1"]),
+    excludedSegments: ["1"],
+    minEfforts: 1,
     watchedSet: new Set(),
     toggleWatchSegment: () => {},
     gearName: id => id
@@ -46,10 +48,26 @@ test("Segments shows Records exclusions in the list, year filter and detail whil
     const render = segments => renderToStaticMarkup(React.createElement(Segments, { route: { segments } }));
     const list = render(["segments"]);
     assert.match(list, /href="#\/segments\/1"[^>]*>Records excluded<\/a>/);
+    assert.match(list, /Tracked segments/);
+    assert.match(list, /Most attempted/);
+    assert.match(list, /By distance/);
+    assert.match(list, /By elevation/);
+    assert.doesNotMatch(list, /Restore segment 1|>Exclude<\/button>/);
     assert.match(list, /<option value="2024">2024<\/option>/);
     assert.doesNotMatch(list, /Other bike|<option value="2023">/);
     const detail = render(["segments", "1"]);
     assert.match(detail, /Attempts on Records excluded/);
+    const { default: SegmentPanels } = await server.ssrLoadModule("/src/views/SegmentPanels.jsx");
+    for (const tab of ["distance", "elevation"]) {
+      const excluded = renderToStaticMarkup(React.createElement(SegmentPanels, { tab }));
+      assert.match(excluded, /Restore segment 1/);
+      assert.doesNotMatch(excluded, />Records excluded<\/a>/);
+      global.segmentsTestData.excludedSet = new Set();
+      const included = renderToStaticMarkup(React.createElement(SegmentPanels, { tab }));
+      assert.match(included, />Records excluded<\/a>/);
+      assert.match(included, />Exclude<\/button>/);
+      global.segmentsTestData.excludedSet = new Set(["1"]);
+    }
   } finally {
     delete global.segmentsTestData;
     delete global.sessionStorage;
