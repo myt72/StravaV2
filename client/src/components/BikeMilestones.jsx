@@ -11,12 +11,12 @@ export function MilestoneTable({ reached, metric, units }) {
   return <div className="table-wrap">
     <table className="data bike-milestone-table">
       <caption className="sr-only">Bikes ranked by time to milestone</caption>
-      <thead><tr><th scope="col">Bike</th><th scope="col">Time to milestone</th><th scope="col">Behind fastest</th>{showAverage && <th scope="col">Average ({unit}/day)</th>}<th scope="col">Activities</th><th scope="col">First activity</th><th scope="col">Reached</th></tr></thead>
+      <thead><tr><th scope="col">Bike</th><th scope="col">Time to milestone</th><th scope="col">Behind fastest</th>{showAverage && <th scope="col">Average ({unit}/activity)</th>}<th scope="col">Activities</th><th scope="col">First activity</th><th scope="col">Reached</th></tr></thead>
       <tbody>{reached.map(row => <tr key={row.gid}>
         <th scope="row">{row.name}</th>
         <td className="num">{formatMilestoneTime(row.first, row.reached)} {row.days >= 28 && <span className="muted small">({comma(row.days)} days)</span>}</td>
         <td className="num">{row.days === reached[0].days ? "—" : `${comma(row.days - reached[0].days)} days`}</td>
-        {showAverage && <td className="num">{row.days > 0 ? `${comma((row.totalAtMilestone / row.days).toFixed(1))} ${unit}/day` : "—"}</td>}
+        {showAverage && <td className="num">{row.activitiesToReach > 0 ? `${comma((row.totalAtMilestone / row.activitiesToReach).toFixed(1))} ${unit}/activity` : "—"}</td>}
         <td className="num">{comma(row.activitiesToReach)}</td>
         <td>{formatDate(row.first)}</td><td>{formatDate(row.reached)}</td>
       </tr>)}</tbody>
@@ -77,7 +77,7 @@ export default function BikeMilestones({ activities, gearName }) {
       {!valid ? <p className="notice" role="status">Enter a positive whole-number milestone.</p> : <>
         <p className="hint" aria-live="polite">{comma(reached.length)} of {comma(bikes.length)} bikes reached {fmt(target)}. Ties are ordered by the date reached.</p>
         {reached.length ? <MilestoneTable reached={reached} metric={metric} units={units} /> : <p className="muted">No bikes have reached this milestone.</p>}
-        {reached.length > 0 && metric !== "count" && <p className="hint">Average per day uses the total through the milestone activity, divided by elapsed calendar days, including inactive days. Same-day milestones have no daily average.</p>}
+        {reached.length > 0 && metric !== "count" && <p className="hint">Average per activity uses the total through the milestone activity, divided by the number of activities through that point.</p>}
         {pending.length > 0 && <details className="bike-milestone-pending">
           <summary>{comma(pending.length)} {pending.length === 1 ? "bike has" : "bikes have"} not reached this milestone</summary>
           <ul>{pending.map(row => <li key={row.gid}>{row.name}: {fmt(row.totals[metric], 1)} ({Math.min(100, row.totals[metric] / target * 100).toFixed(1)}%)</li>)}</ul>
