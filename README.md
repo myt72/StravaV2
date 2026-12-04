@@ -167,6 +167,17 @@ Use the gear ID shown by Strava for each bike; unmapped bikes are grouped as
 ignoring case/whitespace, and `1234567` is treated as `b1234567`. Types are
 resolved when the data is served, so existing caches work without a re-pull.
 `config.local.js` is read once at startup: restart the server after editing it.
+The Garage's **Bike milestone race** compares time to a distance, elevation or
+activity-count target using each bike's complete recorded history, regardless of
+global filters. Use the sliders or enter an exact target; select a bike's total
+to compare every bike against that exact milestone. The ranked bars show calendar
+time from the first recorded activity to the activity that reached the target,
+including inactive days; the table includes dates, activity counts and the gap
+from the fastest bike. Bikes that have not reached the target are listed separately.
+Undated activities are excluded, missing distance or elevation counts as zero, and
+the crossing is recorded on the activity date rather than estimated within a ride.
+Changing units resets the targets.
+
 The Garage's **Bikes through time** panel sits above the bike cards and charts
 each bike from its first to last recorded activity, with bright marks for
 months in which it was used. Uncheck a row to hide that bike, and use **Choose
