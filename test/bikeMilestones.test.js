@@ -35,6 +35,15 @@ test("milestone duration handles month ends, leap years and same-day crossings",
   assert.equal(formatMilestoneTime(date("2024-01-01"), date("2024-01-01")), "0 days");
 });
 
+test("distance slider snaps near reachable thousand marks without trapping other values", async () => {
+  const { snapMilestoneDistance } = await import("../client/src/lib/bikeMilestones.js");
+  assert.equal(snapMilestoneDistance(981, 6100), 1000);
+  assert.equal(snapMilestoneDistance(1020, 6100), 1000);
+  assert.equal(snapMilestoneDistance(1021, 6100), 1021);
+  assert.equal(snapMilestoneDistance(1990, 1995), 1990);
+  assert.equal(snapMilestoneDistance(1, 500), 1);
+});
+
 test("milestone panel presents independent controls and includes recorded bike totals", async () => {
   const { createServer } = await import("vite");
   const server = await createServer({
@@ -53,8 +62,8 @@ test("milestone panel presents independent controls and includes recorded bike t
     assert.match(html, /Elevation \(ft\) milestone slider/);
     assert.match(html, /Activities milestone slider/);
     assert.match(html, /Use bike total as milestone/);
-    assert.match(html, /Bike a · 1\.0 mi/);
-    assert.match(html, /2 of 2 bikes reached/);
+    assert.match(html, /Bike a · 1 mi/);
+    assert.match(html, /1 of 2 bikes reached/);
     assert.match(html, /independently of global filters/);
   } finally {
     await server.close();
@@ -90,6 +99,7 @@ test("Garage places milestone race before timeline and uses unfiltered history",
     const { default: Garage } = await server.ssrLoadModule("/src/views/Garage.jsx");
     const html = renderToStaticMarkup(React.createElement(Garage, { route: { segments: ["garage"] } }));
     assert.ok(html.indexOf("Bike milestone race") < html.indexOf("Bikes through time"));
+    assert.ok(html.indexOf("Bikes through time") < html.indexOf('aria-label="Search bikes"'));
     assert.match(html, /Unfiltered bike/);
   } finally {
     delete global.garageMilestoneFixture;
