@@ -294,6 +294,8 @@ function GarageList({ bikes, activities }) {
       </PageHead>
       <GarageAnalytics activities={activities} />
       <BikeSummary bikes={bikes} />
+      <BikeMilestones key={units.system} activities={raw.activities} gearName={gearName} />
+      <BikeTimeline activities={activities} bikes={bikes.rows} />
       <div className="toolbar">
         <input type="search" placeholder="Search bikes…" aria-label="Search bikes" value={search} onChange={e => setSearch(e.target.value)} />
         <label className="toolbar">Sort
@@ -302,8 +304,6 @@ function GarageList({ bikes, activities }) {
           </select>
         </label>
       </div>
-      <BikeMilestones key={units.system} activities={raw.activities} gearName={gearName} />
-      <BikeTimeline activities={activities} bikes={bikes.rows} />
       {!rows.length ? <Empty>No bikes match the current filters.</Empty> : (
         <>
           {current.length > 0 && (

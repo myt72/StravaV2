@@ -2,6 +2,12 @@ const DAY = 86400000;
 
 const localDay = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
 
+export function snapMilestoneDistance(value, max) {
+  const nearest = Math.round(value / 1000) * 1000;
+  const tolerance = Math.min(20, max * 0.01);
+  return nearest > 0 && nearest <= max && Math.abs(value - nearest) <= tolerance ? nearest : value;
+}
+
 export function buildBikeMilestoneHistory(activities) {
   const grouped = new Map();
   let undated = 0;
