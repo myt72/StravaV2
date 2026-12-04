@@ -42,6 +42,7 @@ export function rankBikeMilestones(bikes, metric, target) {
       ...bike,
       reached: point?.date ?? null,
       activitiesToReach: point?.totals.count ?? null,
+      totalAtMilestone: point?.totals[metric] ?? null,
       days: point ? (localDay(point.date) - localDay(bike.first)) / DAY : null
     };
   }).sort((a, b) => {
