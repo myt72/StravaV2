@@ -4,7 +4,6 @@
 .bike-milestone-control input[type="range"] { width: 100%; accent-color: var(--accent); }
 .bike-milestone-control label { display: flex; align-items: center; gap: 8px; }
 .bike-milestone-control input[type="number"] { width: 100%; min-width: 0; }
-.bike-milestone-table .bar-track { min-width: 100px; }
 .bike-milestone-pending { margin-top: 12px; }
 .bike-milestone-pending summary { cursor: pointer; }
 .bike-milestone-pending ul { padding-left: 20px; margin-top: 8px; }
