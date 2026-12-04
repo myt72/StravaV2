@@ -29,7 +29,7 @@ test("milestones rank first crossing by elapsed calendar days and retain unreach
   assert.ok(rankBikeMilestones(history.bikes, "distance", 1001).every(row => row.days === null));
 });
 
-test("daily averages use the crossing total and elapsed calendar days for distance and elevation", async () => {
+test("milestone totals and activity counts stop at the crossing for distance and elevation", async () => {
   const { buildBikeMilestoneHistory, rankBikeMilestones } = await import("../client/src/lib/bikeMilestones.js");
   const history = buildBikeMilestoneHistory([
     activity("a", "2024-01-01T12:00:00", 1000, 10),
@@ -43,7 +43,9 @@ test("daily averages use the crossing total and elapsed calendar days for distan
     const b = rows.find(row => row.gid === "b");
     assert.equal(a.totalAtMilestone, total);
     assert.equal(a.days, 10);
+    assert.equal(a.activitiesToReach, 2);
     assert.equal(b.days, 0);
+    assert.equal(b.activitiesToReach, 1);
   }
 });
 
@@ -92,9 +94,9 @@ test("milestone panel presents independent controls and includes recorded bike t
     ];
     for (const [metric, units, unit] of [["distance", IMPERIAL, "mi"], ["distance", METRIC, "km"], ["elevation", IMPERIAL, "ft"], ["elevation", METRIC, "m"]]) {
       const table = renderToStaticMarkup(React.createElement(MilestoneTable, { reached: rows, metric, units }));
-      assert.match(table, new RegExp(`Behind fastest</th><th scope="col">Average \\(${unit}/day\\)</th><th scope="col">Activities`));
-      assert.match(table, new RegExp(`12 ${unit}/day`));
-      assert.match(table, /Bike b<\/th>.*?<td class="num">—<\/td><td class="num">—<\/td>/);
+      assert.match(table, new RegExp(`Behind fastest</th><th scope="col">Average \\(${unit}/activity\\)</th><th scope="col">Activities`));
+      assert.match(table, new RegExp(`60 ${unit}/activity`));
+      assert.match(table, new RegExp(`Bike b</th>.*?100 ${unit}/activity`));
       assert.doesNotMatch(table, /Comparison|bar-track/);
     }
     const countTable = renderToStaticMarkup(React.createElement(MilestoneTable, { reached: rows, metric: "count", units: IMPERIAL }));

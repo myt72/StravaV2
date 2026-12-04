@@ -174,9 +174,9 @@ total to compare against that total rounded down to a whole number. The distance
 slider snaps near multiples of 1,000 on release. The rankings show calendar
 time from the first recorded activity to the activity that reached the target,
 including inactive days; the table includes dates, activity counts and the gap
-from the fastest bike. For distance and elevation, the daily average divides the
-total through the milestone activity by elapsed calendar days; same-day milestones
-have no daily average. Bikes that have not reached the target are listed separately.
+from the fastest bike. For distance and elevation, the average divides the total
+through the milestone activity by the number of activities through that point.
+Bikes that have not reached the target are listed separately.
 Undated activities are excluded, missing distance or elevation counts as zero, and
 the crossing is recorded on the activity date rather than estimated within a ride.
 Changing units resets the targets.
