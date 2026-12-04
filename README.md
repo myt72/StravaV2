@@ -171,7 +171,7 @@ The Garage's **Bike milestone race** compares time to a distance, elevation or
 activity-count target using each bike's complete recorded history, regardless of
 global filters. Use the sliders or enter a whole-number target; select a bike's
 total to compare against that total rounded down to a whole number. The distance
-slider snaps near multiples of 1,000 on release. The ranked bars show calendar
+slider snaps near multiples of 1,000 on release. The rankings show calendar
 time from the first recorded activity to the activity that reached the target,
 including inactive days; the table includes dates, activity counts and the gap
 from the fastest bike. For distance and elevation, the daily average divides the

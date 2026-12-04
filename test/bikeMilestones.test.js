@@ -95,6 +95,7 @@ test("milestone panel presents independent controls and includes recorded bike t
       assert.match(table, new RegExp(`Behind fastest</th><th scope="col">Average \\(${unit}/day\\)</th><th scope="col">Activities`));
       assert.match(table, new RegExp(`12 ${unit}/day`));
       assert.match(table, /Bike b<\/th>.*?<td class="num">—<\/td><td class="num">—<\/td>/);
+      assert.doesNotMatch(table, /Comparison|bar-track/);
     }
     const countTable = renderToStaticMarkup(React.createElement(MilestoneTable, { reached: rows, metric: "count", units: IMPERIAL }));
     assert.doesNotMatch(countTable, /Average/);

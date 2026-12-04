@@ -6,13 +6,12 @@ import { Card } from "./ui.jsx";
 import "../styles/bike-milestones.css";
 
 export function MilestoneTable({ reached, metric, units }) {
-  const longestDays = reached.reduce((max, row) => Math.max(max, row.days), 0);
   const showAverage = metric === "distance" || metric === "elevation";
   const unit = metric === "distance" ? units.distUnit : units.elevUnit;
   return <div className="table-wrap">
     <table className="data bike-milestone-table">
       <caption className="sr-only">Bikes ranked by time to milestone</caption>
-      <thead><tr><th scope="col">Bike</th><th scope="col">Time to milestone</th><th scope="col">Behind fastest</th>{showAverage && <th scope="col">Average ({unit}/day)</th>}<th scope="col">Activities</th><th scope="col">First activity</th><th scope="col">Reached</th><th scope="col">Comparison</th></tr></thead>
+      <thead><tr><th scope="col">Bike</th><th scope="col">Time to milestone</th><th scope="col">Behind fastest</th>{showAverage && <th scope="col">Average ({unit}/day)</th>}<th scope="col">Activities</th><th scope="col">First activity</th><th scope="col">Reached</th></tr></thead>
       <tbody>{reached.map(row => <tr key={row.gid}>
         <th scope="row">{row.name}</th>
         <td className="num">{formatMilestoneTime(row.first, row.reached)} {row.days >= 28 && <span className="muted small">({comma(row.days)} days)</span>}</td>
@@ -20,7 +19,6 @@ export function MilestoneTable({ reached, metric, units }) {
         {showAverage && <td className="num">{row.days > 0 ? `${comma((row.totalAtMilestone / row.days).toFixed(1))} ${unit}/day` : "—"}</td>}
         <td className="num">{comma(row.activitiesToReach)}</td>
         <td>{formatDate(row.first)}</td><td>{formatDate(row.reached)}</td>
-        <td><div className="bar-track" role="img" aria-label={`${row.name}: ${comma(row.days)} days`}><div className="bar-fill" style={{ width: `${longestDays ? Math.max(1, row.days / longestDays * 100) : 1}%` }} /></div></td>
       </tr>)}</tbody>
     </table>
   </div>;
@@ -77,7 +75,7 @@ export default function BikeMilestones({ activities, gearName }) {
       </div>
       <p className="hint">Bike totals are rounded down to whole numbers so the selected bike has reached the target. The distance slider snaps near multiples of 1,000 when released.</p>
       {!valid ? <p className="notice" role="status">Enter a positive whole-number milestone.</p> : <>
-        <p className="hint" aria-live="polite">{comma(reached.length)} of {comma(bikes.length)} bikes reached {fmt(target)}. Shorter bars are faster; ties are ordered by the date reached.</p>
+        <p className="hint" aria-live="polite">{comma(reached.length)} of {comma(bikes.length)} bikes reached {fmt(target)}. Ties are ordered by the date reached.</p>
         {reached.length ? <MilestoneTable reached={reached} metric={metric} units={units} /> : <p className="muted">No bikes have reached this milestone.</p>}
         {reached.length > 0 && metric !== "count" && <p className="hint">Average per day uses the total through the milestone activity, divided by elapsed calendar days, including inactive days. Same-day milestones have no daily average.</p>}
         {pending.length > 0 && <details className="bike-milestone-pending">
