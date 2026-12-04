@@ -13,6 +13,7 @@ import { usePersistentState } from "../lib/storage.js";
 import { ActivityLink, Card, ChartTip, DataTable, Drawer, Empty, Icon, PageHead, Segmented } from "../components/ui.jsx";
 import PhotoGallery from "../components/PhotoGallery.jsx";
 import BikeTimeline from "../components/BikeTimeline.jsx";
+import BikeMilestones from "../components/BikeMilestones.jsx";
 
 const SORTS = [
   { value: "distance-desc", label: "Distance (high to low)" },
@@ -242,6 +243,8 @@ function BikeSummary({ bikes }) {
 }
 
 function GarageList({ bikes, activities }) {
+  const { raw, gearName } = useAppData();
+  const units = useUnits();
   const [search, setSearch] = usePersistentState("bikeSearch", "");
   const [sort, setSort] = usePersistentState("bikeSort", "distance-desc");
 
@@ -299,6 +302,7 @@ function GarageList({ bikes, activities }) {
           </select>
         </label>
       </div>
+      <BikeMilestones key={units.system} activities={raw.activities} gearName={gearName} />
       <BikeTimeline activities={activities} bikes={bikes.rows} />
       {!rows.length ? <Empty>No bikes match the current filters.</Empty> : (
         <>
