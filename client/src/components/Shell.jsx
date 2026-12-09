@@ -8,8 +8,8 @@ import { useUnits } from "../context/Units.jsx";
 import { Icon } from "./ui.jsx";
 
 export const NAV = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "dashboard-explore", label: "Dashboard 2" },
+  { id: "dashboard", label: "Dashboard", hidden: true },
+  { id: "dashboard-explore", label: "Dashboard 2", hidden: true },
   { id: "overview", label: "Overview" },
   { id: "trends", label: "Trends" },
   { id: "patterns", label: "Patterns" },
@@ -110,7 +110,7 @@ export function Sidebar({ current, themeState, collapsed, onToggleNav }) {
       </button>
       <ProfileLink />
       <nav className="nav" id="main-nav" aria-label="Main">
-        {navFor(theme.id).map(item => (
+        {navFor(theme.id).filter(item => !item.hidden).map(item => (
           <a key={item.id} href={`#/${item.id}`} className="nav-link" aria-label={item.label} title={item.label}
             aria-current={current === item.id ? "page" : undefined}>
             <Icon name={item.id === "admin" ? "admin" : item.id} />
