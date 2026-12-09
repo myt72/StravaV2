@@ -35,9 +35,10 @@ test("Overview shows the Garmin headline cards above the calendar even with filt
   ];
   const activity = { id: 1, name: "Ride", start_date: "2024-01-01T12:00:00", sport_type: "Ride", distance: 10000, moving_time: 3600, total_elevation_gain: 100 };
   const now = new Date();
-  const historical = { ...activity, id: "12345678901234567", name: "Historic ride", start_date: new Date(now.getFullYear() - 4, now.getMonth(), now.getDate(), 12).toISOString() };
+  const historical = { ...activity, id: "12345678901234567", name: "Historic ride", start_date: new Date(now.getFullYear() - 4, now.getMonth(), now.getDate(), 12).toISOString(), summary_polyline: "_p~iF~ps|U_ulLnnqC_mqNvxq`@" };
+  const noRoute = { ...historical, id: "2", name: "Ride without route", summary_polyline: "" };
   global.overviewFixture = {
-    raw: { activities: [historical] },
+    raw: { activities: [historical, noRoute] },
     filtered: { activities: [activity], gearTotals: {}, segmentData: {} },
     insights: {}, primaryMetric: "distance", setPrimaryMetric: () => {}, gearName: () => ""
   };
@@ -49,6 +50,11 @@ test("Overview shows the Garmin headline cards above the calendar even with filt
     assert.match(html, /type="date"/);
     assert.match(html, /https:\/\/www\.strava\.com\/activities\/12345678901234567/);
     assert.match(html, /Historic ride/);
+    assert.match(html, /class="on-this-day-rides"/);
+    assert.equal((html.match(/class="on-this-day-ride"/g) || []).length, 2);
+    assert.equal((html.match(/class="on-this-day-route"/g) || []).length, 1);
+    assert.match(html, /Ride without route/);
+    assert.match(html, /<dt>Moving time<\/dt>/);
     assert.ok(wellness >= 0 && wellness < html.indexOf("Activity calendar"));
     assert.equal((html.match(/class="card kpi"/g) || []).length, 9);
     assert.match(html, /Average steps \/ day/);
