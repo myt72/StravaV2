@@ -3,6 +3,7 @@ import { useAppData } from "../context/AppData.jsx";
 import { getMetrics, buildHeadline, buildKpis, buildRecentPeriodStats, buildYearComparison } from "../lib/analytics.js";
 import { comma, formatDate, formatDateRange, formatDuration, formatDurationGrouped, getDateKey, getStravaActivityUrl } from "../lib/format.js";
 import { buildOnThisDay } from "../lib/onThisDay.js";
+import { polylineToSvgPath } from "../lib/polyline.js";
 import { useUnits } from "../context/Units.jsx";
 import { navigate } from "../lib/router.js";
 import { usePersistentState } from "../lib/storage.js";
@@ -61,15 +62,29 @@ function OnThisDay({ activities, units }) {
         <div><span className="kpi-label">Elevation</span><strong className="num">{units.fmtElevation(history.elevation)}</strong></div>
       </div>
       <p className="hint">Rides ranked by their most unusual distance, elevation or moving time compared with all cached rides.</p>
-      {history.rides.length ? <ul className="list">
+      {history.rides.length ? <ul className="on-this-day-rides">
         {history.rides.map(({ activity, standout }) => {
           const url = getStravaActivityUrl(activity.id);
+          const route = polylineToSvgPath(activity.summary_polyline, 100, 8, 120);
           return <li key={activity.id} className="on-this-day-ride">
-            <div>
-              {url ? <a href={url} target="_blank" rel="noopener noreferrer">{activity.name || "Ride"}</a> : <strong>{activity.name || "Ride"}</strong>}
-              <div className="muted small">{formatDate(activity.start_date)}{standout && ` · Ranked by ${standout.toLowerCase()}`}</div>
+            <div className="on-this-day-ride-top">
+              <div>
+                <div className="on-this-day-year">{new Date(activity.start_date).getFullYear()}</div>
+                <div className="muted small">{formatDate(activity.start_date)}</div>
+              </div>
+              {route && <svg className="on-this-day-route" viewBox="0 0 100 100" aria-hidden="true">
+                <path d={route} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>}
             </div>
-            <div className="num small">{units.fmtDistance(activity.distance)} · {units.fmtElevation(activity.total_elevation_gain)} · {formatDuration(activity.moving_time)}</div>
+            <div className="on-this-day-ride-title">
+              {url ? <a href={url} target="_blank" rel="noopener noreferrer">{activity.name || "Ride"}</a> : <strong>{activity.name || "Ride"}</strong>}
+            </div>
+            {standout && <span className="on-this-day-badge">Ranked by {standout.toLowerCase()}</span>}
+            <dl className="on-this-day-metrics">
+              <div><dt>Distance</dt><dd className="num">{units.fmtDistance(activity.distance)}</dd></div>
+              <div><dt>Elevation</dt><dd className="num">{units.fmtElevation(activity.total_elevation_gain)}</dd></div>
+              <div><dt>Moving time</dt><dd className="num">{formatDuration(activity.moving_time)}</dd></div>
+            </dl>
           </li>;
         })}
       </ul> : <p className="muted">No rides found on this day in prior years.</p>}
