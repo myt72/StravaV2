@@ -219,6 +219,11 @@ Use **Show bike specifications** beside the Garage's Current heading to compare
 those fields across current and retired bikes in the global filters. The panel
 starts hidden and its bike type filter defaults to All; Mountain Bike combines
 hardtail and full-suspension bikes. It does not follow the bike card search.
+The summary shows fields with at least two distinct recorded values among the
+selected bikes; counts use all selected bikes, including those with missing or
+unavailable values. Shimano and SRAM component models are grouped by maker;
+other free-text values are grouped case-insensitively as entered. Bike details,
+components and geometry can each be collapsed.
 
 **Patterns** also includes Ride consistency and Weekly mileage ramp; their
 yearly and weekly lists scroll inside the cards, newest first. **Trends** has
