@@ -44,6 +44,50 @@ test("specification panel filters bike types and shows configured fields side by
     assert.match(html, /Unavailable/);
     assert.match(html, /—/);
     assert.match(html, /href="#\/garage\/b1"/);
+    for (const section of ["Bike details", "Components", "Geometry"]) {
+      assert.match(html, new RegExp(`<button type="button" aria-expanded="true" aria-controls="[^"]+"><span aria-hidden="true">▾</span> ${section}</button>`));
+    }
+  } finally {
+    await server.close();
+  }
+});
+
+test("specification summaries count variations, group component makers and exclude missing values", async () => {
+  const { createServer } = await import("vite");
+  const server = await createServer({
+    configFile: path.join(__dirname, "../client/vite.config.mjs"),
+    root: path.join(__dirname, "../client"),
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, hmr: false }
+  });
+  try {
+    const { summarizeSpecifications, BikeSpecificationsTable } = await server.ssrLoadModule("/src/components/BikeSpecifications.jsx");
+    const bikes = ["1", "2", "3", "4", "5"].map(gid => ({ gid, name: gid, type: "road" }));
+    const definitions = {
+      details: [{ id: "frame_material", label: "Frame material" }, { id: "wheel_size", label: "Wheel size" }, { id: "brand", label: "Brand" }],
+      components: [{ id: "derailleur", label: "Derailleur" }, { id: "brakes", label: "Brakes" }],
+      geometry: []
+    };
+    const data = (details, components) => ({ data: { definitions, values: { details, components } } });
+    const results = {
+      1: data({ frame_material: "Carbon", wheel_size: "700c", brand: "Trek" }, { derailleur: "Shimano GRX", brakes: "SRAM Rival" }),
+      2: data({ frame_material: " carbon ", wheel_size: "700C", brand: "Trek" }, { derailleur: "SHIMANO Ultegra", brakes: "Shimano XT" }),
+      3: data({ frame_material: "Steel", wheel_size: "650b", brand: "Trek" }, { derailleur: "SRAM Rival", brakes: "" }),
+      4: data({ frame_material: "", wheel_size: "", brand: "Trek" }, { derailleur: " SRAM AXS " }),
+      5: { error: "Unavailable" }
+    };
+    const summary = summarizeSpecifications(bikes, results, definitions);
+    const counts = id => summary.find(row => row.id === id)?.groups.map(group => [group.label, group.count]);
+    assert.deepEqual(counts("frame_material"), [["Carbon", 2], ["Steel", 1]]);
+    assert.deepEqual(counts("wheel_size"), [["700c", 2], ["650b", 1]]);
+    assert.deepEqual(counts("derailleur"), [["Shimano", 2], ["SRAM", 2]]);
+    assert.deepEqual(counts("brakes"), [["Shimano", 1], ["SRAM", 1]]);
+    assert.equal(counts("brand"), undefined);
+    assert.equal(summarizeSpecifications(bikes.slice(0, 2), results, definitions).some(row => row.id === "derailleur"), false);
+    const html = renderToStaticMarkup(React.createElement(BikeSpecificationsTable, { bikes, results }));
+    assert.match(html, /At a glance/);
+    assert.match(html, /2 of 5/);
+    assert.match(html, /missing or unavailable values are not counted/);
   } finally {
     await server.close();
   }

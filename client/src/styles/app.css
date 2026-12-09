@@ -361,7 +361,17 @@ button.period-tile:focus-visible { outline: 3px solid var(--focus); outline-offs
 .garage-heading { margin: 8px 0 0; font-size: 1.1rem; }
 .garage-current-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 table.data.bike-specifications-table th, table.data.bike-specifications-table td { min-width: 150px; max-width: 260px; white-space: normal; overflow-wrap: anywhere; }
-.bike-specifications-table .bike-specifications-section { position: static; background: var(--surface-2); }
+table.data.bike-specifications-table .bike-specifications-section { position: static; padding: 0; background: var(--accent-soft); color: var(--text); border-left: 4px solid var(--accent); }
+table.data.bike-specifications-table .bike-specifications-section button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 12px; box-sizing: border-box; color: var(--text); font-size: 0.9rem; font-weight: 700; }
+table.data.bike-specifications-table .bike-specifications-section button:hover { background: var(--surface-hover); }
+.bike-specifications-summary { margin: 14px 0; }
+.bike-specifications-summary h3 { font-size: 1rem; }
+.bike-specifications-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+.bike-specifications-summary-item { padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+.bike-specifications-summary-item h4 { font-size: 0.85rem; margin-bottom: 6px; }
+.bike-specifications-summary-item ul { list-style: none; padding: 0; margin: 0; }
+.bike-specifications-summary-item li { display: flex; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
+.bike-specifications-summary-item strong { white-space: nowrap; }
 .garage-heading .cell-link { font: inherit; }
 .type-table .cell-link[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
 .grid.garage-grid { grid-template-columns: minmax(0, 1fr); }
