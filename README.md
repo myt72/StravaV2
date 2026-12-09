@@ -91,6 +91,9 @@ for key management and expiry.
 
 ## Dashboard
 
+The Dashboard and Dashboard 2 are hidden from the sidebar but remain available
+at `#/dashboard` and `#/dashboard-explore`, respectively.
+
 The Dashboard is a separate, responsive activity summary. Its activity type,
 bike, distance and elevation filters apply only on that page; changing units
 clears the numeric ranges. The annual summary compares matching years using the
@@ -108,7 +111,7 @@ The Records page also offers Longest rides with a year selector and a by-year
 view. It follows the global activity and bike filters and the Records search;
 the Dashboard panel continues to use its own page filters.
 
-**Dashboard 2** is a separate alternative accessible from the sidebar; the
+**Dashboard 2** is a separate alternative; the
 original Dashboard remains unchanged. It adds six-year annual sparklines,
 a selectable year timeline, a ride ranking with selectable details, and progress
 to the next 1,000-mile or kilometer milestone across matching activities. Its
