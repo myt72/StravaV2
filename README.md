@@ -191,10 +191,26 @@ the timeline by current and retired bikes. The timeline opens at the most recent
 year; scroll left to see earlier years. It follows the global filters, so these dates
 describe the filtered activities rather than purchase or retirement dates;
 bikes without matching dated activities cannot be shown.
-The Garage also has a compact "Bike type comparison" scorecard (rides, miles, elevation, average ride length, ft/mi and average mph per type, with an inline bar for a selectable metric: miles, elevation, rides or hours). The sortable "All bikes" summary is split into Active bikes and a collapsible Retired bikes section (rides, distance, elevation, time as `hhh:mm:ss`, speed and PRs per bike; the pinned totals row covers all bikes). The Count figure links to Activities filtered to that bike; the PR figure opens a drawer listing the segments where that bike has a PR (`pr_rank` 1 in `segmentData`, joined to the bike's activities by `gear_id`), each linked to Strava with its PR effort count, best time and latest PR activity. The drawer follows the global filters and the excluded-segments setting. These summaries follow the global date, activity
+The Garage also has a compact "Bike type comparison" scorecard (rides, miles, elevation, average ride length, ft/mi and average mph per type, with an inline bar for a selectable metric: miles, elevation, rides or hours). The sortable "All bikes" summary is split into Active bikes and a collapsible Retired bikes section (rides, distance, elevation, time as `hhh:mm:ss`, speed and PRs per bike; the pinned totals row covers the selected bikes). The Count figure links to Activities filtered to that bike; the PR figure opens a drawer listing the segments where that bike has a PR (`pr_rank` 1 in `segmentData`, joined to the bike's activities by `gear_id`), each linked to Strava with its PR effort count, best time and latest PR activity. The drawer follows the global filters and the excluded-segments setting. These summaries follow the global date, activity
 type, and bike filters. The Patterns page includes a month-by-year activity
 matrix, best and lowest months (left), with seasonality above rolling 12-month totals (newest first, right; stacked on narrow screens). Pattern charts and the matrix use the browser's
 local time zone; matrix cells link to that month's activities.
+
+Select a type in **Bike type comparison** to filter the **All bikes** summary;
+select it again or use **Show all bikes** to clear the filter. Its total covers
+the selected type, and **Combined** sorts active and retired bikes together.
+These controls do not filter the bike cards or other Garage panels.
+
+Each bike's detail page has editable **Bike details**, **Components** and
+**Geometry** panels. Values are current free text (include units where needed),
+saved per gear ID in the existing gitignored `settings.json`; back up that file
+to retain them. Field definitions live in `bike-attributes.json`: add an object
+such as `{ "id": "crankset", "label": "Crankset" }` to the appropriate
+`details`, `components` or `geometry` array. IDs must be unique within their
+section and use lowercase letters, digits or underscores, starting with a
+letter. Reload or reopen the bike page after editing the JSON; no rebuild or
+server restart is needed. Keep IDs stable to retain values; removing a field
+hides its values but does not delete them.
 
 **Patterns** also includes Ride consistency and Weekly mileage ramp; their
 yearly and weekly lists scroll inside the cards, newest first. **Trends** has
