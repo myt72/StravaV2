@@ -1,7 +1,8 @@
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useAppData } from "../context/AppData.jsx";
 import { getMetrics, buildHeadline, buildKpis, buildRecentPeriodStats, buildYearComparison } from "../lib/analytics.js";
-import { comma, formatDate, formatDateRange, formatDuration, formatDurationGrouped } from "../lib/format.js";
+import { comma, formatDate, formatDateRange, formatDuration, formatDurationGrouped, getDateKey, getStravaActivityUrl } from "../lib/format.js";
+import { buildOnThisDay } from "../lib/onThisDay.js";
 import { useUnits } from "../context/Units.jsx";
 import { navigate } from "../lib/router.js";
 import { usePersistentState } from "../lib/storage.js";
@@ -48,8 +49,36 @@ function OverviewGarmin() {
   </section>;
 }
 
+function OnThisDay({ activities, units }) {
+  const [date, setDate] = useState(() => getDateKey(new Date()));
+  const history = useMemo(() => buildOnThisDay(activities, date), [activities, date]);
+  return <Card title="On this day" right={<label className="toolbar">Date <input type="date" value={date} onChange={event => setDate(event.target.value)} /></label>}>
+    <p className="hint">Prior years for the selected date, across all cached activities and independent of filters. Dates use your browser's time zone.</p>
+    {!date ? <p className="muted">Choose a date to see prior years.</p> : <>
+      <div className="on-this-day-totals" aria-label="Prior-year activity totals">
+        <div><span className="kpi-label">Activities</span><strong className="num">{comma(history.count)}</strong></div>
+        <div><span className="kpi-label">Distance</span><strong className="num">{units.fmtDistance(history.distance)}</strong></div>
+        <div><span className="kpi-label">Elevation</span><strong className="num">{units.fmtElevation(history.elevation)}</strong></div>
+      </div>
+      <p className="hint">Rides ranked by their most unusual distance, elevation or moving time compared with all cached rides.</p>
+      {history.rides.length ? <ul className="list">
+        {history.rides.map(({ activity, standout }) => {
+          const url = getStravaActivityUrl(activity.id);
+          return <li key={activity.id} className="on-this-day-ride">
+            <div>
+              {url ? <a href={url} target="_blank" rel="noopener noreferrer">{activity.name || "Ride"}</a> : <strong>{activity.name || "Ride"}</strong>}
+              <div className="muted small">{formatDate(activity.start_date)}{standout && ` · Ranked by ${standout.toLowerCase()}`}</div>
+            </div>
+            <div className="num small">{units.fmtDistance(activity.distance)} · {units.fmtElevation(activity.total_elevation_gain)} · {formatDuration(activity.moving_time)}</div>
+          </li>;
+        })}
+      </ul> : <p className="muted">No rides found on this day in prior years.</p>}
+    </>}
+  </Card>;
+}
+
 export default function Overview() {
-  const { filtered, insights, primaryMetric, setPrimaryMetric, gearName } = useAppData();
+  const { raw, filtered, insights, primaryMetric, setPrimaryMetric, gearName } = useAppData();
   const units = useUnits();
   const METRICS = getMetrics(units);
   const activities = filtered.activities;
@@ -79,7 +108,7 @@ export default function Overview() {
   ];
 
   if (!activities.length) {
-    return <div className="content"><PageHead title="Overview" /><Empty>No activities match the current filters.</Empty><OverviewGarmin /></div>;
+    return <div className="content"><PageHead title="Overview" /><Empty>No activities match the current filters.</Empty><OnThisDay activities={raw.activities} units={units} /><OverviewGarmin /></div>;
   }
 
   return (
@@ -146,6 +175,7 @@ export default function Overview() {
         </Card>
       </div>
 
+      <OnThisDay activities={raw.activities} units={units} />
       <OverviewGarmin />
 
       <Card title={`Activity calendar · ${METRICS[primaryMetric].label.toLowerCase()}`}
