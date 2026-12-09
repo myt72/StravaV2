@@ -14,6 +14,7 @@ import { ActivityLink, Card, ChartTip, DataTable, Drawer, Empty, Icon, PageHead,
 import PhotoGallery from "../components/PhotoGallery.jsx";
 import BikeTimeline from "../components/BikeTimeline.jsx";
 import BikeMilestones from "../components/BikeMilestones.jsx";
+import { BikeAttributePanel, useBikeAttributes } from "../components/BikeAttributes.jsx";
 
 const SORTS = [
   { value: "distance-desc", label: "Distance (high to low)" },
@@ -38,7 +39,7 @@ const typeMetricValue = (row, metric, units) => (
 );
 
 const plural = (n, w) => `${comma(n)} ${w}${n === 1 ? "" : "s"}`;
-function GarageAnalytics({ activities }) {
+function GarageAnalytics({ activities, selectedType, onSelectType }) {
   const units = useUnits();
   const TYPE_METRICS = typeMetrics(units);
   const rides = useMemo(() => activities.filter(a => a.sport_type === "Ride"), [activities]);
@@ -51,6 +52,7 @@ function GarageAnalytics({ activities }) {
   return (
     <>
       <Card title="Bike type comparison" right={<Segmented label="Bar metric" value={typeMetric} options={TYPE_METRICS} onChange={setTypeMetric} />}>
+        <p className="hint">Select a type to filter the All bikes summary.</p>
         {bikeTypes.length ? (
           <div className="table-wrap">
             <table className="data type-table">
@@ -65,7 +67,7 @@ function GarageAnalytics({ activities }) {
                 const value = typeMetricValue(row, typeMetric, units);
                 return (
                   <tr key={row.type}>
-                    <th scope="row" style={{ position: "static" }}>{row.type}</th>
+                    <th scope="row" style={{ position: "static" }}><button type="button" className="cell-link" aria-pressed={selectedType === row.type} onClick={() => onSelectType(selectedType === row.type ? null : row.type)}>{row.type}</button></th>
                     <td className="r num">{comma(row.count)}</td>
                     <td className="r num">{comma(units.distance(row.distance).toFixed(1))}</td>
                     <td className="r num">{comma(units.elevation(row.elevation).toFixed(0))}</td>
@@ -103,15 +105,19 @@ function useBikes() {
   const details = filtered.gearDetails || {};
   // Strava gear details carry a boolean `retired`; only fall back to a manual toggle if no bike has that field.
   const hasRetiredField = Object.values(details).some(d => typeof d?.retired === "boolean");
-  const rows = useMemo(() => Object.keys(filtered.bikeYearStats || {}).map(gid => ({
-    gid,
-    name: details[gid]?.name || gid,
-    isRetired: hasRetiredField ? details[gid]?.retired === true : manualRetired.includes(gid),
-    total: filtered.gearTotals[gid],
-    bikeYearStats: filtered.bikeYearStats[gid],
-    years: Object.keys(filtered.bikeYearStats[gid]).sort((a, b) => b - a),
-    isPinned: pinned.includes(gid)
-  })).filter(r => r.total), [filtered, pinned, details, hasRetiredField, manualRetired]);
+  const rows = useMemo(() => {
+    const activityTypes = new Map(filtered.activities.filter(a => a.gear_id).map(a => [a.gear_id, a.bike_type || "unknown"]));
+    return Object.keys(filtered.bikeYearStats || {}).map(gid => ({
+      gid,
+      name: details[gid]?.name || gid,
+      type: details[gid]?.bike_type || activityTypes.get(gid) || "unknown",
+      isRetired: hasRetiredField ? details[gid]?.retired === true : manualRetired.includes(gid),
+      total: filtered.gearTotals[gid],
+      bikeYearStats: filtered.bikeYearStats[gid],
+      years: Object.keys(filtered.bikeYearStats[gid]).sort((a, b) => b - a),
+      isPinned: pinned.includes(gid)
+    })).filter(r => r.total);
+  }, [filtered, pinned, details, hasRetiredField, manualRetired]);
   const toggle = (list, set) => id => set(list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
   return { rows, canToggleRetired: !hasRetiredField, toggleRetired: toggle(manualRetired, setManualRetired), pinned, togglePin: toggle(pinned, setPinned), selected, toggleSelected: toggle(selected, setSelected), setSelected };
 }
@@ -187,23 +193,25 @@ function PrSegmentsDrawer({ bike, onClose }) {
   );
 }
 
-function BikeSummary({ bikes }) {
+export function BikeSummary({ bikes, selectedType, onSelectType }) {
   const units = useUnits();
   const [sort, setSort] = useState({ key: "distance", dir: "desc" });
   const [retiredOpen, setRetiredOpen] = usePersistentState("bikeSummaryRetiredOpen", false);
+  const [combined, setCombined] = usePersistentState("bikeSummaryCombined", false);
   const [prBike, setPrBike] = useState(null);
+  const selectedRows = useMemo(() => bikes.rows.filter(r => selectedType == null || r.type === selectedType), [bikes.rows, selectedType]);
   const { rows, total } = useMemo(() => buildBikeSummaryRows(
-    Object.fromEntries(bikes.rows.map(r => [r.gid, r.total])),
-    Object.fromEntries(bikes.rows.map(r => [r.gid, { name: r.name }])),
-    gid => bikes.rows.find(r => r.gid === gid)?.isRetired,
+    Object.fromEntries(selectedRows.map(r => [r.gid, r.total])),
+    Object.fromEntries(selectedRows.map(r => [r.gid, { name: r.name }])),
+    gid => selectedRows.find(r => r.gid === gid)?.isRetired,
     units
-  ), [bikes.rows, units]);
-  if (!rows.length) return null;
+  ), [selectedRows, units]);
   const f1 = n => comma(n.toFixed(1));
   const f0 = n => comma(n.toFixed(0));
   const speed = n => (n > 0 ? n.toFixed(1) : "-"); // avgSpeed is already in the display unit
   const columns = [
     { key: "name", label: "Name", render: r => r.name },
+    ...(combined ? [{ key: "retired", label: "Status", render: r => r.gid ? (r.retired ? "Retired" : "Active") : "" }] : []),
     { key: "count", label: "Count", align: "r", render: r => r.gid
       ? <a href={`#/activities?bike=${encodeURIComponent(r.gid)}`} aria-label={`View ${comma(r.count)} activities for ${r.name}`}>{comma(r.count)}</a>
       : comma(r.count) },
@@ -223,18 +231,25 @@ function BikeSummary({ bikes }) {
   const retired = rows.filter(r => r.retired);
   const tableProps = { columns, rowKey: r => r.gid || "total", sort, onSortChange: setSort };
   return (
-    <Card title="All bikes">
-      <h3 className="subhead">Active bikes ({active.length})</h3>
-      <DataTable {...tableProps} rows={active} caption="Active bikes summary" empty="No active bikes."
-        pinnedRows={[{ ...total, name: `Total (all ${rows.length} bikes)` }]} />
-      {retired.length > 0 && (
+    <Card title="All bikes" right={<Segmented label="Bike summary layout" value={combined ? "combined" : "split"} options={[{ value: "split", label: "Separate" }, { value: "combined", label: "Combined" }]} onChange={value => setCombined(value === "combined")} />}>
+      {selectedType != null && <p>Type: <strong>{selectedType}</strong>{" "}<button type="button" className="cell-link" onClick={() => onSelectType(null)}>Show all bikes</button></p>}
+      {!rows.length ? <p className="muted">No bikes match this type.</p> : combined ? (
+        <DataTable {...tableProps} rows={rows} caption="All bikes summary" pinnedRows={[{ ...total, name: `Total (${rows.length} bikes)` }]} />
+      ) : (
         <>
-          <h3 className="subhead">
-            <button type="button" className="cell-link" aria-expanded={retiredOpen} aria-controls="all-bikes-retired" onClick={() => setRetiredOpen(o => !o)}>
-              {retiredOpen ? "▾" : "▸"} Retired bikes ({retired.length})
-            </button>
-          </h3>
-          {retiredOpen && <div id="all-bikes-retired"><DataTable {...tableProps} rows={retired} caption="Retired bikes summary" /></div>}
+          <h3 className="subhead">Active bikes ({active.length})</h3>
+          <DataTable {...tableProps} rows={active} caption="Active bikes summary" empty="No active bikes."
+            pinnedRows={[{ ...total, name: `Total (${rows.length} bikes)` }]} />
+          {retired.length > 0 && (
+            <>
+              <h3 className="subhead">
+                <button type="button" className="cell-link" aria-expanded={retiredOpen} aria-controls="all-bikes-retired" onClick={() => setRetiredOpen(o => !o)}>
+                  {retiredOpen ? "▾" : "▸"} Retired bikes ({retired.length})
+                </button>
+              </h3>
+              {retiredOpen && <div id="all-bikes-retired"><DataTable {...tableProps} rows={retired} caption="Retired bikes summary" /></div>}
+            </>
+          )}
         </>
       )}
       {prBike && <PrSegmentsDrawer bike={prBike} onClose={() => setPrBike(null)} />}
@@ -247,6 +262,7 @@ function GarageList({ bikes, activities }) {
   const units = useUnits();
   const [search, setSearch] = usePersistentState("bikeSearch", "");
   const [sort, setSort] = usePersistentState("bikeSort", "distance-desc");
+  const [selectedType, setSelectedType] = useState(null);
 
   const [retiredOpen, setRetiredOpen] = useState(true);
 
@@ -292,8 +308,8 @@ function GarageList({ bikes, activities }) {
           : <button type="button" className="btn" disabled>Compare bikes (0)</button>}>
         Pick a bike for its yearly history and photos, or tick “Compare” on several bikes.
       </PageHead>
-      <GarageAnalytics activities={activities} />
-      <BikeSummary bikes={bikes} />
+      <GarageAnalytics activities={activities} selectedType={selectedType} onSelectType={setSelectedType} />
+      <BikeSummary bikes={bikes} selectedType={selectedType} onSelectType={setSelectedType} />
       <BikeMilestones key={units.system} activities={raw.activities} gearName={gearName} />
       <BikeTimeline activities={activities} bikes={bikes.rows} />
       <div className="toolbar">
@@ -385,6 +401,7 @@ function BikeDetail({ bike, bikes }) {
   const units = useUnits();
   const { insights, bikeImages, setBikeImages, bikePhotoPrefs, getCoverPhoto } = useAppData();
   const [galleryAt, setGalleryAt] = useState(null);
+  const attributes = useBikeAttributes(bike.gid);
   const urls = bikeImages[bike.gid] || [];
   const cover = getCoverPhoto(bike.gid);
   const ins = insights.perBike[bike.gid] || {};
@@ -416,6 +433,8 @@ function BikeDetail({ bike, bikes }) {
           </div>
         )} />
       <BikeStats total={bike.total} gid={bike.gid} name={bike.name} />
+
+      <BikeAttributePanel title="Bike details" section="details" attributes={attributes} />
 
       <div className="grid three">
         {insightCards.map(([label, value, sub]) => (
@@ -466,6 +485,9 @@ function BikeDetail({ bike, bikes }) {
           </table>
         </div>
       </Card>
+
+      <BikeAttributePanel title="Components" section="components" attributes={attributes} />
+      <BikeAttributePanel title="Geometry" section="geometry" attributes={attributes} />
 
       {galleryAt !== null && (
         <PhotoGallery gid={bike.gid} name={bike.name} urls={urls} startIndex={galleryAt}
@@ -524,7 +546,7 @@ export default function Garage({ route }) {
         </div>
       );
     }
-    return <BikeDetail bike={bike} bikes={bikes} />;
+    return <BikeDetail key={bike.gid} bike={bike} bikes={bikes} />;
   }
   return <GarageList bikes={bikes} activities={filtered.activities} />;
 }

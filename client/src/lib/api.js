@@ -239,6 +239,22 @@ export async function bikeImageRequest(method, gid, filename, file) {
 }
 
 /* Bike photo prefs (cover + focal point), stored server-side in settings.json. */
+export async function fetchBikeAttributes(gid) {
+  const { data, ok, status } = await request(`/api/bike-attributes/${encodeURIComponent(gid)}`);
+  if (!ok) throw new ApiError(data.error || `Request failed (${status})`);
+  return data;
+}
+
+export async function saveBikeAttributes(gid, section, values) {
+  const { data, ok, status } = await request(`/api/bike-attributes/${encodeURIComponent(gid)}/${encodeURIComponent(section)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(values)
+  });
+  if (!ok) throw new ApiError(data.error || `Request failed (${status})`);
+  return data.values;
+}
+
 export const BIKE_PHOTO_PREFS_API = "/api/bike-photo-prefs";
 
 export async function fetchBikePhotoPrefs() {

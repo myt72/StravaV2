@@ -1,0 +1,21 @@
+{
+  "details": [
+    { "id": "wheel_size", "label": "Wheel size" },
+    { "id": "frame_material", "label": "Frame material(s)" },
+    { "id": "brand", "label": "Brand" },
+    { "id": "weight", "label": "Weight" }
+  ],
+  "components": [
+    { "id": "wheelset", "label": "Wheelset" },
+    { "id": "fork", "label": "Fork" },
+    { "id": "derailleur", "label": "Derailleur" },
+    { "id": "seat_post", "label": "Seat post" },
+    { "id": "handlebar", "label": "Handlebar" },
+    { "id": "stem", "label": "Stem" }
+  ],
+  "geometry": [
+    { "id": "head_tube_angle", "label": "Head tube angle" },
+    { "id": "seat_tube_angle", "label": "Seat tube angle" },
+    { "id": "wheelbase", "label": "Wheelbase" }
+  ]
+}

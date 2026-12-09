@@ -3290,13 +3290,15 @@ const SETTINGS_FILE = require("path").join(__dirname, "settings.json");
 const THEME_ID_RE = /^[a-z0-9-]{1,40}$/;
 const MAX_HIDDEN_THEMES = 100;
 
-function loadSettings() {
+function loadSettings(strict = false) {
   try {
     if (!fs.existsSync(SETTINGS_FILE)) return {};
     const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
+    if (strict && (!parsed || typeof parsed !== "object" || Array.isArray(parsed))) throw new Error("Settings must be an object");
     return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
   } catch (err) {
     console.error("Settings corrupted:", err);
+    if (strict) throw err;
     return {};
   }
 }
@@ -3315,6 +3317,12 @@ function saveSettings(data) {
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
   fs.renameSync(tmp, SETTINGS_FILE);
 }
+
+app.use("/api/bike-attributes", require("./lib/bikeAttributes").createBikeAttributesRouter({
+  definitionsFile: path.join(__dirname, "bike-attributes.json"),
+  loadSettings: () => loadSettings(true),
+  saveSettings
+}));
 
 app.get("/api/settings", (req, res) => {
   const settings = loadSettings();
