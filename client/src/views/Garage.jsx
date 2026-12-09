@@ -15,6 +15,7 @@ import PhotoGallery from "../components/PhotoGallery.jsx";
 import BikeTimeline from "../components/BikeTimeline.jsx";
 import BikeMilestones from "../components/BikeMilestones.jsx";
 import { BikeAttributePanel, useBikeAttributes } from "../components/BikeAttributes.jsx";
+import BikeSpecifications from "../components/BikeSpecifications.jsx";
 
 const SORTS = [
   { value: "distance-desc", label: "Distance (high to low)" },
@@ -263,6 +264,7 @@ function GarageList({ bikes, activities }) {
   const [search, setSearch] = usePersistentState("bikeSearch", "");
   const [sort, setSort] = usePersistentState("bikeSort", "distance-desc");
   const [selectedType, setSelectedType] = useState(null);
+  const [specificationsOpen, setSpecificationsOpen] = useState(false);
 
   const [retiredOpen, setRetiredOpen] = useState(true);
 
@@ -320,14 +322,18 @@ function GarageList({ bikes, activities }) {
           </select>
         </label>
       </div>
+      {bikes.rows.length > 0 && (
+        <section className="garage-section" aria-labelledby="garage-current">
+          <div className="garage-current-heading">
+            <h2 id="garage-current" className="garage-heading">Current ({current.length})</h2>
+            <button type="button" className="btn sm" aria-expanded={specificationsOpen} aria-controls="bike-specifications" onClick={() => setSpecificationsOpen(open => !open)}>{specificationsOpen ? "Hide bike specifications" : "Show bike specifications"}</button>
+          </div>
+          {specificationsOpen && <BikeSpecifications bikes={bikes.rows} />}
+          <div className="grid garage-grid">{current.map(renderCard)}</div>
+        </section>
+      )}
       {!rows.length ? <Empty>No bikes match the current filters.</Empty> : (
         <>
-          {current.length > 0 && (
-            <section className="garage-section" aria-labelledby="garage-current">
-              <h2 id="garage-current" className="garage-heading">Current ({current.length})</h2>
-              <div className="grid garage-grid">{current.map(renderCard)}</div>
-            </section>
-          )}
           {retired.length > 0 && (
             <section className="garage-section" aria-labelledby="garage-retired">
               <h2 id="garage-retired" className="garage-heading">

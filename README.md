@@ -215,6 +215,11 @@ letter. Reload or reopen the bike page after editing the JSON; no rebuild or
 server restart is needed. Keep IDs stable to retain values; removing a field
 hides its values but does not delete them.
 
+Use **Show bike specifications** beside the Garage's Current heading to compare
+those fields across current and retired bikes in the global filters. The panel
+starts hidden and its bike type filter defaults to All; Mountain Bike combines
+hardtail and full-suspension bikes. It does not follow the bike card search.
+
 **Patterns** also includes Ride consistency and Weekly mileage ramp; their
 yearly and weekly lists scroll inside the cards, newest first. **Trends** has
 Everest challenge (annual climbing with an Everest multiple in the tooltip)

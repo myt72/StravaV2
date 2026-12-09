@@ -359,6 +359,9 @@ button.period-tile:focus-visible { outline: 3px solid var(--focus); outline-offs
 }
 .garage-section { display: flex; flex-direction: column; gap: 10px; }
 .garage-heading { margin: 8px 0 0; font-size: 1.1rem; }
+.garage-current-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+table.data.bike-specifications-table th, table.data.bike-specifications-table td { min-width: 150px; max-width: 260px; white-space: normal; overflow-wrap: anywhere; }
+.bike-specifications-table .bike-specifications-section { position: static; background: var(--surface-2); }
 .garage-heading .cell-link { font: inherit; }
 .type-table .cell-link[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
 .grid.garage-grid { grid-template-columns: minmax(0, 1fr); }
