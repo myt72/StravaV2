@@ -244,6 +244,7 @@ The Segments page ranks cached individual attempts from most to fewest, includin
 
 ## Records, Patterns and Overview additions
 
+- **Overview > On this day** shows prior-year rides for today or a chosen date, with totals for all activities on that day across prior years. It uses all cached activities regardless of filters and the browser's local dates. Rides are ordered by their largest standardized deviation from the mean across all cached rides for distance, elevation or moving time.
 - **Segments > By distance** has 10+, 15+ and 20+ mile buckets alongside the existing `5.0+ mi` bucket (cumulative, longest-first ties). This tab has no selector, so there is no selection state to persist. **Records** is grouped into headline records, Bikes and Activities.
 - **Patterns > Weekly distance average per year**: miles per week per year, newest first. Completed years divide by 52/53 ISO weeks; the current year divides by weeks elapsed so far (day of year ÷ 7, rounded up).
 - **Patterns > Long rides by year**: yearly ride counts in exclusive 5-mile bands from 20 mi upward; rides under 20 mi are excluded.

@@ -83,7 +83,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .page-head p { color: var(--text-muted); max-width: 70ch; }
 
 /* ---------- controls ---------- */
-select, input[type="text"], input[type="search"], input[type="number"] {
+select, input[type="text"], input[type="search"], input[type="number"], input[type="date"] {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
   padding: 7px 10px; min-height: 36px;
 }
@@ -274,6 +274,9 @@ button.period-tile:focus-visible { outline: 3px solid var(--focus); outline-offs
 .list li:first-child { border-top: 0; }
 .list-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; text-align: left; border: 0; background: transparent; padding: 9px 4px; border-radius: 6px; }
 .list-btn:hover { background: var(--surface-hover); }
+.on-this-day-totals { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.on-this-day-totals > div { display: flex; flex-direction: column; gap: 2px; }
+.on-this-day-ride { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 9px 4px; }
 .record-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
 .record-title { font-weight: 600; margin-top: 6px; overflow-wrap: anywhere; }
 .record-value { font-size: 1.3rem; font-weight: 700; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
