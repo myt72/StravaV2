@@ -11,7 +11,7 @@ const STATUS_OPTIONS = [
   { value: "retired", label: "Retired" }
 ];
 
-export default function BikeTimeline({ activities, bikes }) {
+export default function BikeTimeline({ activities, bikes, embedded = false }) {
   const units = useUnits();
   const [status, setStatus] = useState("all");
   const [selectedId, setSelectedId] = useState(null);
@@ -46,11 +46,11 @@ export default function BikeTimeline({ activities, bikes }) {
   }, [firstYear, lastYear, visible.length > 0]);
 
   return (
-    <Card className="bike-timeline" aria-labelledby="bike-timeline-title">
+    <Card className="bike-timeline" aria-labelledby={embedded ? undefined : "bike-timeline-title"}>
       <div className="bike-timeline-header">
         <div>
           <div className="bike-timeline-eyebrow">YOUR RIDING STORY</div>
-          <h2 id="bike-timeline-title">Bikes through time</h2>
+          {!embedded && <h2 id="bike-timeline-title">Bikes through time</h2>}
           <p className="muted small">A timeline of your recorded activities, from first to last ride on each bike.</p>
         </div>
         <div className="bike-timeline-controls">

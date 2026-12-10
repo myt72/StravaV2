@@ -106,7 +106,7 @@ test("milestone panel presents independent controls and includes recorded bike t
   }
 });
 
-test("Garage places milestone race before timeline and uses unfiltered history", async () => {
+test("Garage places milestone race and timeline before bike cards, closed by default", async () => {
   const { createServer } = await import("vite");
   const server = await createServer({
     configFile: path.join(__dirname, "../client/vite.config.mjs"),
@@ -136,7 +136,9 @@ test("Garage places milestone race before timeline and uses unfiltered history",
     const html = renderToStaticMarkup(React.createElement(Garage, { route: { segments: ["garage"] } }));
     assert.ok(html.indexOf("Bike milestone race") < html.indexOf("Bikes through time"));
     assert.ok(html.indexOf("Bikes through time") < html.indexOf('aria-label="Search bikes"'));
-    assert.match(html, /Unfiltered bike/);
+    assert.match(html, /<details class="card collapsible-garage-panel"><summary>Bike milestone race<\/summary><\/details>/);
+    assert.match(html, /<details class="card collapsible-garage-panel"><summary>Bikes through time<\/summary><\/details>/);
+    assert.doesNotMatch(html, /Unfiltered bike/);
   } finally {
     delete global.garageMilestoneFixture;
     await server.close();

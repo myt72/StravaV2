@@ -100,7 +100,12 @@ export function useNavCollapsed() {
 
 export function Sidebar({ current, themeState, collapsed, onToggleNav }) {
   const { themeId, setThemeId, colorMode, toggleColorMode, theme } = themeState;
-  const { backfillActive, prBackfill } = useAppData();
+  const { backfillActive, prBackfill, busy, pull } = useAppData();
+  const [refreshNotice, setRefreshNotice] = useState(null);
+  const refresh = async () => {
+    setRefreshNotice({ type: "info", text: "Refresh in progress… this can take a while." });
+    setRefreshNotice(await pull("refresh"));
+  };
   return (
     <aside className="sidebar">
       <button type="button" className="nav-toggle" onClick={onToggleNav} aria-expanded={!collapsed}
@@ -125,6 +130,10 @@ export function Sidebar({ current, themeState, collapsed, onToggleNav }) {
       </nav>
       <QuickLinks />
       <div className="sidebar-foot">
+        <button type="button" className="nav-link sidebar-refresh" disabled={Boolean(busy)} onClick={refresh}
+          aria-label="Refresh data from Strava" title="Refresh data from Strava">
+          <Icon name="refresh" /><span className="btn-label">{busy === "refresh" ? "Refreshing…" : "Refresh Strava"}</span>
+        </button>
         <label className="theme-picker">
           <span>Theme</span>
           <select value={themeId} onChange={e => setThemeId(e.target.value)}>
@@ -140,6 +149,10 @@ export function Sidebar({ current, themeState, collapsed, onToggleNav }) {
           </button>
         )}
       </div>
+      {refreshNotice && <div className={`notice sidebar-refresh-notice ${refreshNotice.type}`} role="status" aria-live="polite">
+        <span>{refreshNotice.text}</span>
+        {refreshNotice.type !== "info" && <button type="button" className="btn sm" onClick={() => setRefreshNotice(null)}>Dismiss</button>}
+      </div>}
     </aside>
   );
 }

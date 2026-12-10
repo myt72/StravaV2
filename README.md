@@ -119,6 +119,9 @@ filters and selected period are independent of the original page.
 
 ## Quick Links
 
+**Refresh Strava** above the theme selector runs the same incremental refresh
+as Data & Admin, including its password prompt and Strava rate-limit usage.
+
 Put the sidebar thumbnails in `client/public/quick-links/` (create the folder
 if needed), using these exact filenames: `ridewithgps.svg`, `garminconnect.png`,
 `veloviewer.png`, and `Komoot.png`. Rebuild the client after adding them.
@@ -172,8 +175,8 @@ resolved when the data is served, so existing caches work without a re-pull.
 `config.local.js` is read once at startup: restart the server after editing it.
 The Garage's **Bike milestone race** compares time to a distance, elevation or
 activity-count target using each bike's complete recorded history, regardless of
-global filters. Use the sliders or enter a whole-number target; select a bike's
-total to compare against that total rounded down to a whole number. The distance
+global filters. It starts collapsed. Use the sliders or enter a whole-number
+target; select a bike's total to compare against that total rounded down to a whole number. The distance
 slider snaps near multiples of 1,000 on release. The rankings show calendar
 time from the first recorded activity to the activity that reached the target,
 including inactive days; the table includes dates, activity counts and the gap
@@ -186,7 +189,7 @@ Changing units resets the targets.
 
 The Garage's **Bikes through time** panel sits above the bike cards and charts
 each bike from its first to last recorded activity, with bright marks for
-months in which it was used. Uncheck a row to hide that bike, and use **Choose
+months in which it was used. It starts collapsed. Uncheck a row to hide that bike, and use **Choose
 bikes** to show it again, or Select all / Deselect all for the current status
 filter. Bikes named "Rental Bike" are hidden by default but can be selected
 like any other bike. Select a bike name for its activity dates, count and distance, or filter

@@ -312,8 +312,12 @@ function GarageList({ bikes, activities }) {
       </PageHead>
       <GarageAnalytics activities={activities} selectedType={selectedType} onSelectType={setSelectedType} />
       <BikeSummary bikes={bikes} selectedType={selectedType} onSelectType={setSelectedType} />
-      <BikeMilestones key={units.system} activities={raw.activities} gearName={gearName} />
-      <BikeTimeline activities={activities} bikes={bikes.rows} />
+      <CollapsibleGaragePanel title="Bike milestone race">
+        <BikeMilestones key={units.system} activities={raw.activities} gearName={gearName} embedded />
+      </CollapsibleGaragePanel>
+      <CollapsibleGaragePanel title="Bikes through time">
+        <BikeTimeline activities={activities} bikes={bikes.rows} embedded />
+      </CollapsibleGaragePanel>
       <div className="toolbar">
         <input type="search" placeholder="Search bikes…" aria-label="Search bikes" value={search} onChange={e => setSearch(e.target.value)} />
         <label className="toolbar">Sort
@@ -348,6 +352,14 @@ function GarageList({ bikes, activities }) {
       )}
     </div>
   );
+}
+
+function CollapsibleGaragePanel({ title, children }) {
+  const [open, setOpen] = useState(false);
+  return <details className="card collapsible-garage-panel" onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>{title}</summary>
+    {open && children}
+  </details>;
 }
 
 function YearRow({ gid, year, y }) {

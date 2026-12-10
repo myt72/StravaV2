@@ -24,7 +24,7 @@ export function MilestoneTable({ reached, metric, units }) {
   </div>;
 }
 
-export default function BikeMilestones({ activities, gearName }) {
+export default function BikeMilestones({ activities, gearName, embedded = false }) {
   const units = useUnits();
   const [metric, setMetric] = useState("distance");
   const [targets, setTargets] = useState({});
@@ -49,7 +49,7 @@ export default function BikeMilestones({ activities, gearName }) {
   const fmt = (value, digits = 0) => metric === "distance" ? units.fmtDistanceValue(value, digits) : metric === "elevation" ? units.fmtElevationValue(value, digits) : `${comma(value)} ${value === 1 ? "activity" : "activities"}`;
   const update = (key, value) => { setTargets(previous => ({ ...previous, [key]: value })); setMetric(key); };
 
-  return <Card title="Bike milestone race">
+  return <Card title={embedded ? null : "Bike milestone race"}>
     <p className="hint">Compare all recorded activities on each bike, independently of global filters. Time runs from the first recorded activity to the activity that reached the target, including inactive days.</p>
     {!bikes.length ? <p className="muted">No dated bike activities are available.</p> : <>
       <div className="bike-milestone-controls">
