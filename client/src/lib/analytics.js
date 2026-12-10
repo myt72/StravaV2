@@ -1204,10 +1204,11 @@ export function buildSegmentAttempts(segmentData, activities, excludedSegmentIds
       if (weekday !== "all" && (!validDate || weekdayIndex(parsed) !== Number(weekday))) return;
       let row = rows.get(id);
       if (!row) {
-        row = { id, name: effort.segment_name || `Segment ${id}`, distance: effort.distance, grade: null, elevationGain: null, attempts: [], bestTime: null, lastDate: null };
+        row = { id, name: effort.segment_name || `Segment ${id}`, distance: effort.distance, grade: null, climbCategory: null, elevationGain: null, attempts: [], bestTime: null, lastDate: null };
         rows.set(id, row);
       }
       if (row.grade == null && typeof effort.average_grade === "number") row.grade = effort.average_grade;
+      if (row.climbCategory == null && effort.climb_category) row.climbCategory = effort.climb_category;
       if (row.elevationGain == null && typeof effort.elevation_gain === "number") row.elevationGain = effort.elevation_gain;
       const time = Number(effort.elapsed_time);
       row.attempts.push({ key: `${activity.id}:${index}`, activity, date: validDate ? date : null, elapsed: time > 0 && Number.isFinite(time) ? time : null, moving: Number(effort.moving_time) > 0 ? Number(effort.moving_time) : null, prRank: effort.pr_rank });

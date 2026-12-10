@@ -102,6 +102,7 @@ function SegmentDetail({ id }) {
     ["Max grade", gradeText(detail?.maximum_grade)],
     ["Min elevation", detail?.elevation_low != null ? units.fmtElevation(detail.elevation_low) : "—"],
     ["Max elevation", detail?.elevation_high != null ? units.fmtElevation(detail.elevation_high) : "—"],
+    ["Climb category", row.climbCategory ? (row.climbCategory === "HC" ? "HC" : `Cat ${row.climbCategory}`) : "—", "Strava: length × avg grade > 8,000"],
     ["Type", row.type ? TYPE_LABELS[row.type] : "—"]
   ] : [];
   const columns = [
