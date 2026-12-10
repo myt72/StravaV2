@@ -211,6 +211,7 @@ table.data th button:focus-visible { outline: 3px solid var(--focus); }
 table.data tbody tr:hover { background: var(--surface-hover); }
 table.data tr.clickable { cursor: pointer; }
 table.data td.r, table.data th.r { text-align: right; }
+table.data td.c, table.data th.c { text-align: center; }
 table.data tr.pinned td { font-weight: 700; background: var(--surface-2); border-bottom: 2px solid var(--border); }
 table.data tr.child-row td { background: var(--surface-2); font-size: 0.92rem; }
 table.data tr.child-row td:first-child { padding-left: 28px; }

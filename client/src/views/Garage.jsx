@@ -173,13 +173,13 @@ function PrSegmentsDrawer({ bike, onClose }) {
           <table className="data">
             <caption className="sr-only">Segments where {bike.name} has a PR</caption>
             <thead><tr>
-              <th scope="col">Segment</th><th scope="col">Climb category</th><th scope="col" className="r">PR efforts</th><th scope="col" className="r">Best time</th>
+              <th scope="col">Segment</th><th scope="col" className="c">Climb category</th><th scope="col" className="r">PR efforts</th><th scope="col" className="r">Best time</th>
               <th scope="col">Latest PR</th><th scope="col">Activity</th>
             </tr></thead>
             <tbody>{segments.map(r => (
               <tr key={r.segmentId}>
                 <td className="wrap"><a href={getStravaSegmentUrl(r.segmentId)} target="_blank" rel="noopener noreferrer">{r.name}</a></td>
-                <td>{formatClimbCategory(categories.get(r.segmentId))}</td>
+                <td className="c">{formatClimbCategory(categories.get(r.segmentId))}</td>
                 <td className="r num">{comma(r.count)}</td>
                 <td className="r num">{r.bestTime ? formatHms(r.bestTime) : "—"}</td>
                 <td>{formatDate(r.latestDate)}</td>

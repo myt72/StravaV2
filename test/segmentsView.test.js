@@ -56,6 +56,8 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     assert.match(list, /By elevation/);
     assert.match(list, />Climb category</);
     assert.match(list, />Cat 2</);
+    assert.match(list, /<th class="c" scope="col"><button type="button">Climb category/);
+    assert.match(list, /<td class="c">Cat 2<\/td>/);
     assert.doesNotMatch(list, /Restore segment 1|>Exclude<\/button>/);
     assert.match(list, /<option value="2024">2024<\/option>/);
     assert.doesNotMatch(list, /Other bike|<option value="2023">/);
