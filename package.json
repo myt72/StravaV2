@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "backfill:climbs": "node scripts/backfillClimbCategories.js",
     "build": "vite build client",
     "dev": "vite client",
     "start": "npm run build && node server.js",

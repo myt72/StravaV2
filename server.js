@@ -8,6 +8,7 @@ const routeMatching = require("./lib/routeMatching");
 const segmentRanks = require("./lib/segmentRanks");
 const segmentDetails = require("./lib/segmentDetails");
 const segmentEfforts = require("./lib/segmentEfforts");
+const { applyClimbCategory } = require("./lib/climbCategory");
 const elapsedBackfill = require("./lib/elapsedBackfill");
 const engagementBackfill = require("./lib/engagementBackfill");
 const photoBackfill = require("./lib/photoBackfill");
@@ -677,7 +678,7 @@ function normalizeSegmentEffort(e) {
       ? (e.segment.elevation_high - e.segment.elevation_low)
       : (e?.elevation_gain ?? null);
 
-  return {
+  const effort = {
     segment_id: e?.segment?.id || null,
     segment_name: e?.segment?.name || e?.name || null,
     distance: e?.distance ?? e?.segment?.distance ?? 0,
@@ -688,6 +689,8 @@ function normalizeSegmentEffort(e) {
     average_grade: e?.segment?.average_grade ?? e?.average_grade ?? null,
     elevation_gain: elevationGain
   };
+  applyClimbCategory(effort);
+  return effort;
 }
 
 async function fetchSegmentEffortsForActivities(activities, existingSegmentData, fetchSegments = false, options = {}) {
