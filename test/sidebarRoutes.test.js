@@ -34,8 +34,8 @@ test("dashboard routes remain accessible while their sidebar links are hidden", 
       assert.match(html, new RegExp(`<main[^>]*aria-label="${label}"`));
       assert.doesNotMatch(html, /href="#\/dashboard(?:-explore)?"/);
       assert.match(html, /href="#\/overview"/);
-      assert.match(html, /aria-label="Refresh data from Strava"/);
-      assert.ok(html.indexOf("Refresh Strava") < html.indexOf(">Theme</span>"));
+      assert.match(html, /aria-label="Refresh Data"/);
+      assert.ok(html.indexOf("Refresh Data") < html.indexOf(">Theme</span>"));
     }
     for (const theme of ["default", "severance"]) {
       assert.ok(navFor(theme).some(item => item.id === "dashboard"));

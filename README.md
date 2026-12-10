@@ -119,8 +119,11 @@ filters and selected period are independent of the original page.
 
 ## Quick Links
 
-**Refresh Strava** above the theme selector runs the same incremental refresh
-as Data & Admin, including its password prompt and Strava rate-limit usage.
+**Refresh Data** above the theme selector runs the same incremental Strava
+refresh as Data & Admin, then refreshes Garmin wellness from its last saved
+date. Garmin requires a configured key and an initial fetch on Data & Admin.
+The status popup reports both outcomes and dismisses 30 seconds after completion.
+These operations use the admin password and their respective API rate limits.
 
 Put the sidebar thumbnails in `client/public/quick-links/` (create the folder
 if needed), using these exact filenames: `ridewithgps.svg`, `garminconnect.png`,
