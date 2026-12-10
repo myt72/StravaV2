@@ -9,6 +9,7 @@ if not exist node_modules (
 
 echo Building the dashboard...
 call npm run build
+cls
 if errorlevel 1 goto :fail
 
 node server.js
