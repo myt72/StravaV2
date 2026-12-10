@@ -6,7 +6,7 @@ const categories = {
   HC: { label: "HC", threshold: "80,000", rank: 5 }
 };
 
-export const formatClimbCategory = category => categories[category]?.label ?? "—";
+export const formatClimbCategory = (category, fallback = "—") => categories[category]?.label ?? fallback;
 
 export function climbCategoryDescription(category) {
   const threshold = categories[category]?.threshold;
@@ -30,7 +30,7 @@ export function climbCategoryColumn(getCategory) {
   return {
     key: "climbCategory", label: "Climb category", align: "c",
     value: row => categories[getCategory(row)]?.rank ?? null,
-    render: row => formatClimbCategory(getCategory(row)),
+    render: row => formatClimbCategory(getCategory(row), ""),
     renderChild: () => null
   };
 }

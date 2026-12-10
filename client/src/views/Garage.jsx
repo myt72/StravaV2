@@ -179,7 +179,7 @@ function PrSegmentsDrawer({ bike, onClose }) {
             <tbody>{segments.map(r => (
               <tr key={r.segmentId}>
                 <td className="wrap"><a href={getStravaSegmentUrl(r.segmentId)} target="_blank" rel="noopener noreferrer">{r.name}</a></td>
-                <td className="c">{formatClimbCategory(categories.get(r.segmentId))}</td>
+                <td className="c">{formatClimbCategory(categories.get(r.segmentId), "")}</td>
                 <td className="r num">{comma(r.count)}</td>
                 <td className="r num">{r.bestTime ? formatHms(r.bestTime) : "—"}</td>
                 <td>{formatDate(r.latestDate)}</td>

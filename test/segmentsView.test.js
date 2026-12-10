@@ -73,6 +73,7 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     }
     global.segmentsTestData.raw.segmentData["1"][0].climb_category = null;
     assert.doesNotMatch(render(["segments", "1"]), /Strava: length × avg grade/);
+    assert.match(render(["segments"]), /<td class="c"><\/td>/);
     global.segmentsTestData.raw.segmentData["1"][0].climb_category = "2";
     const { default: SegmentPanels } = await server.ssrLoadModule("/src/views/SegmentPanels.jsx");
     for (const tab of ["distance", "elevation"]) {
