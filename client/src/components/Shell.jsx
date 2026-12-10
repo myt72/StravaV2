@@ -6,6 +6,7 @@ import { readStored, writeStored } from "../lib/storage.js";
 import { UNIT_SYSTEMS } from "../lib/units.js";
 import { useUnits } from "../context/Units.jsx";
 import { Icon } from "./ui.jsx";
+import { refreshData } from "../lib/refreshData.js";
 
 export const NAV = [
   { id: "dashboard", label: "Dashboard", hidden: true },
@@ -102,9 +103,19 @@ export function Sidebar({ current, themeState, collapsed, onToggleNav }) {
   const { themeId, setThemeId, colorMode, toggleColorMode, theme } = themeState;
   const { backfillActive, prBackfill, busy, pull } = useAppData();
   const [refreshNotice, setRefreshNotice] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
+  useEffect(() => {
+    if (!refreshNotice || refreshNotice.type === "info") return;
+    const timer = setTimeout(() => setRefreshNotice(null), 30000);
+    return () => clearTimeout(timer);
+  }, [refreshNotice]);
   const refresh = async () => {
-    setRefreshNotice({ type: "info", text: "Refresh in progress… this can take a while." });
-    setRefreshNotice(await pull("refresh"));
+    setRefreshing(true);
+    try {
+      setRefreshNotice(await refreshData(pull, setRefreshNotice));
+    } finally {
+      setRefreshing(false);
+    }
   };
   return (
     <aside className="sidebar">
@@ -130,9 +141,9 @@ export function Sidebar({ current, themeState, collapsed, onToggleNav }) {
       </nav>
       <QuickLinks />
       <div className="sidebar-foot">
-        <button type="button" className="nav-link sidebar-refresh" disabled={Boolean(busy)} onClick={refresh}
-          aria-label="Refresh data from Strava" title="Refresh data from Strava">
-          <Icon name="refresh" /><span className="btn-label">{busy === "refresh" ? "Refreshing…" : "Refresh Strava"}</span>
+        <button type="button" className="nav-link sidebar-refresh" disabled={Boolean(busy) || refreshing} onClick={refresh}
+          aria-label="Refresh Data" title="Refresh Data">
+          <Icon name="refresh" /><span className="btn-label">{refreshing || busy === "refresh" ? "Refreshing…" : "Refresh Data"}</span>
         </button>
         <label className="theme-picker">
           <span>Theme</span>
