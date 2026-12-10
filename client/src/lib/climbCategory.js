@@ -28,7 +28,7 @@ export function segmentClimbCategories(segmentData) {
 
 export function climbCategoryColumn(getCategory) {
   return {
-    key: "climbCategory", label: "Climb category",
+    key: "climbCategory", label: "Climb category", align: "c",
     value: row => categories[getCategory(row)]?.rank ?? null,
     render: row => formatClimbCategory(getCategory(row)),
     renderChild: () => null

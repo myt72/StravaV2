@@ -188,7 +188,7 @@ export function DataTable({ columns, rows, rowKey, initialSort, sort: controlled
         onClick={onRowClick && !pinned ? () => onRowClick(row) : undefined}>
         {expand?.position === "start" && expandCell}
         {columns.map(c => (
-          <td key={c.key} className={`${c.align === "r" ? "r num" : ""} ${c.wrap ? "wrap" : ""} ${c.cellClass?.(row) || ""}`.trim()}>
+          <td key={c.key} className={`${c.align === "r" ? "r num" : c.align === "c" ? "c" : ""} ${c.wrap ? "wrap" : ""} ${c.cellClass?.(row) || ""}`.trim()}>
             {c.render ? c.render(row) : row[c.key]}
           </td>
         ))}
@@ -199,7 +199,7 @@ export function DataTable({ columns, rows, rowKey, initialSort, sort: controlled
           className={`child-row ${expand?.position === "start" ? "expand-first" : ""}`.trim()}>
           {expand?.position === "start" && <td className="expand-cell expand-cell-leading" />}
           {columns.map(c => (
-            <td key={c.key} className={`${c.align === "r" ? "r num" : ""} ${c.wrap ? "wrap" : ""}`}>
+            <td key={c.key} className={`${c.align === "r" ? "r num" : c.align === "c" ? "c" : ""} ${c.wrap ? "wrap" : ""}`}>
               {c.renderChild ? c.renderChild(child, row) : c.render ? c.render(child) : child[c.key]}
             </td>
           ))}
@@ -218,7 +218,7 @@ export function DataTable({ columns, rows, rowKey, initialSort, sort: controlled
             <tr>
               {expand?.position === "start" && <th scope="col" className="expand-cell expand-cell-leading"><span className="sr-only">Expand</span></th>}
               {columns.map(c => (
-                <th key={c.key} className={c.align === "r" ? "r" : ""} scope="col"
+                <th key={c.key} className={c.align === "r" ? "r" : c.align === "c" ? "c" : ""} scope="col"
                   aria-sort={sort?.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}>
                   {c.sortable === false ? c.label : (
                     <button type="button" onClick={() => toggleSort(c)}>
