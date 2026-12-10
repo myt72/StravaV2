@@ -8,6 +8,7 @@ import {
   buildSeasonalityIndex, buildTimeOfDayBreakdown, buildWeekdayBreakdown
 } from "../lib/analytics.js";
 import { comma, formatDate, formatDuration, formatDurationHms, getStravaActivityUrl, getStravaSegmentUrl, MONTHS } from "../lib/format.js";
+import { climbCategoryColumn, segmentClimbCategories } from "../lib/climbCategory.js";
 import { polylineToSvgPath } from "../lib/polyline.js";
 import { navigate } from "../lib/router.js";
 import { usePersistentState } from "../lib/storage.js";
@@ -290,12 +291,15 @@ export function MatchedRides() {
   }), [limit, period, special, activeYear, month]);
 
   const coverage = useMemo(() => buildGeoCoverage(raw?.activities), [raw]);
+  const categories = useMemo(() => segmentClimbCategories(raw?.segmentData), [raw?.segmentData]);
+  const categoryColumn = climbCategoryColumn(r => categories.get(r.segmentId));
   const consistencyRows = useMemo(() => (
     consistency ? buildSegmentConsistency(raw?.segmentData, filtered.activities, null, { limit }) : []
   ), [consistency, raw, filtered.activities, limit]);
   const consistencyColumns = [
     { key: "rank", label: "#", sortable: false, render: r => consistencyRows.indexOf(r) + 1 },
     { key: "name", label: "Segment", wrap: true, render: r => <a href={getStravaSegmentUrl(r.segmentId)} target="_blank" rel="noopener noreferrer">{r.name}</a> },
+    categoryColumn,
     ...years.map(y => ({
       key: `y${y}`, label: String(y), align: "r", value: r => r.counts[y] || 0,
       render: r => (r.counts[y] ? comma(r.counts[y]) : <span className="muted" aria-label="No efforts">—</span>)
@@ -319,6 +323,7 @@ export function MatchedRides() {
     const shown = bikeCmpData.bikes.slice(0, MAX_BIKE_COLUMNS);
     return [
       { key: "name", label: "Segment", wrap: true, render: r => <a href={getStravaSegmentUrl(r.segmentId)} target="_blank" rel="noopener noreferrer">{r.name}</a> },
+      categoryColumn,
       ...shown.map(gid => ({
         key: `b${gid}`, label: gearLabel(gid), align: "r", value: r => r.bikes[gid]?.best ?? null,
         render: r => {
@@ -353,6 +358,7 @@ export function MatchedRides() {
           {unranked(c) && <span className="small" aria-label={`Needs at least ${MIN_RIDES_PER_BIKE} rides to be ranked on average values`} title={`Needs at least ${MIN_RIDES_PER_BIKE} rides to be ranked on average values`}> {c.rides} ride{c.rides === 1 ? "" : "s"} - not ranked</span>}
         </span>
       ) },
+      ...(kind === "segments" ? [categoryColumn] : []),
       { key: "bikes", label: "Bikes", align: "r", value: r => r.bikeCount, render: r => comma(r.bikeCount), renderChild: none },
       { key: "fastest", label: "Fastest bike", value: r => gearLabel(r.fastestBike), render: r => gearLabel(r.fastestBike), renderChild: none },
       { key: "diff", label: "Difference", align: "r", value: r => r.diffPct, render: r => `+${r.diffPct.toFixed(1)}%`,
@@ -396,6 +402,7 @@ export function MatchedRides() {
         <a href={c.activity.url} target="_blank" rel="noopener noreferrer">{c.activity.name || "Activity"}</a>
       )
     },
+    ...(kind === "segments" ? [categoryColumn] : []),
     ...(kind === "routes" ? [{ key: "thumb", label: "Shape", sortable: false, render: r => <RouteThumb polyline={r.polyline} name={r.name} />, renderChild: none }] : []),
     { key: "count", label: "Rides", align: "r", render: r => comma(r.count), renderChild: none },
     { key: "firstRidden", label: `First ${noun.toLowerCase()}`, value: r => new Date(r.firstRidden).getTime(), render: r => formatDate(r.firstRidden), renderChild: c => formatDate(c.activity.start_date) },

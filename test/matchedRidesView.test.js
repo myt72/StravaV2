@@ -32,7 +32,7 @@ test("Matched rides includes excluded segments in every segment view and still r
   const segmentData = Object.fromEntries(activities.map(a => [a.id, [{
     segment_id: a.id === "5" ? 99 : 1,
     segment_name: a.id === "5" ? "Filtered out" : "Excluded climb",
-    start_date: a.start_date, distance: 1000, elapsed_time: 100
+    start_date: a.start_date, distance: 1000, elapsed_time: 100, climb_category: "HC"
   }]]));
   global.matchedRidesTestData = {
     raw: { activities, segmentData, gearDetails: {} },
@@ -52,6 +52,8 @@ test("Matched rides includes excluded segments in every segment view and still r
       const html = renderToStaticMarkup(React.createElement(MatchedRides));
       assert.match(html, /Excluded climb/, `${period} should include the excluded segment`);
       assert.doesNotMatch(html, /Filtered out/, `${period} should respect activity filters`);
+      assert.match(html, />Climb category</, `${period} should show the category column`);
+      assert.match(html, />HC</, `${period} should show the segment category`);
     }
   } finally {
     delete global.matchedRidesTestData;

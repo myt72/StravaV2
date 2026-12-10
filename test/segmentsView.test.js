@@ -28,10 +28,10 @@ test("Segments keeps excluded segments in the summary and list but excludes them
   ];
   global.segmentsTestData = {
     raw: { activities, segmentData: {
-      "1": [{ segment_id: 1, segment_name: "Records excluded", elapsed_time: 60, distance: 2000, elevation_gain: 150, pr_rank: 1 }],
+      "1": [{ segment_id: 1, segment_name: "Records excluded", elapsed_time: 60, distance: 2000, elevation_gain: 150, pr_rank: 1, climb_category: "2" }],
       "2": [{ segment_id: 2, segment_name: "Other bike", elapsed_time: 70 }]
     } },
-    filtered: { activities: [activities[0]], segmentData: { "1": [{ segment_id: 1, segment_name: "Records excluded", elapsed_time: 60, distance: 2000, elevation_gain: 150, pr_rank: 1 }] } },
+    filtered: { activities: [activities[0]], segmentData: { "1": [{ segment_id: 1, segment_name: "Records excluded", elapsed_time: 60, distance: 2000, elevation_gain: 150, pr_rank: 1, climb_category: "2" }] } },
     excludedSet: new Set(["1"]),
     excludedSegments: ["1"],
     minEfforts: 1,
@@ -54,11 +54,24 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     assert.match(list, /kpi-label">PRs<\/div>/);
     assert.match(list, /By distance/);
     assert.match(list, /By elevation/);
+    assert.match(list, />Climb category</);
+    assert.match(list, />Cat 2</);
     assert.doesNotMatch(list, /Restore segment 1|>Exclude<\/button>/);
     assert.match(list, /<option value="2024">2024<\/option>/);
     assert.doesNotMatch(list, /Other bike|<option value="2023">/);
     const detail = render(["segments", "1"]);
     assert.match(detail, /Attempts on Records excluded/);
+    assert.match(detail, /Strava: length × avg grade &gt; 32,000/);
+    assert.doesNotMatch(detail, /avg grade &gt; 8,000/);
+    for (const [category, label, threshold] of [["4", "Cat 4", "8,000"], ["3", "Cat 3", "16,000"], ["1", "Cat 1", "64,000"], ["HC", "HC", "80,000"]]) {
+      global.segmentsTestData.raw.segmentData["1"][0].climb_category = category;
+      const html = render(["segments", "1"]);
+      assert.match(html, new RegExp(`>${label}<`));
+      assert.match(html, new RegExp(`avg grade &gt; ${threshold}`));
+    }
+    global.segmentsTestData.raw.segmentData["1"][0].climb_category = null;
+    assert.doesNotMatch(render(["segments", "1"]), /Strava: length × avg grade/);
+    global.segmentsTestData.raw.segmentData["1"][0].climb_category = "2";
     const { default: SegmentPanels } = await server.ssrLoadModule("/src/views/SegmentPanels.jsx");
     for (const tab of ["distance", "elevation"]) {
       const excluded = renderToStaticMarkup(React.createElement(SegmentPanels, { tab }));
@@ -68,6 +81,8 @@ test("Segments keeps excluded segments in the summary and list but excludes them
       const included = renderToStaticMarkup(React.createElement(SegmentPanels, { tab }));
       assert.match(included, />Records excluded<\/a>/);
       assert.match(included, />Exclude<\/button>/);
+      assert.match(included, />Climb category</);
+      assert.match(included, />Cat 2</);
       global.segmentsTestData.excludedSet = new Set(["1"]);
     }
     const efforts = [[3, "Below threshold", 349], [4, "At threshold", 350], [5, "Above threshold", 351]]
