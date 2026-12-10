@@ -12,6 +12,9 @@ test("category lookup finds a categorized effort and ignores uncategorized or mi
   const column = climbCategoryColumn(row => row.category);
   assert.ok(column.value({ category: "HC" }) > column.value({ category: "1" }));
   assert.equal(column.value({ category: null }), null);
+  assert.equal(column.render({ category: null }), "");
+  assert.equal(column.render({ category: "4" }), "Cat 4");
+  assert.equal(formatClimbCategory(null, ""), "");
 });
 
 let bestSegmentAttemptsByBike, bestSegmentAttemptsByYear, buildSegmentAttempts, filterSegmentAttempts, applyGlobalFilters;
