@@ -8,8 +8,7 @@ if not exist node_modules (
 )
 
 echo Building the dashboard...
-call npm run build
-cls
+call npm run build --silent -- --logLevel warn
 if errorlevel 1 goto :fail
 
 node server.js
