@@ -9,6 +9,7 @@ import { useUnits } from "../context/Units.jsx";
 import { M_PER_MI } from "../lib/units.js";
 import { Card, Chip, DataTable, Drawer, PageHead } from "../components/ui.jsx";
 import ActivityVideos from "../components/ActivityVideos.jsx";
+import RideFlipbook from "../components/RideFlipbook.jsx";
 import { ActivityGarmin } from "../components/GarminContext.jsx";
 
 function FeaturedActivities({ activities, gearName, open }) {
@@ -138,7 +139,10 @@ export default function Activities({ route }) {
     <div className="content">
       <PageHead title="Activities">{comma(rows.length)} of {comma(filtered.activities.length)} activities in the current view.</PageHead>
 
-      <ActivityVideos />
+      <div className="activities-media">
+        <ActivityVideos />
+        <RideFlipbook activities={rows} />
+      </div>
 
       <FeaturedActivities activities={raw.activities} gearName={gearName} open={open} />
 

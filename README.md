@@ -130,6 +130,10 @@ if needed), using these exact filenames: `ridewithgps.svg`, `garminconnect.png`,
 `veloviewer.png`, and `Komoot.png`. Rebuild the client after adding them.
 Until an image is available, its link displays initials instead.
 
+## Ride flipbook
+
+The Activities page has a ride-only flipbook beside Activity videos. It follows the current activity filters and search, starting with the newest ride. Use Previous/Next or swipe on the page; Play loops through rides, with an adjustable speed, and Pause stops it. Each page shows the cached route shape, date, name and basic metrics; rides without a route show a placeholder. Tap the page or select Expand for fullscreen; when the browser does not support fullscreen for a panel, the flipbook uses an expanded in-page view instead.
+
 ## Activity videos
 
 Put MP4 files in `public/videos/` (create the folder if needed). Copy
