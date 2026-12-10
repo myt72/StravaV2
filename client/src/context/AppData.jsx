@@ -323,10 +323,14 @@ export function AppDataProvider({ children }) {
     try {
       const data = await api.runPull(kind);
       applyPayload(data);
-      setNotice({ type: "success", text: data.message || `${labels[kind]} complete.` });
+      const result = { type: "success", text: data.message || `${labels[kind]} complete.` };
+      setNotice(result);
+      return result;
     } catch (err) {
       if (err.unauthenticated) setStatus("unauth");
-      setNotice({ type: "error", text: err.message || `${labels[kind]} failed.` });
+      const result = { type: "error", text: err.message || `${labels[kind]} failed.` };
+      setNotice(result);
+      return result;
     } finally {
       setBusy(null);
     }
