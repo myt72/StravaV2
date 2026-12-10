@@ -4,6 +4,7 @@ import { useUnits } from "../context/Units.jsx";
 import { SEGMENT_RANKINGS_ENABLED } from "../lib/features.js";
 import { buildSegmentDistanceHighlights, buildSegmentElevationHighlights, buildSegmentRankings, buildSegmentSummaryHighlights, minSegmentElevation } from "../lib/analytics.js";
 import { comma, formatDate, getStravaSegmentUrl } from "../lib/format.js";
+import { climbCategoryColumn, segmentClimbCategories } from "../lib/climbCategory.js";
 import { navigate } from "../lib/router.js";
 import { ActivityLink, Card, DataTable } from "../components/ui.jsx";
 
@@ -17,7 +18,7 @@ const RANK_TIERS = [
   { key: "third", label: "3rd places" }
 ];
 
-function SegmentRankings({ rankings, status, hasRanks, search }) {
+function SegmentRankings({ rankings, status, hasRanks, search, categories }) {
   const [open, setOpen] = useState(() => new Set());
   const toggle = key => setOpen(prev => {
     const next = new Set(prev);
@@ -27,6 +28,7 @@ function SegmentRankings({ rankings, status, hasRanks, search }) {
   const q = search.trim().toLowerCase();
   const columns = [
     { key: "segmentName", label: "Segment", wrap: true, render: r => <SegmentLink row={r} /> },
+    climbCategoryColumn(r => categories.get(r.segmentId)),
     { key: "attempts", label: "Efforts", align: "r", render: r => comma(r.attempts) },
     { key: "lastRidden", label: "Last ridden", value: r => new Date(r.lastRidden).getTime(), render: r => formatDate(r.lastRidden) }
   ];
@@ -77,6 +79,7 @@ function SegmentRankings({ rankings, status, hasRanks, search }) {
 export default function SegmentPanels({ tab }) {
   const { filtered, excludedSet, excludedSegments, excludeSegment, restoreSegment, minEfforts, setMinEfforts, raw, segmentRank } = useAppData();
   const units = useUnits();
+  const categories = useMemo(() => segmentClimbCategories(raw?.segmentData), [raw?.segmentData]);
   const [search, setSearch] = useState("");
   const q = search.trim().toLowerCase();
   const match = (...parts) => !q || parts.some(p => String(p || "").toLowerCase().includes(q));
@@ -91,6 +94,7 @@ export default function SegmentPanels({ tab }) {
   const segmentColumns = (extra = []) => [
     { key: "label", label: "Bucket" },
     { key: "segmentName", label: "Segment", wrap: true, render: r => <SegmentLink row={r} /> },
+    climbCategoryColumn(r => categories.get(r.segmentId)),
     ...extra,
     { key: "attempts", label: "Efforts", align: "r", render: r => comma(r.attempts) },
     { key: "prCount", label: "PRs", align: "r", render: r => comma(r.prCount || 0) },
@@ -131,7 +135,7 @@ export default function SegmentPanels({ tab }) {
             <Card><div className="kpi-label">Efforts</div><div className="kpi-value num">{comma(summary.totalEfforts)}</div></Card>
             <Card><div className="kpi-label">PRs</div><div className="kpi-value num">{comma(summary.totalPrs)}</div><div className="kpi-sub">across current filtered activities</div></Card>
           </div>
-          {SEGMENT_RANKINGS_ENABLED && <SegmentRankings rankings={rankings} status={segmentRank} hasRanks={hasRanks} search="" />}
+          {SEGMENT_RANKINGS_ENABLED && <SegmentRankings rankings={rankings} status={segmentRank} hasRanks={hasRanks} search="" categories={categories} />}
         </>
       )}
 

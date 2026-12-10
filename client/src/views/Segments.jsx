@@ -3,6 +3,7 @@ import { useAppData } from "../context/AppData.jsx";
 import { useUnits } from "../context/Units.jsx";
 import { SEGMENT_TYPE_GRADE, bestSegmentAttemptsByBike, bestSegmentAttemptsByYear, buildSegmentAttempts, filterSegmentAttempts, filterSegmentRanges, WEEKDAYS } from "../lib/analytics.js";
 import { comma, formatDate, formatDurationHms, getStravaSegmentUrl } from "../lib/format.js";
+import { climbCategoryColumn, climbCategoryDescription, formatClimbCategory } from "../lib/climbCategory.js";
 import { M_PER_MI } from "../lib/units.js";
 import { polylineToSvgPath } from "../lib/polyline.js";
 import { useSessionState } from "../lib/storage.js";
@@ -102,7 +103,7 @@ function SegmentDetail({ id }) {
     ["Max grade", gradeText(detail?.maximum_grade)],
     ["Min elevation", detail?.elevation_low != null ? units.fmtElevation(detail.elevation_low) : "—"],
     ["Max elevation", detail?.elevation_high != null ? units.fmtElevation(detail.elevation_high) : "—"],
-    ["Climb category", row.climbCategory ? (row.climbCategory === "HC" ? "HC" : `Cat ${row.climbCategory}`) : "—", "Strava: length × avg grade > 8,000"],
+    ["Climb category", formatClimbCategory(row.climbCategory), climbCategoryDescription(row.climbCategory)],
     ["Type", row.type ? TYPE_LABELS[row.type] : "—"]
   ] : [];
   const columns = [
@@ -213,6 +214,7 @@ export default function Segments({ route }) {
     { key: "count", label: "Attempts", align: "r", value: row => row.attempts.length, render: row => comma(row.attempts.length) },
     { key: "distance", label: "Distance", align: "r", render: row => row.distance > 0 ? units.fmtDistance(row.distance, 2) : "—" },
     { key: "grade", label: "Avg grade", align: "r", render: row => gradeText(row.grade) },
+    climbCategoryColumn(row => row.climbCategory),
     { key: "type", label: "Type", value: row => row.type ? TYPE_LABELS[row.type] : null, render: row => row.type ? TYPE_LABELS[row.type] : "—" },
     { key: "bestTime", label: "Best time", align: "r", render: row => row.bestTime == null ? "—" : formatDurationHms(row.bestTime) },
     { key: "lastDate", label: "Last attempt", value: row => row.lastDate ? new Date(row.lastDate).getTime() : null, render: row => row.lastDate ? formatDate(row.lastDate) : "—" },

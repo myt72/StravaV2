@@ -11,6 +11,7 @@ import { useUnits } from "../context/Units.jsx";
 import { buildHref, navigate } from "../lib/router.js";
 import { usePersistentState } from "../lib/storage.js";
 import { ActivityLink, Card, ChartTip, DataTable, Drawer, Empty, Icon, PageHead, Segmented } from "../components/ui.jsx";
+import { formatClimbCategory, segmentClimbCategories } from "../lib/climbCategory.js";
 import PhotoGallery from "../components/PhotoGallery.jsx";
 import BikeTimeline from "../components/BikeTimeline.jsx";
 import BikeMilestones from "../components/BikeMilestones.jsx";
@@ -159,6 +160,7 @@ function Thumb({ gid, alt }) {
 
 function PrSegmentsDrawer({ bike, onClose }) {
   const { raw, filtered } = useAppData();
+  const categories = useMemo(() => segmentClimbCategories(raw?.segmentData), [raw?.segmentData]);
   const segments = useMemo(
     () => buildBikePrSegments(raw?.segmentData, filtered.activities, bike.gid),
     [raw, filtered.activities, bike.gid]
@@ -171,12 +173,13 @@ function PrSegmentsDrawer({ bike, onClose }) {
           <table className="data">
             <caption className="sr-only">Segments where {bike.name} has a PR</caption>
             <thead><tr>
-              <th scope="col">Segment</th><th scope="col" className="r">PR efforts</th><th scope="col" className="r">Best time</th>
+              <th scope="col">Segment</th><th scope="col">Climb category</th><th scope="col" className="r">PR efforts</th><th scope="col" className="r">Best time</th>
               <th scope="col">Latest PR</th><th scope="col">Activity</th>
             </tr></thead>
             <tbody>{segments.map(r => (
               <tr key={r.segmentId}>
                 <td className="wrap"><a href={getStravaSegmentUrl(r.segmentId)} target="_blank" rel="noopener noreferrer">{r.name}</a></td>
+                <td>{formatClimbCategory(categories.get(r.segmentId))}</td>
                 <td className="r num">{comma(r.count)}</td>
                 <td className="r num">{r.bestTime ? formatHms(r.bestTime) : "—"}</td>
                 <td>{formatDate(r.latestDate)}</td>

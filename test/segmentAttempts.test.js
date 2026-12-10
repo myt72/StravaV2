@@ -1,6 +1,19 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
+test("category lookup finds a categorized effort and ignores uncategorized or missing segments", async () => {
+  const { segmentClimbCategories, formatClimbCategory, climbCategoryColumn } = await import("../client/src/lib/climbCategory.js");
+  const categories = segmentClimbCategories({
+    1: [{ segment_id: 1, climb_category: null }, { segment_id: 2 }],
+    2: [{ segment_id: 1, climb_category: "3" }, { segment_id: 2, climb_category: null }]
+  });
+  assert.equal(formatClimbCategory(categories.get("1")), "Cat 3");
+  assert.equal(formatClimbCategory(categories.get("2")), "—");
+  const column = climbCategoryColumn(row => row.category);
+  assert.ok(column.value({ category: "HC" }) > column.value({ category: "1" }));
+  assert.equal(column.value({ category: null }), null);
+});
+
 let bestSegmentAttemptsByBike, bestSegmentAttemptsByYear, buildSegmentAttempts, filterSegmentAttempts, applyGlobalFilters;
 test.before(async () => {
   ({ bestSegmentAttemptsByBike, bestSegmentAttemptsByYear, buildSegmentAttempts, filterSegmentAttempts, filterSegmentRanges, buildYearComparison, applyGlobalFilters } = await import("../client/src/lib/analytics.js"));
