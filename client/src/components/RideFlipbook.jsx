@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { EffectCoverflow, FreeMode } from "swiper/modules";
+import { EffectCards, FreeMode } from "swiper/modules";
 import "swiper/css";
-import "swiper/css/effect-coverflow";
+import "swiper/css/effect-cards";
 import "swiper/css/free-mode";
 import { useUnits } from "../context/Units.jsx";
 import { listenForCoverSwipes, requestVideoFullscreen } from "../lib/activityVideos.js";
 import { formatDate, formatDuration, getStravaActivityUrl } from "../lib/format.js";
 import { polylineToSvgPath } from "../lib/polyline.js";
-import { flipbookIndex, flipbookRides } from "../lib/rideFlipbook.js";
+import { flipbookIndex, flipbookRides, isNearbyRide } from "../lib/rideFlipbook.js";
 import { Card, Segmented } from "./ui.jsx";
 
 const SPEEDS = [{ label: "Slow", ms: 3000 }, { label: "Normal", ms: 1500 }, { label: "Fast", ms: 750 }, { label: "Faster", ms: 375 }];
@@ -32,6 +32,7 @@ function RideCard({ ride, units, className = "", showRoute = true }) {
 export default function RideFlipbook({ activities }) {
   const units = useUnits();
   const rides = useMemo(() => flipbookRides(activities), [activities]);
+  const ridesKey = useMemo(() => JSON.stringify(rides.map(ride => ride.id)), [rides]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1500);
@@ -49,8 +50,8 @@ export default function RideFlipbook({ activities }) {
   const move = useCallback(direction => {
     const swiper = swiperRef.current;
     if (style === "wheel" && swiper && !swiper.destroyed) {
-      const next = flipbookIndex(swiper.activeIndex, direction, rides.length);
-      swiper.slideTo(next, Math.abs(next - swiper.activeIndex) > 1 ? 0 : 400);
+      if (direction > 0) swiper.slideNext(300);
+      else swiper.slidePrev(300);
       return;
     }
     setIndex(current => flipbookIndex(current, direction, rides.length));
@@ -59,7 +60,10 @@ export default function RideFlipbook({ activities }) {
     setIndex(0);
     setPlaying(false);
     const swiper = swiperRef.current;
-    if (swiper && !swiper.destroyed) swiper.slideTo(0, 0);
+    if (swiper && !swiper.destroyed) {
+      if (swiper.params.loop) swiper.slideToLoop(0, 0);
+      else swiper.slideTo(0, 0);
+    }
   }, [rides]);
   useEffect(() => {
     if (!playing || rides.length < 2) return;
@@ -135,6 +139,8 @@ export default function RideFlipbook({ activities }) {
   const currentIndex = rides.length ? index % rides.length : 0;
   const ride = rides[currentIndex];
   const link = ride && getStravaActivityUrl(ride.id);
+  // Cards' loop needs four surrounding slides on each side.
+  const cardsLoop = rides.length >= 9;
   const manualMove = direction => { setPlaying(false); move(direction); };
   const switchStyle = value => { swiperRef.current = null; setStyle(value); };
 
@@ -150,23 +156,23 @@ export default function RideFlipbook({ activities }) {
         </div>
         {style === "wheel" ? <div className="ride-flipbook-book ride-wheel">
           <Swiper
-            modules={[EffectCoverflow, FreeMode]}
-            effect="coverflow"
+            key={ridesKey}
+            modules={[EffectCards, FreeMode]}
+            effect="cards"
             grabCursor
-            centeredSlides
-            slidesPerView="auto"
+            slidesPerView={1}
             initialSlide={currentIndex}
-            slideToClickedSlide
+            loop={cardsLoop}
+            rewind={rides.length > 1 && !cardsLoop}
             freeMode={{ enabled: true, sticky: true, momentumRatio: 0.7, momentumVelocityRatio: 0.7 }}
             allowTouchMove={rides.length > 1}
-            coverflowEffect={{ rotate: 38, stretch: 0, depth: 140, modifier: 1, slideShadows: false }}
             onSwiper={swiper => { swiperRef.current = swiper; }}
             onTouchStart={() => setPlaying(false)}
-            onSlideChange={swiper => setIndex(swiper.activeIndex)}
+            onRealIndexChange={swiper => setIndex(swiper.realIndex)}
           >
             {rides.map((item, i) => <SwiperSlide key={item.id} className="ride-wheel-slide" aria-label={`${item.name || "Ride"}, ${i + 1} of ${rides.length}`}>
               <div className="ride-wheel-card" onClick={() => { if (i === currentIndex) expand(); }}>
-                <RideCard ride={item} units={units} showRoute={Math.abs(i - currentIndex) <= 3} />
+                <RideCard ride={item} units={units} showRoute={isNearbyRide(i, currentIndex, rides.length)} />
               </div>
             </SwiperSlide>)}
           </Swiper>
