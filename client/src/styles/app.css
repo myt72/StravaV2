@@ -453,8 +453,8 @@ dialog.gallery.dragging { outline: 3px dashed var(--accent); }
 .ride-flipbook-metrics { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .ride-flipbook-metric-label { display: block; color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; }
 .ride-wheel { padding: 14px 0 18px; overflow: hidden; }
-.ride-wheel .swiper { padding: 10px 0 20px; overflow: hidden; overflow: clip; user-select: none; }
-.ride-wheel .ride-wheel-slide { width: min(56%, 340px); height: auto; }
+.ride-wheel .swiper { width: min(72%, 340px); padding: 10px 0 20px; overflow: visible; user-select: none; }
+.ride-wheel .ride-wheel-slide { height: auto; }
 .ride-wheel-card { cursor: pointer; }
 .ride-wheel-slide:not(.swiper-slide-active) .ride-wheel-card { cursor: grab; }
 .ride-wheel .ride-flipbook-paper {

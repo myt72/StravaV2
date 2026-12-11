@@ -10,3 +10,8 @@ export function flipbookRides(activities) {
 export function flipbookIndex(index, direction, length) {
   return length ? ((index + direction) % length + length) % length : 0;
 }
+
+export function isNearbyRide(index, currentIndex, length) {
+  const distance = Math.abs(index - currentIndex);
+  return Math.min(distance, length - distance) <= 3;
+}
