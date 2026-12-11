@@ -239,39 +239,50 @@
 
 .spectral-field {
   position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  background: #080b12;
+  background:
+    repeating-linear-gradient(0deg, #d9fffa0a 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 50% 45%, #202c3b, #080b12 75%);
 }
 .spectral-field::before,
 .spectral-field::after { content: ""; position: absolute; pointer-events: none; }
 .spectral-field::before {
-  inset: -35%;
+  inset: -30%;
   background:
-    radial-gradient(ellipse at 70% 24%, #a1e5d955 0%, #4a9f9b20 16%, transparent 42%),
-    radial-gradient(ellipse at 32% 75%, #c47e9e38 0%, #57549925 20%, transparent 46%),
-    radial-gradient(ellipse at 48% 48%, #9d8dcc2c 0%, transparent 42%),
-    conic-gradient(from 25deg at 62% 48%, transparent, #bba47518, #8ecfc522, transparent 38%, #956a9922, transparent 70%);
-  filter: blur(28px);
+    radial-gradient(ellipse at 72% 24%, #a1f4dd99, #4a9f9b36 18%, transparent 42%),
+    radial-gradient(ellipse at 28% 72%, #d986a96b, #6558a341 22%, transparent 48%),
+    radial-gradient(ellipse at 48% 48%, #a791e455, transparent 42%),
+    conic-gradient(from 25deg at 62% 48%, transparent, #efb98737, #8ee8db45, transparent 38%, #d08dbd38, transparent 70%);
+  filter: blur(24px);
 }
 .spectral-field::after {
-  inset: 0;
+  inset: -25%;
   background:
-    repeating-linear-gradient(0deg, #d9fffa0a 0 1px, transparent 1px 5px),
-    linear-gradient(112deg, transparent 15%, #96e9db0d 32%, transparent 44%, #e8adbf10 61%, transparent 76%),
-    radial-gradient(ellipse at center, transparent 22%, #04060bbc 100%);
+    repeating-linear-gradient(105deg, transparent 0 6%, #b4ffed16 6.4%, #d8c6f12c 6.8%, transparent 7.8% 15%),
+    linear-gradient(110deg, transparent 14%, #a4ffdf24 27%, #eed0a449 32%, transparent 43%, #c1a8ff35 58%, #ffb6b824 65%, transparent 78%),
+    radial-gradient(ellipse at 60% 48%, transparent 25%, #04060ba8 78%);
+  mix-blend-mode: screen;
 }
 :root[data-theme="spectral"][data-spectral-motion="animated"] .spectral-field::before {
-  animation: spectral-drift 32s ease-in-out infinite alternate;
+  animation: spectral-drift 10s ease-in-out infinite alternate;
+}
+:root[data-theme="spectral"][data-spectral-motion="animated"] .spectral-field::after {
+  animation: spectral-ribbons 7s ease-in-out infinite alternate;
 }
 @keyframes spectral-drift {
-  from { transform: translate3d(-2%, -1%, 0) rotate(-3deg) scale(1); }
-  to { transform: translate3d(3%, 2%, 0) rotate(4deg) scale(1.08); }
+  0% { transform: translate3d(-12%, -6%, 0) rotate(-7deg) scale(1); filter: blur(24px) hue-rotate(0deg); }
+  50% { transform: translate3d(7%, 4%, 0) rotate(3deg) scale(1.08); filter: blur(18px) hue-rotate(35deg); }
+  100% { transform: translate3d(11%, -4%, 0) rotate(10deg) scale(1.03); filter: blur(24px) hue-rotate(-25deg); }
+}
+@keyframes spectral-ribbons {
+  from { transform: translate3d(-14%, 4%, 0) rotate(-4deg) scale(1); }
+  to { transform: translate3d(14%, -4%, 0) rotate(5deg) scale(1.12); }
 }
 
 :root[data-theme="spectral"] .sidebar { background: rgba(10, 16, 23, 0.93); }
 :root[data-theme="spectral"] .card,
 :root[data-theme="spectral"] .table-wrap,
 :root[data-theme="spectral"] .filterbar,
-:root[data-theme="spectral"] .headline { background: rgba(15, 23, 33, 0.93); }
+:root[data-theme="spectral"] .headline { background: rgba(15, 23, 33, 0.88); }
 :root[data-theme="spectral"] .card,
 :root[data-theme="spectral"] .table-wrap { box-shadow: var(--shadow); }
 :root[data-theme="spectral"] dialog,
