@@ -3,7 +3,7 @@ import { useUnits } from "../context/Units.jsx";
 import { listenForCoverSwipes, requestVideoFullscreen } from "../lib/activityVideos.js";
 import { formatDate, formatDuration, getStravaActivityUrl } from "../lib/format.js";
 import { polylineToSvgPath } from "../lib/polyline.js";
-import { flipbookIndex, flipbookRides } from "../lib/rideFlipbook.js";
+import { flipbookIndex, flipbookRideKey, flipbookRides } from "../lib/rideFlipbook.js";
 import { Card } from "./ui.jsx";
 
 const SPEEDS = [{ label: "Slow", ms: 3000 }, { label: "Normal", ms: 1500 }, { label: "Fast", ms: 750 }, { label: "Faster", ms: 375 }];
@@ -57,6 +57,7 @@ function RideCard({ ride, units, expanded }) {
 export default function RideFlipbook({ activities }) {
   const units = useUnits();
   const rides = useMemo(() => flipbookRides(activities), [activities]);
+  const rideKey = useMemo(() => flipbookRideKey(rides), [rides]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1500);
@@ -75,7 +76,7 @@ export default function RideFlipbook({ activities }) {
   useEffect(() => {
     setIndex(0);
     setPlaying(false);
-  }, [rides]);
+  }, [rideKey]);
   useEffect(() => {
     if (!playing || rides.length < 2) return;
     const timer = setInterval(() => move(1), speed);

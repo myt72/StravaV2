@@ -10,3 +10,7 @@ export function flipbookRides(activities) {
 export function flipbookIndex(index, direction, length) {
   return length ? ((index + direction) % length + length) % length : 0;
 }
+
+export function flipbookRideKey(rides) {
+  return JSON.stringify(rides.map(ride => ride.id));
+}

@@ -19,6 +19,21 @@ test("ride pages are newest first, keep undated rides, and wrap in both directio
   assert.equal(flipbookIndex(0, 1, 0), 0);
 });
 
+test("ride sequence identity ignores refreshed data but changes with the ordered ride selection", async () => {
+  const { flipbookRideKey, flipbookRides } = await import("../client/src/lib/rideFlipbook.js");
+  const activities = [
+    { id: 1, sport_type: "Ride", start_date: "2020-01-01", name: "Old" },
+    { id: 2, sport_type: "Ride", start_date: "2024-01-01" },
+    { id: 3, sport_type: "Walk", start_date: "2025-01-01" }
+  ];
+  const key = list => flipbookRideKey(flipbookRides(list));
+  assert.equal(key(activities), key(activities.map(a => ({ ...a, name: "Updated" }))));
+  assert.equal(key(activities), key(activities.filter(a => a.id !== 3)));
+  assert.notEqual(key(activities), key(activities.filter(a => a.id !== 1)));
+  assert.notEqual(key(activities), key(activities.map(a => a.id === 1 ? { ...a, start_date: "2026-01-01" } : a)));
+  assert.notEqual(key([]), key(activities));
+});
+
 test("flipbook shows newest ride, route or placeholder, and an empty state", async () => {
   const { createServer } = await import("vite");
   const server = await createServer({
