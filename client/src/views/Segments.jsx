@@ -174,6 +174,7 @@ export default function Segments({ route }) {
   const [weekday, setWeekday] = useSessionState("segments:weekday", "all");
   const [search, setSearch] = useSessionState("segments:search", "");
   const [type, setType] = useSessionState("segments:type", "all");
+  const [category, setCategory] = useSessionState("segments:climbCategory", "all");
   const [range, setRange] = useSessionState("segments:range", { minDist: "", maxDist: "", minMin: "", maxMin: "" });
   const setBound = key => e => setRange(prev => ({ ...prev, [key]: e.target.value }));
   const segmentId = route.segments[1];
@@ -206,8 +207,9 @@ export default function Segments({ route }) {
       minTime: bound(range.minMin, 60), maxTime: bound(range.maxMin, 60)
     }).filter(row => (!query || row.name.toLowerCase().includes(query))
       && row.attempts.length >= Number(tries)
+      && (category === "all" || (category === "none" ? !formatClimbCategory(row.climbCategory, "") : String(row.climbCategory) === category))
       && (watch === "all" || (watch === "watching") === watchedSet.has(row.id)));
-  }, [raw.segmentData, filtered.activities, year, weekday, type, search, range, units.metric, tries, watch, watchedSet]);
+  }, [raw.segmentData, filtered.activities, year, weekday, type, category, search, range, units.metric, tries, watch, watchedSet]);
   const missing = filtered.activities.filter(a => a.sport_type === "Ride" && !Object.hasOwn(raw.segmentData || {}, a.id)).length;
   const columns = [
     { key: "name", label: "Segment", wrap: true, render: row => <a href={`#/segments/${encodeURIComponent(row.id)}`} data-segment-id={row.id} onClick={() => { lastOpened.current = { id: row.id, scrollY: window.scrollY }; }}>{row.name}</a> },
@@ -250,6 +252,11 @@ export default function Segments({ route }) {
           <label>Type <select value={type} onChange={e => setType(e.target.value)}>
             <option value="all">All types</option>
             {Object.entries(TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
+          <label>Climb category <select value={category} onChange={e => setCategory(e.target.value)}>
+            <option value="all">All categories</option>
+            {["HC", "1", "2", "3", "4"].map(value => <option key={value} value={value}>{formatClimbCategory(value)}</option>)}
+            <option value="none">Uncategorized / unavailable</option>
           </select></label>
           <label>Tries <select value={tries} onChange={e => setTries(e.target.value)}>
             {TRIES_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
