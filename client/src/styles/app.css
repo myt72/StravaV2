@@ -430,11 +430,13 @@ dialog.gallery.dragging { outline: 3px dashed var(--accent); }
 .activity-video-navigation { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .activity-video-card { transition: none; } }
 
-.ride-flipbook { min-width: 0; }
+.ride-flipbook-card { display: flex; flex-direction: column; }
+.ride-flipbook { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .ride-flipbook-top, .ride-flipbook-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ride-flipbook-book { padding: 14px 14px 18px; perspective: 1000px; }
+.ride-flipbook-book:not(.ride-wheel) { flex: 1; display: flex; }
 .ride-flipbook-page {
-  display: block; position: relative; width: min(100%, 420px); margin: auto; padding: 0; border: 0;
+  display: block; position: relative; width: 100%; margin: 0 auto; padding: 0; border: 0; align-self: stretch;
   color: var(--text); text-align: left; background: transparent; touch-action: pan-y;
 }
 .ride-flipbook-paper {
@@ -450,6 +452,8 @@ dialog.gallery.dragging { outline: 3px dashed var(--accent); }
 .ride-flipbook-title { font-size: 1.1rem; overflow-wrap: anywhere; }
 .ride-flipbook-route, .ride-flipbook-no-route { display: block; width: 100%; height: 190px; margin: auto 0; color: var(--accent-strong); }
 .ride-flipbook-no-route { display: grid; place-items: center; color: var(--text-muted); }
+.ride-flipbook-page .ride-flipbook-paper { height: 100%; }
+.ride-flipbook-page .ride-flipbook-route, .ride-flipbook-page .ride-flipbook-no-route { flex: 1 0 190px; }
 .ride-flipbook-metrics { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .ride-flipbook-metric-label { display: block; color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; }
 .ride-wheel { padding: 14px 0 18px; overflow: hidden; }
@@ -470,7 +474,7 @@ dialog.gallery.dragging { outline: 3px dashed var(--accent); }
   width: 100%; height: 100%; padding: 20px; overflow: auto; background: var(--surface); color: var(--text);
 }
 .ride-flipbook-expanded { position: fixed; inset: 0; z-index: 1000; }
-.ride-flipbook:is(:fullscreen, :-webkit-full-screen, .ride-flipbook-expanded) .ride-flipbook-book { max-width: 650px; margin: auto; }
+.ride-flipbook:is(:fullscreen, :-webkit-full-screen, .ride-flipbook-expanded) .ride-flipbook-book { width: 100%; max-width: 650px; margin: auto; }
 .ride-flipbook:is(:fullscreen, :-webkit-full-screen, .ride-flipbook-expanded) .ride-flipbook-book .ride-flipbook-page { width: 100%; }
 .ride-flipbook:is(:fullscreen, :-webkit-full-screen, .ride-flipbook-expanded) .ride-flipbook-route { height: min(42vh, 400px); }
 @media (max-width: 700px) { .activities-media { grid-template-columns: minmax(0, 1fr); } }
