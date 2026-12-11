@@ -39,6 +39,8 @@ test("flipbook shows newest ride, route or placeholder, and an empty state", asy
     assert.match(html, /New ride/);
     assert.doesNotMatch(html, /Old ride|>Walk</);
     assert.match(html, /<svg[^>]*aria-label="Route for New ride"/);
+    assert.match(html, /class="ride-flipbook-art"[^>]*>.*class="ride-flipbook-title"[^>]*>New ride<\/strong>.*<svg[^>]*class="ride-flipbook-route"/);
+    assert.match(html, /class="ride-flipbook-route-halo"/);
     assert.match(html, /1 of 2 · newest first/);
     assert.match(html, /Flipbook speed/);
     assert.doesNotMatch(html, /Ride display style|>Wheel<\/button>/);
