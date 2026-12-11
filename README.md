@@ -132,7 +132,7 @@ Until an image is available, its link displays initials instead.
 
 ## Ride flipbook
 
-The Activities page has a ride-only flipbook beside Activity videos. It follows the current activity filters and search, starting with the newest ride. Switch between the book and a Swiper.js coverflow wheel that shows adjacent rides at an angle. Use Previous/Next or swipe; in wheel view you can also drag, and a harder flick spins further. Play loops through rides, with an adjustable speed, and Pause stops it. Each page shows the cached route shape, date, name and basic metrics; rides without a route show a placeholder. Tap the page or select Expand for fullscreen; when the browser does not support fullscreen for a panel, the flipbook uses an expanded in-page view instead.
+The Activities page has a ride-only flipbook beside Activity videos. It follows the current activity filters and search, starting with the newest ride. Use Previous/Next or swipe to turn pages. Play loops through rides, with an adjustable speed, and Pause stops it. Each page shows the cached route shape, date, name and basic metrics; rides without a route show a placeholder. Tap the page or select Expand for fullscreen; when the browser does not support fullscreen for a panel, the flipbook uses an expanded in-page view instead.
 
 ## Activity videos
 
