@@ -34,6 +34,27 @@ test("ride sequence identity ignores refreshed data but changes with the ordered
   assert.notEqual(key([]), key(activities));
 });
 
+test("expanded title fitting accounts for stretched height and long unbroken words", async () => {
+  const { fitFlipbookTitle } = await import("../client/src/lib/rideFlipbook.js");
+  const stage = { clientWidth: 200, clientHeight: 180 };
+  let widthFactor = 1;
+  const title = {
+    style: {},
+    clientWidth: 200,
+    get scrollHeight() { return Math.ceil(parseInt(this.style.fontSize, 10) * 1.5); },
+    get scrollWidth() { return Math.ceil(parseInt(this.style.fontSize, 10) * widthFactor); }
+  };
+  fitFlipbookTitle(stage, title, 2);
+  assert.equal(title.style.fontSize, "60px");
+  widthFactor = 8;
+  fitFlipbookTitle(stage, title, 2);
+  assert.equal(title.style.fontSize, "25px");
+  stage.clientWidth = 100;
+  title.clientWidth = 100;
+  fitFlipbookTitle(stage, title, 2);
+  assert.equal(title.style.fontSize, "12px");
+});
+
 test("flipbook shows newest ride, route or placeholder, and an empty state", async () => {
   const { createServer } = await import("vite");
   const server = await createServer({

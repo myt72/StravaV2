@@ -471,9 +471,9 @@ dialog.gallery.dragging { outline: 3px dashed var(--accent); }
   position: relative; justify-content: center; overflow: hidden; min-height: max(190px, 42vh);
 }
 .ride-flipbook:is(:fullscreen, :-webkit-full-screen, .ride-flipbook-expanded) .ride-flipbook-title {
-  position: absolute; top: 50%; left: 0; width: 138.88%; transform: translateY(-50%) scaleX(0.72); transform-origin: left center;
+  position: absolute; top: 50%; left: 0; width: 138.88%; transform: translateY(-50%) scale(0.72, var(--ride-title-height-scale, 2)); transform-origin: left center;
   color: color-mix(in srgb, var(--text) 48%, var(--surface)); font-family: "Arial Narrow", "Liberation Sans Narrow", var(--font-sans);
-  font-weight: 900; line-height: 0.9; text-transform: uppercase; overflow-wrap: normal;
+  font-weight: 900; line-height: 0.9; text-transform: uppercase; overflow-wrap: anywhere;
 }
 .ride-flipbook:is(:fullscreen, :-webkit-full-screen, .ride-flipbook-expanded) .ride-flipbook-route,
 .ride-flipbook:is(:fullscreen, :-webkit-full-screen, .ride-flipbook-expanded) .ride-flipbook-no-route {
