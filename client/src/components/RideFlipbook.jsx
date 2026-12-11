@@ -8,14 +8,44 @@ import { Card } from "./ui.jsx";
 
 const SPEEDS = [{ label: "Slow", ms: 3000 }, { label: "Normal", ms: 1500 }, { label: "Fast", ms: 750 }, { label: "Faster", ms: 375 }];
 
-function RideCard({ ride, units }) {
+function RideCard({ ride, units, expanded }) {
+  const stageRef = useRef(null);
+  const titleRef = useRef(null);
   const route = polylineToSvgPath(ride.summary_polyline, 200, 12, 300);
+  useEffect(() => {
+    const stage = stageRef.current;
+    const title = titleRef.current;
+    if (!expanded || !stage || !title) return;
+    const fitTitle = () => {
+      let low = 1;
+      let high = Math.max(stage.clientWidth, stage.clientHeight);
+      while (high - low > 1) {
+        const size = Math.floor((low + high) / 2);
+        title.style.fontSize = `${size}px`;
+        if (title.scrollHeight <= stage.clientHeight && title.scrollWidth <= title.clientWidth) low = size;
+        else high = size;
+      }
+      title.style.fontSize = `${low}px`;
+    };
+    fitTitle();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fitTitle);
+    if (observer) observer.observe(stage);
+    else window.addEventListener("resize", fitTitle);
+    return () => {
+      if (observer) observer.disconnect();
+      else window.removeEventListener("resize", fitTitle);
+      title.style.removeProperty("font-size");
+    };
+  }, [expanded, ride.name]);
   return <span className="ride-flipbook-paper ride-flipbook-turn">
     <span className="ride-flipbook-date">{ride.start_date ? formatDate(ride.start_date) : "Date unavailable"}</span>
-    <strong className="ride-flipbook-title">{ride.name || "Ride"}</strong>
-    {route ? <svg viewBox="0 0 200 200" className="ride-flipbook-route" role="img" aria-label={`Route for ${ride.name || "ride"}`}>
-      <path d={route} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg> : <span className="ride-flipbook-no-route">No route available</span>}
+    <span className="ride-flipbook-art" ref={stageRef}>
+      <strong className="ride-flipbook-title" ref={titleRef}>{ride.name || "Ride"}</strong>
+      {route ? <svg viewBox="0 0 200 200" className="ride-flipbook-route" role="img" aria-label={`Route for ${ride.name || "ride"}`}>
+        <path className="ride-flipbook-route-halo" d={route} fill="none" stroke="var(--surface)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={route} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg> : <span className="ride-flipbook-no-route">No route available</span>}
+    </span>
     <span className="ride-flipbook-metrics">
       <span><span className="ride-flipbook-metric-label">Distance</span>{ride.distance == null ? "—" : units.fmtDistance(ride.distance)}</span>
       <span><span className="ride-flipbook-metric-label">Elevation</span>{ride.total_elevation_gain == null ? "—" : units.fmtElevation(ride.total_elevation_gain)}</span>
@@ -133,7 +163,7 @@ export default function RideFlipbook({ activities }) {
         </div>
         <div className="ride-flipbook-book">
           <button ref={pageRef} type="button" className="ride-flipbook-page" onClick={expand} aria-label={expanded ? `Route for ${ride.name || "ride"}` : "Expand ride flipbook"}>
-            <RideCard ride={ride} units={units} key={ride.id} />
+            <RideCard ride={ride} units={units} expanded={expanded} key={ride.id} />
           </button>
         </div>
         <div className="ride-flipbook-controls">
