@@ -10,15 +10,9 @@ test("spectral theme is selectable and has an effect lifecycle", async () => {
   assert.equal(typeof theme?.decor.stop, "function");
 });
 
-test("spectral motion follows reduced motion until explicitly changed and cleans up", async () => {
+test("spectral motion defaults to animated, persists choices, and cleans up", async () => {
   const previous = { document: global.document, window: global.window, localStorage: global.localStorage };
   const elements = [];
-  const listeners = new Map();
-  const motion = {
-    matches: true,
-    addEventListener(type, fn) { listeners.set(type, fn); },
-    removeEventListener(type) { listeners.delete(type); }
-  };
   let saved = null;
   const makeElement = () => ({
     attrs: {}, listeners: {}, removed: false,
@@ -32,36 +26,32 @@ test("spectral motion follows reduced motion until explicitly changed and cleans
     body: { prepend(el) { elements.push(el); }, appendChild(el) { elements.push(el); } },
     createElement: makeElement
   };
-  global.window = { matchMedia: () => motion };
-  global.localStorage = { getItem: () => saved, setItem: (key, value) => { saved = value; } };
+  global.window = { matchMedia: () => ({ matches: true }) };
+  global.localStorage = {
+    getItem: key => { assert.equal(key, "strava:spectralFx"); return saved; },
+    setItem: (key, value) => { assert.equal(key, "strava:spectralFx"); saved = value; }
+  };
   const fx = await import("../client/src/lib/spectralFx.js");
   try {
     fx.start();
     const [field, toggle] = elements;
     assert.equal(field.attrs["aria-hidden"], "true");
-    assert.equal(toggle.attrs["aria-pressed"], "false");
-    assert.equal(document.documentElement.dataset.spectralMotion, "static");
-    motion.matches = false;
-    listeners.get("change")();
     assert.equal(toggle.attrs["aria-pressed"], "true");
+    assert.equal(document.documentElement.dataset.spectralMotion, "animated");
     toggle.listeners.click();
     assert.equal(saved, "off");
     assert.equal(document.documentElement.dataset.spectralMotion, "static");
-    motion.matches = true;
-    listeners.get("change")();
-    motion.matches = false;
-    listeners.get("change")();
     assert.equal(toggle.attrs["aria-pressed"], "false");
-    toggle.listeners.click();
-    assert.equal(saved, "on");
-    motion.matches = true;
-    listeners.get("change")();
-    assert.equal(toggle.attrs["aria-pressed"], "true");
     fx.stop();
     assert.equal(field.removed, true);
     assert.equal(toggle.removed, true);
-    assert.equal(listeners.size, 0);
     assert.equal(document.documentElement.dataset.spectralMotion, undefined);
+    fx.start();
+    assert.equal(elements.at(-1).attrs["aria-pressed"], "false");
+    elements.at(-1).listeners.click();
+    assert.equal(saved, "on");
+    assert.equal(document.documentElement.dataset.spectralMotion, "animated");
+    fx.stop();
     fx.start();
     assert.equal(elements.at(-1).attrs["aria-pressed"], "true");
   } finally {

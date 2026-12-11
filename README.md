@@ -509,12 +509,12 @@ get the author's permission or replace the code before publishing.
 
 Pick a theme in the sidebar.
 
-**Spectral / Iridescence**: an original dark theme with softly drifting iridescent
-light, fine analog-style lines and condensed headings. The fixed "Spectral:
+**Spectral / Iridescence**: an original dark theme with moving iridescent light,
+shifting color bands, fine analog-style lines and condensed headings. The fixed "Spectral:
 animated/static" button controls the background motion, saved in `localStorage`
-as `strava:spectralFx`. Without an explicit choice it follows the system's
-reduced-motion preference. The visual effect is generated in CSS without external
-images or video.
+as `strava:spectralFx`. It is animated by default even when the OS prefers reduced
+motion; a saved static or animated choice always wins. The visual effect is
+generated in CSS without external images or video.
 
 **Glitch / Datamosh**: a near-black theme with cyan/magenta/yellow-green accents,
 a low-resolution animated background (horizontal/vertical tears, pixel-sort

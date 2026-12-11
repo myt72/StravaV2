@@ -1,11 +1,10 @@
 const KEY = "strava:spectralFx";
 let field = null;
 let toggle = null;
-let motionQuery = null;
 let preference = null;
 
 function isAnimated() {
-  return preference === "on" || (preference !== "off" && !motionQuery.matches);
+  return preference !== "off";
 }
 
 function update() {
@@ -23,7 +22,6 @@ function onToggle() {
 
 export function start() {
   stop();
-  motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   try { preference = localStorage.getItem(KEY); } catch { preference = null; }
   field = document.createElement("div");
   field.className = "spectral-field";
@@ -37,14 +35,12 @@ export function start() {
   toggle.title = "Toggle Spectral animation";
   toggle.addEventListener("click", onToggle);
   document.body.appendChild(toggle);
-  motionQuery.addEventListener("change", update);
   update();
 }
 
 export function stop() {
-  if (motionQuery) motionQuery.removeEventListener("change", update);
   if (toggle) { toggle.removeEventListener("click", onToggle); toggle.remove(); }
   if (field) field.remove();
   if (typeof document !== "undefined") delete document.documentElement.dataset.spectralMotion;
-  field = toggle = motionQuery = preference = null;
+  field = toggle = preference = null;
 }
