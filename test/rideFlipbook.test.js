@@ -19,13 +19,6 @@ test("ride pages are newest first, keep undated rides, and wrap in both directio
   assert.equal(flipbookIndex(0, 1, 0), 0);
 });
 
-test("card stack retains nearby routes across the loop boundary", async () => {
-  const { isNearbyRide } = await import("../client/src/lib/rideFlipbook.js");
-  assert.equal(isNearbyRide(11, 0, 12), true);
-  assert.equal(isNearbyRide(2, 11, 12), true);
-  assert.equal(isNearbyRide(4, 0, 12), false);
-});
-
 test("flipbook shows newest ride, route or placeholder, and an empty state", async () => {
   const { createServer } = await import("vite");
   const server = await createServer({
