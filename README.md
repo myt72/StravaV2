@@ -507,7 +507,15 @@ get the author's permission or replace the code before publishing.
 
 ## Themes
 
-Pick a theme in the sidebar. Besides Default, Matrix and Retro OS there are two more themes:
+Pick a theme in the sidebar.
+
+**Spectral / Iridescence**: an original dark theme with softly drifting iridescent
+light, fine analog-style lines and condensed headings. The fixed "Spectral:
+animated/static" button controls the background motion, saved in `localStorage`
+as `strava:spectralFx`. Without an explicit choice it follows the system's
+reduced-motion preference. The visual effect is generated in CSS without external
+images or video.
+
 **Glitch / Datamosh**: a near-black theme with cyan/magenta/yellow-green accents,
 a low-resolution animated background (horizontal/vertical tears, pixel-sort
 streaks, macroblock smears, duplicated regions, channel splits, scan rolls),
