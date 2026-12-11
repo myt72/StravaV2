@@ -98,6 +98,46 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     assert.doesNotMatch(thresholdList, /href="#\/segments\/3"/);
     assert.match(thresholdList, /href="#\/segments\/4"[^>]*>At threshold<\/a>/);
     assert.match(thresholdList, /href="#\/segments\/5"[^>]*>Above threshold<\/a>/);
+
+    const categoryEfforts = [
+      [10, "HC", "HC"], [11, "First", "1"], [12, "Second", "2"],
+      [13, "Third", "3"], [14, "Fourth", "4"], [15, "No category", null],
+      [16, "Unknown category", "invalid"]
+    ].map(([segment_id, segment_name, climb_category]) => ({
+      segment_id, segment_name, climb_category, elapsed_time: 60, average_grade: 5
+    }));
+    global.segmentsTestData.raw.segmentData = {
+      "1": categoryEfforts,
+      "2": [{ segment_id: 17, segment_name: "Earlier HC", climb_category: "HC", elapsed_time: 60, average_grade: 5 }]
+    };
+    global.segmentsTestData.filtered.activities = activities;
+    global.segmentsTestData.watchedSet = new Set(["10"]);
+    let filters = { tries: "1" };
+    global.sessionStorage.getItem = key => {
+      const name = key.replace("stravaV2:segments:", "");
+      return Object.hasOwn(filters, name) ? JSON.stringify(filters[name]) : null;
+    };
+    const categoryList = () => render(["segments"]);
+    const hasSegment = (html, id) => html.includes(`href="#/segments/${id}"`);
+    const allCategories = categoryList();
+    for (const effort of categoryEfforts) assert.ok(hasSegment(allCategories, effort.segment_id));
+    for (const [id, value] of [[10, "HC"], [11, "1"], [12, "2"], [13, "3"], [14, "4"]]) {
+      filters = { tries: "1", climbCategory: value };
+      const html = categoryList();
+      assert.match(html, new RegExp(`<option value="${value}" selected="">`));
+      for (const effort of categoryEfforts) assert.equal(hasSegment(html, effort.segment_id), effort.segment_id === id);
+    }
+    filters = { tries: "1", climbCategory: "none" };
+    const noCategory = categoryList();
+    assert.ok(hasSegment(noCategory, 15));
+    assert.ok(hasSegment(noCategory, 16));
+    assert.ok(!hasSegment(noCategory, 10));
+    filters = { tries: "1", climbCategory: "HC", year: "2024", watch: "watching" };
+    const combined = categoryList();
+    assert.ok(hasSegment(combined, 10));
+    assert.ok(!hasSegment(combined, 17));
+    filters = { tries: "1", climbCategory: "HC", year: "2023", watch: "watching" };
+    assert.match(categoryList(), /No segment attempts match the current filters/);
   } finally {
     delete global.segmentsTestData;
     delete global.sessionStorage;
