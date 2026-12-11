@@ -1,26 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { EffectCoverflow, FreeMode } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/effect-coverflow";
-import "swiper/css/free-mode";
 import { useUnits } from "../context/Units.jsx";
 import { listenForCoverSwipes, requestVideoFullscreen } from "../lib/activityVideos.js";
 import { formatDate, formatDuration, getStravaActivityUrl } from "../lib/format.js";
 import { polylineToSvgPath } from "../lib/polyline.js";
 import { flipbookIndex, flipbookRides } from "../lib/rideFlipbook.js";
-import { Card, Segmented } from "./ui.jsx";
+import { Card } from "./ui.jsx";
 
 const SPEEDS = [{ label: "Slow", ms: 3000 }, { label: "Normal", ms: 1500 }, { label: "Fast", ms: 750 }, { label: "Faster", ms: 375 }];
 
-function RideCard({ ride, units, className = "", showRoute = true }) {
-  const route = showRoute ? polylineToSvgPath(ride.summary_polyline, 200, 12, 300) : "";
-  return <span className={`ride-flipbook-paper ${className}`}>
+function RideCard({ ride, units }) {
+  const route = polylineToSvgPath(ride.summary_polyline, 200, 12, 300);
+  return <span className="ride-flipbook-paper ride-flipbook-turn">
     <span className="ride-flipbook-date">{ride.start_date ? formatDate(ride.start_date) : "Date unavailable"}</span>
     <strong className="ride-flipbook-title">{ride.name || "Ride"}</strong>
     {route ? <svg viewBox="0 0 200 200" className="ride-flipbook-route" role="img" aria-label={`Route for ${ride.name || "ride"}`}>
       <path d={route} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg> : <span className="ride-flipbook-no-route">{showRoute ? "No route available" : ""}</span>}
+    </svg> : <span className="ride-flipbook-no-route">No route available</span>}
     <span className="ride-flipbook-metrics">
       <span><span className="ride-flipbook-metric-label">Distance</span>{ride.distance == null ? "—" : units.fmtDistance(ride.distance)}</span>
       <span><span className="ride-flipbook-metric-label">Elevation</span>{ride.total_elevation_gain == null ? "—" : units.fmtElevation(ride.total_elevation_gain)}</span>
@@ -35,31 +30,21 @@ export default function RideFlipbook({ activities }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1500);
-  const [style, setStyle] = useState("book");
   const [expanded, setExpanded] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [fullscreenError, setFullscreenError] = useState("");
   const panelRef = useRef(null);
   const pageRef = useRef(null);
-  const swiperRef = useRef(null);
   const expandRef = useRef(null);
   const closeRef = useRef(null);
   const wasExpanded = useRef(false);
 
   const move = useCallback(direction => {
-    const swiper = swiperRef.current;
-    if (style === "wheel" && swiper && !swiper.destroyed) {
-      const next = flipbookIndex(swiper.activeIndex, direction, rides.length);
-      swiper.slideTo(next, Math.abs(next - swiper.activeIndex) > 1 ? 0 : 400);
-      return;
-    }
     setIndex(current => flipbookIndex(current, direction, rides.length));
-  }, [rides.length, style]);
+  }, [rides.length]);
   useEffect(() => {
     setIndex(0);
     setPlaying(false);
-    const swiper = swiperRef.current;
-    if (swiper && !swiper.destroyed) swiper.slideTo(0, 0);
   }, [rides]);
   useEffect(() => {
     if (!playing || rides.length < 2) return;
@@ -67,9 +52,9 @@ export default function RideFlipbook({ activities }) {
     return () => clearInterval(timer);
   }, [playing, speed, rides.length, move]);
   useEffect(() => {
-    if (style !== "book" || !pageRef.current || rides.length < 2) return;
+    if (!pageRef.current || rides.length < 2) return;
     return listenForCoverSwipes(pageRef.current, direction => { setPlaying(false); move(direction); });
-  }, [move, rides.length, style]);
+  }, [move, rides.length]);
 
   useEffect(() => {
     const onFullscreenChange = () => {
@@ -136,45 +121,21 @@ export default function RideFlipbook({ activities }) {
   const ride = rides[currentIndex];
   const link = ride && getStravaActivityUrl(ride.id);
   const manualMove = direction => { setPlaying(false); move(direction); };
-  const switchStyle = value => { swiperRef.current = null; setStyle(value); };
 
   return <Card title="Ride flipbook" className="ride-flipbook-card">
     <div ref={panelRef} className={`ride-flipbook${fallback ? " ride-flipbook-expanded" : ""}`} role={fallback ? "dialog" : "region"} aria-modal={fallback || undefined} aria-label="Ride flipbook">
       {ride ? <>
         <div className="ride-flipbook-top">
           <span className="small muted">{currentIndex + 1} of {rides.length} · newest first</span>
-          <Segmented label="Ride display style" value={style} onChange={switchStyle} options={[{ value: "book", label: "Book" }, { value: "wheel", label: "Wheel" }]} />
           {expanded
             ? <button ref={closeRef} type="button" className="btn sm" onClick={close}>Close expanded view</button>
             : <button ref={expandRef} type="button" className="btn sm" onClick={expand}>Expand</button>}
         </div>
-        {style === "wheel" ? <div className="ride-flipbook-book ride-wheel">
-          <Swiper
-            modules={[EffectCoverflow, FreeMode]}
-            effect="coverflow"
-            grabCursor
-            centeredSlides
-            slidesPerView="auto"
-            initialSlide={currentIndex}
-            slideToClickedSlide
-            freeMode={{ enabled: true, sticky: true, momentumRatio: 0.7, momentumVelocityRatio: 0.7 }}
-            allowTouchMove={rides.length > 1}
-            coverflowEffect={{ rotate: 38, stretch: 0, depth: 140, modifier: 1, slideShadows: false }}
-            onSwiper={swiper => { swiperRef.current = swiper; }}
-            onTouchStart={() => setPlaying(false)}
-            onSlideChange={swiper => setIndex(swiper.activeIndex)}
-          >
-            {rides.map((item, i) => <SwiperSlide key={item.id} className="ride-wheel-slide" aria-label={`${item.name || "Ride"}, ${i + 1} of ${rides.length}`}>
-              <div className="ride-wheel-card" onClick={() => { if (i === currentIndex) expand(); }}>
-                <RideCard ride={item} units={units} showRoute={Math.abs(i - currentIndex) <= 3} />
-              </div>
-            </SwiperSlide>)}
-          </Swiper>
-        </div> : <div className="ride-flipbook-book">
+        <div className="ride-flipbook-book">
           <button ref={pageRef} type="button" className="ride-flipbook-page" onClick={expand} aria-label={expanded ? `Route for ${ride.name || "ride"}` : "Expand ride flipbook"}>
-            <RideCard ride={ride} units={units} className="ride-flipbook-turn" key={ride.id} />
+            <RideCard ride={ride} units={units} key={ride.id} />
           </button>
-        </div>}
+        </div>
         <div className="ride-flipbook-controls">
           <button type="button" className="btn sm" disabled={rides.length < 2} onClick={() => manualMove(-1)} aria-label="Previous ride">Previous</button>
           <button type="button" className="btn sm primary" disabled={rides.length < 2} onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button>
@@ -184,7 +145,7 @@ export default function RideFlipbook({ activities }) {
           </select></label>
         </div>
         <div className="ride-flipbook-footer">
-          <span className="hint">{style === "wheel" ? "Drag or flick to spin the wheel; a harder flick spins further." : "Swipe or use the controls to turn pages."} Playback loops.</span>
+          <span className="hint">Swipe or use the controls to turn pages. Playback loops.</span>
           {link && <a href={link} target="_blank" rel="noopener noreferrer">Open ride on Strava</a>}
         </div>
         {fallback && <p className="hint" role="status">Fullscreen unavailable; showing expanded view instead.</p>}

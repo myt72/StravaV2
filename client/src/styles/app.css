@@ -410,7 +410,7 @@ dialog.gallery { max-width: min(96vw, 960px); width: 960px; }
 dialog.gallery.dragging { outline: 3px dashed var(--accent); }
 .activities-media { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; align-items: stretch; }
 .activities-media > :only-child { grid-column: 1 / -1; }
-.activity-video-carousel { width: min(100%, 300px); }
+.activity-video-carousel { width: min(100%, 300px); margin-inline: auto; }
 .activity-video-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .activity-video-heading h3 { margin: 0; }
 .activity-video-scene { perspective: 1000px; }
@@ -433,8 +433,7 @@ dialog.gallery.dragging { outline: 3px dashed var(--accent); }
 .ride-flipbook-card { display: flex; flex-direction: column; }
 .ride-flipbook { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .ride-flipbook-top, .ride-flipbook-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ride-flipbook-book { padding: 14px 14px 18px; perspective: 1000px; }
-.ride-flipbook-book:not(.ride-wheel) { flex: 1; display: flex; }
+.ride-flipbook-book { padding: 14px 14px 18px; perspective: 1000px; flex: 1; display: flex; }
 .ride-flipbook-page {
   display: block; position: relative; width: 100%; margin: 0 auto; padding: 0; border: 0; align-self: stretch;
   color: var(--text); text-align: left; background: transparent; touch-action: pan-y;
@@ -456,16 +455,6 @@ dialog.gallery.dragging { outline: 3px dashed var(--accent); }
 .ride-flipbook-page .ride-flipbook-route, .ride-flipbook-page .ride-flipbook-no-route { flex: 1 0 190px; }
 .ride-flipbook-metrics { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .ride-flipbook-metric-label { display: block; color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; }
-.ride-wheel { padding: 14px 0 18px; overflow: hidden; }
-.ride-wheel .swiper { padding: 10px 0 20px; overflow: hidden; overflow: clip; user-select: none; }
-.ride-wheel .ride-wheel-slide { width: min(56%, 340px); height: auto; }
-.ride-wheel-card { cursor: pointer; }
-.ride-wheel-slide:not(.swiper-slide-active) .ride-wheel-card { cursor: grab; }
-.ride-wheel .ride-flipbook-paper {
-  min-height: 340px; padding: 18px; border-radius: 12px; background: var(--surface);
-  box-shadow: 0 8px 22px #0003; user-select: none;
-}
-.ride-wheel-slide:not(.swiper-slide-active) .ride-flipbook-paper { opacity: 0.8; }
 .ride-flipbook-controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .ride-flipbook-speed { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; }
 .ride-flipbook-speed select { min-height: 30px; padding: 3px 6px; }
