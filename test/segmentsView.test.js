@@ -121,6 +121,18 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     const hasSegment = (html, id) => html.includes(`href="#/segments/${id}"`);
     const allCategories = categoryList();
     for (const effort of categoryEfforts) assert.ok(hasSegment(allCategories, effort.segment_id));
+    filters = { tries: "1", search: "  17  " };
+    const idSearch = categoryList();
+    assert.ok(hasSegment(idSearch, 17));
+    assert.ok(!hasSegment(idSearch, 10));
+    filters = { tries: "1", search: "  fIrSt  " };
+    const nameSearch = categoryList();
+    assert.ok(hasSegment(nameSearch, 11));
+    assert.ok(!hasSegment(nameSearch, 17));
+    filters = { tries: "1", search: "17", year: "2024" };
+    assert.ok(!hasSegment(categoryList(), 17));
+    filters = { tries: "1", search: "999" };
+    assert.match(categoryList(), /No segment attempts match the current filters/);
     for (const [id, value] of [[10, "HC"], [11, "1"], [12, "2"], [13, "3"], [14, "4"]]) {
       filters = { tries: "1", climbCategory: value };
       const html = categoryList();
