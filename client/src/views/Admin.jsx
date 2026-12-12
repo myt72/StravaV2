@@ -132,6 +132,7 @@ export default function Admin() {
             <button type="button" className="btn primary" disabled={working || isActive} onClick={startBackfill}>Start PR backfill</button>
             <button type="button" className="btn" disabled={working || !isActive} onClick={stopBackfill}>Stop</button>
           </div>
+          <p className="small muted">Fetches each ride once with every segment effort and marks it done, so rides cached before that was requested are re-fetched one time (one API request per ride). A failed fetch stops the job with an error and is retried when you restart it.</p>
           {isActive && <p className="hint">Status refreshes every 15 seconds while the job is active.</p>}
         </Card>
       </div>
