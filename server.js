@@ -8,6 +8,7 @@ const routeMatching = require("./lib/routeMatching");
 const segmentRanks = require("./lib/segmentRanks");
 const segmentDetails = require("./lib/segmentDetails");
 const segmentEfforts = require("./lib/segmentEfforts");
+const fullEfforts = require("./lib/fullEfforts");
 const { applyClimbCategory } = require("./lib/climbCategory");
 const elapsedBackfill = require("./lib/elapsedBackfill");
 const engagementBackfill = require("./lib/engagementBackfill");
@@ -313,6 +314,9 @@ function ensureCacheShape(cache) {
   }
   if (!base.segmentEffortMeta || typeof base.segmentEffortMeta !== "object") {
     base.segmentEffortMeta = { lastRunAt: null, lastError: null, totalAdded: 0 };
+  }
+  if (!base.segmentEffortsFull || typeof base.segmentEffortsFull !== "object" || Array.isArray(base.segmentEffortsFull)) {
+    base.segmentEffortsFull = {};
   }
   if (!base.segmentBackfill || typeof base.segmentBackfill !== "object") {
     base.segmentBackfill = {
@@ -730,27 +734,20 @@ async function fetchSegmentEffortsForActivities(activities, existingSegmentData,
     }
 
     try {
-      const res = await stravaFetch(`https://www.strava.com/api/v3/activities/${a.id}?include_all_efforts=true`);
-
-      if (res.status === 429) {
+      const resultForRide = await fullEfforts.fetchRide(a.id, fetchActivityEfforts, normalizeSegmentEffort);
+      if (resultForRide.rateLimited) {
         console.warn("[Segment Fetch] Hit 429. Stopping segment fetch.");
         break;
       }
-
-      const detail = await res.json();
-      const efforts = Array.isArray(detail.segment_efforts)
-        ? detail.segment_efforts.map(normalizeSegmentEffort)
-        : [];
-
-      result[a.id] = efforts;
+      result[a.id] = fullEfforts.mergeFullEfforts(result[a.id], resultForRide.efforts);
+      if (options.fullMarks) options.fullMarks[a.id] = new Date().toISOString();
       fetched++;
 
       if (fetched % 5 === 0) {
         await sleep(750);
       }
     } catch (err) {
-      console.warn(`[Segment Fetch] Failed for activity ${a.id}:`, err.message);
-      result[a.id] = [];
+      console.warn(`[Segment Fetch] Failed for activity ${a.id}; will retry later:`, err.message);
     }
   }
 
@@ -760,26 +757,28 @@ async function fetchSegmentEffortsForActivities(activities, existingSegmentData,
 
 /* RESUMABLE BACKFILL */
 
+function fetchActivityEfforts(id) {
+  return stravaFetch(`https://www.strava.com/api/v3/activities/${encodeURIComponent(id)}?include_all_efforts=true`);
+}
+
 async function backfillSegmentEffortsResumable(cache, options = {}) {
   const workingCache = ensureCacheShape(cache);
+  const marks = workingCache.segmentEffortsFull;
   const rides = (workingCache.activities || []).filter(a => a && a.sport_type === "Ride");
 
-  const sortedRides = [...rides].sort(
+  const sortedRides = fullEfforts.ridesNeedingFull(rides, marks).sort(
     (a, b) => new Date(b.start_date).getTime() - new Date(a.start_date).getTime()
   );
 
   const batchSize = Math.max(1, Number(options.batchSize || 25));
   const reserve = Math.max(5, Number(options.reserve || 25));
-  const startIndex = Number.isInteger(workingCache.segmentBackfill.nextIndex)
-    ? workingCache.segmentBackfill.nextIndex
-    : 0;
-
-  let currentIndex = startIndex;
+  let currentIndex = 0;
   let fetchedThisRun = 0;
   let processedThisRun = 0;
   let stoppedForRateLimit = false;
+  let error = null;
 
-  console.log(`[Segment Backfill] Starting at index ${startIndex} of ${sortedRides.length}. Batch size ${batchSize}. Reserve ${reserve}.`);
+  console.log(`[Segment Backfill] ${sortedRides.length} rides remaining. Batch size ${batchSize}. Reserve ${reserve}.`);
 
   while (currentIndex < sortedRides.length && fetchedThisRun < batchSize) {
     if (prBackfillJob.stopRequested) {
@@ -790,11 +789,6 @@ async function backfillSegmentEffortsResumable(cache, options = {}) {
     const activity = sortedRides[currentIndex];
     currentIndex++;
 
-    if (activity.id in workingCache.segmentData) {
-      processedThisRun++;
-      continue;
-    }
-
     if (rateLimitShortRemaining <= reserve || rateLimitRemaining <= reserve) {
       stoppedForRateLimit = true;
       currentIndex--;
@@ -803,45 +797,37 @@ async function backfillSegmentEffortsResumable(cache, options = {}) {
     }
 
     try {
-      const res = await stravaFetch(`https://www.strava.com/api/v3/activities/${activity.id}?include_all_efforts=true`);
-
-      if (res.status === 429) {
+      const result = await fullEfforts.fetchRide(activity.id, fetchActivityEfforts, normalizeSegmentEffort);
+      if (result.rateLimited) {
         stoppedForRateLimit = true;
-        currentIndex--;
         console.warn("[Segment Backfill] Hit 429. Saving progress and stopping.");
         break;
       }
-
-      const detail = await res.json();
-      const efforts = Array.isArray(detail.segment_efforts)
-        ? detail.segment_efforts.map(normalizeSegmentEffort)
-        : [];
-
-      workingCache.segmentData[activity.id] = efforts;
+      workingCache.segmentData[activity.id] = fullEfforts.mergeFullEfforts(workingCache.segmentData[activity.id], result.efforts);
+      marks[activity.id] = new Date().toISOString();
       fetchedThisRun++;
       processedThisRun++;
 
+      saveCache(workingCache, { skipClusters: true });
       if (fetchedThisRun % 5 === 0) {
-        saveCache(workingCache);
         await sleep(750);
       }
     } catch (err) {
-      console.warn(`[Segment Backfill] Failed for activity ${activity.id}:`, err.message);
-      workingCache.segmentData[activity.id] = [];
-      fetchedThisRun++;
-      processedThisRun++;
+      error = `Failed to fetch activity ${activity.id}: ${err.message}`;
+      console.error(`[Segment Backfill] ${error}`);
+      break;
     }
   }
 
-  const remaining = sortedRides.filter(a => !(a.id in workingCache.segmentData)).length;
+  const remaining = fullEfforts.ridesNeedingFull(rides, marks).length;
   const completed = remaining === 0;
 
   setSegmentBackfillMeta(workingCache, {
     enabled: true,
-    nextIndex: completed ? 0 : currentIndex,
+    nextIndex: 0,
     completed,
     lastRunAt: new Date().toISOString(),
-    totalEligible: sortedRides.length,
+    totalEligible: rides.length,
     fetchedThisRun,
     remaining
   });
@@ -867,10 +853,11 @@ async function backfillSegmentEffortsResumable(cache, options = {}) {
       fetchedThisRun,
       processedThisRun,
       stoppedForRateLimit,
+      error,
       completed,
       nextIndex: workingCache.segmentBackfill.nextIndex,
       remaining,
-      totalEligible: sortedRides.length,
+      totalEligible: rides.length,
       lastRunAt: workingCache.segmentBackfill.lastRunAt
     }
   };
@@ -1006,6 +993,8 @@ async function runPrBackfillJobLoop() {
         continue;
       }
       prBackfillJob.nextRetryAt = null;
+      if (rateLimitRemaining <= prBackfillJob.reserve) rateLimitRemaining = rateLimitLimit;
+      if (rateLimitShortRemaining <= prBackfillJob.reserve) rateLimitShortRemaining = rateLimitShortLimit;
     }
 
     if (!access_token) {
@@ -1038,6 +1027,12 @@ async function runPrBackfillJobLoop() {
       prBackfillJob.processed = meta.totalEligible - meta.remaining;
       prBackfillJob.completed = meta.completed;
 
+      if (meta.error) {
+        prBackfillJob.mode = "error";
+        prBackfillJob.message = meta.error;
+        break;
+      }
+
       if (meta.completed) {
         prBackfillJob.mode = "complete";
         prBackfillJob.message = "PR backfill complete";
@@ -1055,16 +1050,15 @@ async function runPrBackfillJobLoop() {
       }
 
       prBackfillJob.idlePasses += 1;
-      const nextRetry = getNextRetryTime();
+      const nextRetry = rateLimitRemaining <= prBackfillJob.reserve ? getNextDailyResetUtc() : getNextQuarterHourUtc();
       prBackfillJob.nextRetryAt = nextRetry.toISOString();
       prBackfillJob.mode = "waiting";
       prBackfillJob.message = `No progress due to rate limits. Waiting until ${nextRetry.toLocaleString()}`;
     } catch (err) {
       console.error("[PR Backfill Job] Error:", err);
-      const nextRetry = getNextQuarterHourUtc();
-      prBackfillJob.nextRetryAt = nextRetry.toISOString();
       prBackfillJob.mode = "error";
-      prBackfillJob.message = `Error encountered. Retrying at ${nextRetry.toLocaleString()}`;
+      prBackfillJob.message = `Error encountered: ${err.message}`;
+      break;
     }
   }
 
@@ -1078,6 +1072,12 @@ async function runPrBackfillJobLoop() {
 function getPrBackfillStatus() {
   const cache = ensureCacheShape(loadCache());
   const meta = cache && cache.segmentBackfill ? cache.segmentBackfill : {};
+  const rides = (cache.activities || []).filter(a => a && a.sport_type === "Ride");
+  // Rides without a full-efforts mark still need a fetch even if an older run recorded completion.
+  const live = fullEfforts.ridesNeedingFull(rides, cache.segmentEffortsFull).length;
+  const idle = !prBackfillJob.running;
+  const totalEligible = idle ? rides.length : (prBackfillJob.totalEligible || meta.totalEligible || 0);
+  const remaining = idle ? live : (prBackfillJob.remaining || meta.remaining || 0);
 
   return {
     running: prBackfillJob.running,
@@ -1087,12 +1087,12 @@ function getPrBackfillStatus() {
     nextRetryAt: prBackfillJob.nextRetryAt,
     mode: prBackfillJob.mode,
     message: prBackfillJob.message,
-    totalEligible: prBackfillJob.totalEligible || meta.totalEligible || 0,
-    remaining: prBackfillJob.remaining || meta.remaining || 0,
+    totalEligible,
+    remaining,
     nextIndex: prBackfillJob.nextIndex || meta.nextIndex || 0,
     fetchedThisRun: prBackfillJob.fetchedThisRun || meta.fetchedThisRun || 0,
-    processed: prBackfillJob.processed || Math.max(0, (meta.totalEligible || 0) - (meta.remaining || 0)),
-    completed: prBackfillJob.completed || meta.completed || false,
+    processed: Math.max(0, totalEligible - remaining),
+    completed: rides.length > 0 && remaining === 0,
     batchSize: prBackfillJob.batchSize,
     reserve: prBackfillJob.reserve
   };
@@ -2870,13 +2870,15 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
       });
     }
 
-    const segmentData = await fetchSegmentEffortsForActivities(allActivities, {}, fetchSegments);
+    const segmentEffortsFull = {};
+    const segmentData = await fetchSegmentEffortsForActivities(allActivities, {}, fetchSegments, { fullMarks: segmentEffortsFull });
     const { activityCounts, gearTotals, annualStats, bikeYearStats } = computeAnalytics(allActivities, segmentData);
     const gearDetails = await fetchMissingGearDetails({}, gearTotals);
 
     const newCache = setSegmentBackfillMeta({
       activities: allActivities,
       segmentData,
+      segmentEffortsFull,
       segmentRanks: cache.segmentRanks,
       segmentRankMeta: cache.segmentRankMeta,
       segmentDetails: cache.segmentDetails,
@@ -2930,7 +2932,8 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
     }
 
     const allActivities = cache.activities.concat(olderActivities);
-    const segmentData = await fetchSegmentEffortsForActivities(olderActivities, cache.segmentData || {}, fetchSegments);
+    const segmentEffortsFull = { ...(cache.segmentEffortsFull || {}) };
+    const segmentData = await fetchSegmentEffortsForActivities(olderActivities, cache.segmentData || {}, fetchSegments, { fullMarks: segmentEffortsFull });
     const { activityCounts, gearTotals, annualStats, bikeYearStats } = computeAnalytics(allActivities, segmentData);
     const gearDetails = await fetchMissingGearDetails(cache.gearDetails, gearTotals);
 
@@ -2941,6 +2944,7 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
       ...cache,
       activities: allActivities,
       segmentData,
+      segmentEffortsFull,
       activityCounts,
       gearTotals,
       gearDetails,
@@ -2984,7 +2988,8 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
       });
     }
 
-    const segmentData = await fetchSegmentEffortsForActivities(allActivities, {}, fetchSegments);
+    const segmentEffortsFull = {};
+    const segmentData = await fetchSegmentEffortsForActivities(allActivities, {}, fetchSegments, { fullMarks: segmentEffortsFull });
     const { activityCounts, gearTotals, annualStats, bikeYearStats } = computeAnalytics(allActivities, segmentData);
     const gearDetails = await fetchMissingGearDetails({}, gearTotals);
 
@@ -2993,6 +2998,7 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
     const newCache = setSegmentBackfillMeta({
       activities: allActivities,
       segmentData,
+      segmentEffortsFull,
       segmentRanks: cache.segmentRanks,
       segmentRankMeta: cache.segmentRankMeta,
       segmentDetails: cache.segmentDetails,
@@ -3054,8 +3060,11 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
 
     const segmentData = { ...(cache.segmentData || {}) };
 
+    const segmentEffortsFull = { ...(cache.segmentEffortsFull || {}) };
+
     for (const id of previousRideIdsThatChanged) {
       delete segmentData[id];
+      delete segmentEffortsFull[id];
     }
 
     const mergedActivities = mergeActivitiesById(recentActivities, cache.activities);
@@ -3064,7 +3073,7 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
       changed,
       segmentData,
       fetchSegments,
-      { forceActivityIds: changedRideIds }
+      { forceActivityIds: changedRideIds, fullMarks: segmentEffortsFull }
     );
 
     const { activityCounts, gearTotals, annualStats, bikeYearStats } = computeAnalytics(mergedActivities, refreshedSegmentData);
@@ -3077,6 +3086,7 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
       ...cache,
       activities: mergedActivities,
       segmentData: refreshedSegmentData,
+      segmentEffortsFull,
       activityCounts,
       gearTotals,
       gearDetails,
@@ -3115,7 +3125,8 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
   }
 
   const allActivities = newActs.concat(cache.activities);
-  const segmentData = await fetchSegmentEffortsForActivities(newActs, cache.segmentData || {}, fetchSegments);
+  const segmentEffortsFull = { ...(cache.segmentEffortsFull || {}) };
+  const segmentData = await fetchSegmentEffortsForActivities(newActs, cache.segmentData || {}, fetchSegments, { fullMarks: segmentEffortsFull });
   const { activityCounts, gearTotals, annualStats, bikeYearStats } = computeAnalytics(allActivities, segmentData);
   const gearDetails = await fetchMissingGearDetails(cache.gearDetails, gearTotals);
 
@@ -3126,6 +3137,7 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
     ...cache,
     activities: allActivities,
     segmentData,
+    segmentEffortsFull,
     activityCounts,
     gearTotals,
     gearDetails,
