@@ -205,7 +205,7 @@ export default function Segments({ route }) {
     return filterSegmentRanges(buildSegmentAttempts(raw.segmentData, filtered.activities, null, { year, weekday, type }), {
       minDistance: bound(range.minDist, distScale), maxDistance: bound(range.maxDist, distScale),
       minTime: bound(range.minMin, 60), maxTime: bound(range.maxMin, 60)
-    }).filter(row => (!query || row.name.toLowerCase().includes(query))
+    }).filter(row => (!query || row.name.toLowerCase().includes(query) || row.id.includes(query))
       && row.attempts.length >= Number(tries)
       && (category === "all" || (category === "none" ? !formatClimbCategory(row.climbCategory, "") : String(row.climbCategory) === category))
       && (watch === "all" || (watch === "watching") === watchedSet.has(row.id)));
@@ -239,7 +239,7 @@ export default function Segments({ route }) {
       <p className="hint">Cached attempts may be incomplete. Year and weekday use the attempt date in your browser’s local time zone. The global filters apply; segment exclusions do not. Solo versus group rides cannot be filtered because the cache does not contain a reliable classification.</p>
       <Card title="Segment attempts">
         <div className="toolbar segment-filters">
-          <label>Search <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Segment name" /></label>
+          <label>Search <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Segment name or ID" /></label>
           <label>Year <select value={year} onChange={e => setYear(e.target.value)}>
             <option value="all">All years</option>
             {year !== "all" && !years.includes(Number(year)) && <option value={year}>{year}</option>}
