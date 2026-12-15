@@ -91,7 +91,7 @@ function SegmentDetail({ id }) {
     children: row => row.top.slice(1).map((attempt, index) => ({ key: `${row.top.length}:${index}`, year: row.year, bikeId: row.bikeId, attempt, rank: index + 2 }))
   });
   const stored = raw.segmentDetails?.[id];
-  const detail = stored && !stored.missing ? stored : null;
+  const detail = stored && !stored.missing && (!stored.status || Object.hasOwn(stored, "distance")) ? stored : null;
   const distance = row?.distance > 0 ? row.distance : (detail?.distance > 0 ? detail.distance : null);
   const gain = row?.elevationGain ?? (detail?.elevation_high != null && detail?.elevation_low != null ? detail.elevation_high - detail.elevation_low : null);
   const change = distance != null && typeof row.grade === "number" ? distance * row.grade / 100 : null;
@@ -126,11 +126,12 @@ function SegmentDetail({ id }) {
         <details className="about-data">
           <summary>About this data</summary>
           <p className="hint">Showing cached attempts across all activities, independently of the global filters. Dates use your browser’s local time zone. PR ranks are Strava’s recorded ranks, not ranks within the filtered results. Solo/group classification is not available.</p>
-          {!detail && <p className="hint">{stored?.missing ? "Strava no longer returns this segment, so its shape and elevation range are unavailable." : <>Max grade, min/max elevation and the segment shape need the segment detail backfill on the <a href="#/admin">Data page</a>.</>}</p>}
+          {stored?.reason === "HTTP 597" && <p className="hint">The segment detail request returned HTTP 597. Retry skipped segments on the <a href="#/admin">Data page</a>{detail ? "; showing previously cached details" : ""}.</p>}
+          {!detail && stored?.reason !== "HTTP 597" && <p className="hint">{stored?.missing ? "Strava no longer returns this segment, so its shape and elevation range are unavailable." : <>Max grade, min/max elevation and the segment shape need the segment detail backfill on the <a href="#/admin">Data page</a>.</>}</p>}
         </details>
         <div className="grid kpis">
           {metrics.map(([label, value, sub]) => <div key={label}><div className="kpi-label">{label}</div><div className="kpi-value num">{value}</div>{sub && <div className="kpi-sub">{sub}</div>}</div>)}
-          <div><div className="kpi-label">Shape</div><SegmentShape polyline={detail?.polyline} name={row.name} size={64} placeholder={stored?.missing ? "Unavailable" : "Not fetched"} /></div>
+          <div><div className="kpi-label">Shape</div><SegmentShape polyline={detail?.polyline} name={row.name} size={64} placeholder={stored?.missing || stored?.reason === "HTTP 597" ? "Unavailable" : "Not fetched"} /></div>
         </div>
         <div className="toolbar segment-filters">
           <label>Bike <select value={bike} onChange={e => setBike(e.target.value)}>

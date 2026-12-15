@@ -492,7 +492,7 @@ export function AppDataProvider({ children }) {
     }
   }, [pollSegmentDetail]);
   const startSegmentDetails = useCallback(
-    refresh => runDetailAction(() => api.startSegmentDetails({ refresh }), refresh ? "Starting segment detail refresh…" : "Starting segment detail backfill…", "Segment detail backfill started.", "Failed to start segment detail backfill."),
+    (refresh, retrySkipped = false) => runDetailAction(() => api.startSegmentDetails({ refresh, retrySkipped }), retrySkipped ? "Retrying skipped segment details…" : refresh ? "Starting segment detail refresh…" : "Starting segment detail backfill…", "Segment detail backfill started.", "Failed to start segment detail backfill."),
     [runDetailAction]
   );
   const stopSegmentDetails = useCallback(

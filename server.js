@@ -1941,6 +1941,7 @@ function getSegmentDetailStatus() {
     totalCandidates: candidates.length,
     checked: candidates.length - pending.length,
     remaining: pending.length,
+    skipped597: segmentDetails.selectSkipped597(candidates, cache.segmentDetails).map(c => c.id),
     completed: candidates.length > 0 && pending.length === 0,
     reserve: segmentDetailJob.reserve
   };
@@ -1978,6 +1979,11 @@ async function runSegmentDetailJobLoop() {
 
   try {
     const first = ensureCacheShape(loadCache());
+    const retryIds = job.retrySkipped
+      ? new Set(segmentDetails.selectSkipped597(
+        segmentDetails.buildDetailCandidates(first.segmentData, first.activities), first.segmentDetails
+      ).map(c => c.id))
+      : null;
     first.segmentDetailMeta.lastError = null;
     saveCache(first, { skipClusters: true });
 
@@ -2014,6 +2020,7 @@ async function runSegmentDetailJobLoop() {
       const candidates = segmentDetails.buildDetailCandidates(cache.segmentData, cache.activities);
       let queue = segmentDetails.selectDetailsToFetch(candidates, cache.segmentDetails);
       if (refresh) queue = candidates.filter(c => !cache.segmentDetails[c.id] || !(cache.segmentDetails[c.id].checkedAt >= refreshedAt));
+      if (retryIds) queue = candidates.filter(c => retryIds.has(c.id));
       if (!queue.length) {
         job.mode = "complete";
         job.message = candidates.length ? "Segment detail backfill complete" : "No candidate segments (no cached segment efforts on rides)";
@@ -2032,6 +2039,7 @@ async function runSegmentDetailJobLoop() {
       job.lastRunAt = now;
       job.checkedThisRun += result.checked;
       saveCache(cache, { skipClusters: true });
+      if (retryIds) queue.slice(0, result.checked).forEach(c => retryIds.delete(c.id));
 
       if (result.stopped === "rate_limited") {
         const nextRetry = getNextRetryTime();
@@ -2482,6 +2490,8 @@ app.post("/api/segment-details/start", requireAdmin, async (req, res) => {
 
   const body = req.body || {};
   const refresh = req.query.refresh === "1" || body.refresh === true;
+  const retrySkipped = req.query.retrySkipped === "1" || body.retrySkipped === true;
+  if (refresh && retrySkipped) return res.status(400).json({ error: "Choose either refresh or retry skipped." });
   const reserve = Number(req.query.reserve || body.reserve || 25);
   segmentDetailJob = {
     ...segmentDetailJob,
@@ -2490,15 +2500,16 @@ app.post("/api/segment-details/start", requireAdmin, async (req, res) => {
     startedAt: new Date().toISOString(),
     nextRetryAt: null,
     mode: "starting",
-    message: refresh ? "Segment detail refresh starting" : "Segment detail backfill starting",
+    message: retrySkipped ? "Retrying skipped segment details" : refresh ? "Segment detail refresh starting" : "Segment detail backfill starting",
     lastError: null,
     refresh,
+    retrySkipped,
     reserve: Number.isFinite(reserve) && reserve >= 0 ? reserve : 25
   };
 
   runSegmentDetailJobLoop();
 
-  return res.json({ ok: true, segmentDetails: getSegmentDetailStatus(), message: refresh ? "Segment detail refresh started" : "Segment detail backfill started" });
+  return res.json({ ok: true, segmentDetails: getSegmentDetailStatus(), message: retrySkipped ? "Retrying skipped segment details" : refresh ? "Segment detail refresh started" : "Segment detail backfill started" });
 });
 
 app.post("/api/segment-details/stop", requireAdmin, async (req, res) => {
