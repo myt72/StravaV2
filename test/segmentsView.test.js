@@ -63,6 +63,11 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     assert.doesNotMatch(list, /Other bike|<option value="2023">/);
     const detail = render(["segments", "1"]);
     assert.match(detail, /Attempts on Records excluded/);
+    global.segmentsTestData.raw.segmentDetails = { "1": { checkedAt: "x", status: "skipped", reason: "HTTP 597" } };
+    assert.match(render(["segments", "1"]), /request returned HTTP 597/);
+    global.segmentsTestData.raw.segmentDetails["1"].distance = 100;
+    assert.match(render(["segments", "1"]), /showing previously cached details/);
+    delete global.segmentsTestData.raw.segmentDetails;
     assert.match(detail, /Strava: length × avg grade &gt; 32,000/);
     assert.doesNotMatch(detail, /avg grade &gt; 8,000/);
     for (const [category, label, threshold] of [["4", "Cat 4", "8,000"], ["3", "Cat 3", "16,000"], ["1", "Cat 1", "64,000"], ["HC", "HC", "80,000"]]) {

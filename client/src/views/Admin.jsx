@@ -246,7 +246,8 @@ export default function Admin() {
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={detailTotal} aria-valuenow={detailDone} aria-label="Segment detail backfill progress"><div style={{ width: `${detailPct}%` }} /></div>
           <div style={{ marginTop: 8 }}>
             <Row label="Status">{detailState}</Row>
-            <Row label="Segments fetched">{comma(detailDone)} / {comma(detailTotal)}</Row>
+            <Row label="Segments checked">{comma(detailDone)} / {comma(detailTotal)}</Row>
+            {!!segmentDetail?.skipped597?.length && <Row label="Skipped (HTTP 597)">{segmentDetail.skipped597.join(", ")}</Row>}
             <Row label="Last run">{segmentDetail?.lastRunAt ? formatDateTime(segmentDetail.lastRunAt) : "—"}</Row>
             <Row label="Next retry">{segmentDetail?.nextRetryAt ? formatDateTime(segmentDetail.nextRetryAt) : "—"}</Row>
           </div>
@@ -257,6 +258,7 @@ export default function Admin() {
               {segmentDetail?.checked ? "Resume segment details" : "Start segment details"}
             </button>
             <button type="button" className="btn" disabled={working || detailActive || !segmentDetail?.checked} onClick={() => startSegmentDetails(true)}>Refresh all</button>
+            <button type="button" className="btn" disabled={working || detailActive || !segmentDetail?.skipped597?.length} onClick={() => startSegmentDetails(false, true)}>Retry skipped</button>
             <button type="button" className="btn" disabled={working || !detailActive} onClick={stopSegmentDetails}>Stop</button>
           </div>
         </Card>

@@ -36,3 +36,22 @@ test("batch stores normalized details, records 404s and stops without recording 
   assert.equal(details["5"], undefined);
   assert.equal(details["6"], undefined);
 });
+
+test("HTTP 597 is recorded and skipped, preserves earlier details and can be retried", async () => {
+  const queue = [{ id: "708238" }, { id: "2" }];
+  const details = { "708238": { checkedAt: "old", distance: 500, polyline: "abc" } };
+  const result = await sd.runDetailBatch({
+    queue, details, now: () => new Date("2026-01-01T00:00:00Z"),
+    fetchDetail: id => id === "708238" ? { status: 597, ok: false } : { status: 200, ok: true, json: { distance: 100 } }
+  });
+  assert.deepEqual(result, { checked: 2, stopped: null, error: null });
+  assert.deepEqual(details["708238"], { checkedAt: "2026-01-01T00:00:00.000Z", distance: 500, polyline: "abc", status: "skipped", reason: "HTTP 597" });
+  assert.equal(details["2"].distance, 100);
+  assert.deepEqual(sd.selectDetailsToFetch(queue, details), []);
+  assert.deepEqual(sd.selectSkipped597(queue, details), [queue[0]]);
+  assert.deepEqual(sd.selectDetailsToFetch(queue, details, { refresh: true }), queue);
+  await sd.runDetailBatch({ queue: [queue[0]], details, fetchDetail: () => ({ status: 200, ok: true, json: { distance: 600 } }) });
+  assert.equal(details["708238"].distance, 600);
+  assert.equal(details["708238"].status, undefined);
+  assert.deepEqual(sd.selectSkipped597(queue, details), []);
+});

@@ -184,8 +184,9 @@ export async function fetchSegmentDetailStatus() {
   return data.segmentDetails;
 }
 
-export async function startSegmentDetails({ refresh = false } = {}) {
-  const { data } = await request(`/api/segment-details/start${refresh ? "?refresh=1" : ""}`, { method: "POST" }, adminFetch);
+export async function startSegmentDetails({ refresh = false, retrySkipped = false } = {}) {
+  const query = retrySkipped ? "?retrySkipped=1" : refresh ? "?refresh=1" : "";
+  const { data } = await request(`/api/segment-details/start${query}`, { method: "POST" }, adminFetch);
   if (data.error) throw new ApiError(data.error);
   return data;
 }
