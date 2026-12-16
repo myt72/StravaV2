@@ -8,6 +8,7 @@ const routeMatching = require("./lib/routeMatching");
 const segmentRanks = require("./lib/segmentRanks");
 const segmentDetails = require("./lib/segmentDetails");
 const segmentEfforts = require("./lib/segmentEfforts");
+const targetSegment = require("./lib/targetSegment");
 const fullEfforts = require("./lib/fullEfforts");
 const { applyClimbCategory } = require("./lib/climbCategory");
 const elapsedBackfill = require("./lib/elapsedBackfill");
@@ -23,6 +24,18 @@ app.use(express.json());
 
 let access_token = null;
 let refresh_token = null;
+let targetSegmentRunning = false;
+let activeAnalyticsPulls = 0;
+
+app.use((req, res, next) => {
+  if (targetSegmentRunning && (
+    (req.method === "POST" && (/^\/api\/.*(?:backfill|segment|recompute).*\/start$/.test(req.path) || req.path === "/api/matched-rides/recompute"))
+    || (req.method === "GET" && req.path === "/api/analytics")
+  )) {
+    return res.status(409).json({ error: "A segment fetch is in progress. Try again when it finishes." });
+  }
+  next();
+});
 
 const CACHE_FILE = "./cache.json";
 const garminWellness = createGarminWellness({
@@ -2521,6 +2534,36 @@ app.get("/api/segment-details/status", requireAdmin, async (req, res) => {
   return res.json({ ok: true, segmentDetails: getSegmentDetailStatus() });
 });
 
+app.post("/api/segment-fetch", requireAdmin, async (req, res) => {
+  const input = req.body?.segmentId;
+  if (typeof input !== "string" || !/^\d{1,15}$/.test(input) || /^0+$/.test(input)) {
+    return res.status(400).json({ error: "Enter a valid numeric segment ID." });
+  }
+  const id = input.replace(/^0+/, "");
+  if (!access_token) return res.status(401).json({ error: "Not authenticated" });
+  if (targetSegmentRunning || activeAnalyticsPulls || [prBackfillJob, geoBackfillJob, elapsedBackfillJob, engagementBackfillJob,
+    photoBackfillJob, segmentRankJob, segmentDetailJob, segmentEffortJob].some(job => job.running)) {
+    return res.status(409).json({ error: "Stop any running backfill or segment fetch first." });
+  }
+  if (!loadCache()?.activities?.length) return res.status(400).json({ error: "No activity cache available. Pull activities first." });
+  targetSegmentRunning = true;
+  try {
+    const result = await targetSegment.fetchTargetSegment(id, { fetchDetail: fetchSegmentDetail, fetchPage: fetchSegmentEffortPage });
+    const stored = loadCache();
+    if (!stored?.activities?.length) throw new Error("The activity cache is unavailable; no segment data was saved.");
+    const cache = ensureCacheShape(stored);
+    const counts = targetSegment.saveTargetSegment(cache, id, result, normalizeSegmentEffort);
+    Object.assign(cache, computeAnalytics(cache.activities, cache.segmentData));
+    saveCache(cache);
+    return res.json({ ok: true, segmentId: id, ...counts });
+  } catch (err) {
+    console.error(`[Segment Fetch] Segment ${id}:`, err);
+    return res.status(502).json({ error: err.message });
+  } finally {
+    targetSegmentRunning = false;
+  }
+});
+
 app.post("/api/segment-efforts/start", requireAdmin, async (req, res) => {
   if (!access_token) return res.status(401).json({ error: "Not authenticated" });
 
@@ -2847,6 +2890,8 @@ app.post("/api/matched-rides/recompute", requireAdmin, async (req, res) => {
 app.get("/api/analytics", requireAdmin, async (req, res) => {
   if (!access_token) return res.status(401).json({ error: "Not authenticated" });
 
+  activeAnalyticsPulls++;
+  try {
   const full = req.query.full === "1";
   const refresh = req.query.refresh === "1";
   const resume = req.query.resume === "1";
@@ -3172,6 +3217,9 @@ app.get("/api/analytics", requireAdmin, async (req, res) => {
     prBackfill: getPrBackfillStatus(),
     message: `Added ${newActs.length} new activities. (${requestCount} API calls, ${allActivities.length} total)`
   });
+  } finally {
+    activeAnalyticsPulls--;
+  }
 });
 
 /* START */

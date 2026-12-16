@@ -184,6 +184,14 @@ export async function fetchSegmentDetailStatus() {
   return data.segmentDetails;
 }
 
+export async function fetchSegmentById(segmentId) {
+  const { data } = await request("/api/segment-fetch", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ segmentId })
+  }, adminFetch);
+  if (data.error) throw new ApiError(data.error);
+  return data;
+}
+
 export async function startSegmentDetails({ refresh = false, retrySkipped = false } = {}) {
   const query = retrySkipped ? "?retrySkipped=1" : refresh ? "?refresh=1" : "";
   const { data } = await request(`/api/segment-details/start${query}`, { method: "POST" }, adminFetch);
