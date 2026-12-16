@@ -10,9 +10,10 @@ function Row({ label, children }) {
 }
 
 export default function Admin() {
-  const { raw, serverMessage, lastSync, prBackfill, busy, notice, pull, startBackfill, stopBackfill, unlockAdmin, geoBackfill, geoActive, startGeoBackfill, stopGeoBackfill, recomputeRoutes, elapsedBackfill, elapsedActive, startElapsedBackfill, stopElapsedBackfill, engagementBackfill, engagementActive, startEngagementBackfill, stopEngagementBackfill, photoBackfill, photoActive, startPhotoBackfill, stopPhotoBackfill, segmentRank, rankActive, startSegmentRanks, stopSegmentRanks, segmentDetail, detailActive, startSegmentDetails, stopSegmentDetails, segmentEffort, effortActive, startSegmentEfforts, stopSegmentEfforts } = useAppData();
+  const { raw, serverMessage, lastSync, prBackfill, busy, notice, pull, startBackfill, stopBackfill, unlockAdmin, geoBackfill, geoActive, startGeoBackfill, stopGeoBackfill, recomputeRoutes, elapsedBackfill, elapsedActive, startElapsedBackfill, stopElapsedBackfill, engagementBackfill, engagementActive, startEngagementBackfill, stopEngagementBackfill, photoBackfill, photoActive, startPhotoBackfill, stopPhotoBackfill, segmentRank, rankActive, startSegmentRanks, stopSegmentRanks, segmentDetail, detailActive, startSegmentDetails, stopSegmentDetails, fetchSegmentById, segmentEffort, effortActive, startSegmentEfforts, stopSegmentEfforts } = useAppData();
   const [confirmFull, setConfirmFull] = useState(false);
   const [auth, setAuth] = useState({ state: "checking", message: "" });
+  const [segmentId, setSegmentId] = useState("");
 
   const unlock = useCallback(async () => {
     setAuth({ state: "checking", message: "" });
@@ -85,6 +86,14 @@ export default function Admin() {
       <PageHead title="Data & Admin">Refresh your data from Strava and manage the PR / segment backfill. These actions use your Strava rate limit.</PageHead>
 
       {notice && <div className={`notice ${notice.type}`} role="status" aria-live="polite">{notice.text}</div>}
+
+      <Card title="Fetch a segment by ID">
+        <p className="small muted">Fetches segment details and your efforts. Efforts are added only to rides with cached segment data. Uses at least two Strava API requests; a subscription may be required. On the Segments page, set Tries to All to see a single attempt.</p>
+        <form className="toolbar" onSubmit={e => { e.preventDefault(); fetchSegmentById(segmentId.trim()); }}>
+          <label>Segment ID <input type="text" inputMode="numeric" pattern="[0-9]{1,15}" required value={segmentId} onChange={e => setSegmentId(e.target.value)} /></label>
+          <button type="submit" className="btn primary" disabled={working || isBackfillActive(prBackfill) || geoActive || elapsedActive || engagementActive || photoActive || rankActive || detailActive || effortActive}>Fetch segment</button>
+        </form>
+      </Card>
 
       <GarminFetch />
 

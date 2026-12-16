@@ -495,6 +495,22 @@ export function AppDataProvider({ children }) {
     (refresh, retrySkipped = false) => runDetailAction(() => api.startSegmentDetails({ refresh, retrySkipped }), retrySkipped ? "Retrying skipped segment details…" : refresh ? "Starting segment detail refresh…" : "Starting segment detail backfill…", "Segment detail backfill started.", "Failed to start segment detail backfill."),
     [runDetailAction]
   );
+  const fetchSegmentById = useCallback(async id => {
+    setBusy("segmentFetch");
+    setNotice({ type: "info", text: "Fetching segment details and efforts…" });
+    try {
+      const result = await api.fetchSegmentById(id);
+      await load({ quiet: true });
+      setNotice({
+        type: result.skipped ? "info" : "success",
+        text: `Segment ${id}: ${result.fetched} efforts returned, ${result.added} added.${result.skipped ? ` ${result.skipped} efforts belong to rides without cached segment data; run PR backfill and fetch this segment again.` : ""}`
+      });
+    } catch (err) {
+      setNotice({ type: "error", text: err.message || "Failed to fetch segment." });
+    } finally {
+      setBusy(null);
+    }
+  }, [load]);
   const stopSegmentDetails = useCallback(
     () => runDetailAction(api.stopSegmentDetails, "Stopping segment detail backfill…", "Segment detail backfill stop requested.", "Failed to stop segment detail backfill."),
     [runDetailAction]
@@ -640,7 +656,7 @@ export function AppDataProvider({ children }) {
     engagementBackfill, engagementActive, startEngagementBackfill, stopEngagementBackfill,
     photoBackfill, photoActive, startPhotoBackfill, stopPhotoBackfill,
     segmentRank, rankActive, startSegmentRanks, stopSegmentRanks,
-    segmentDetail, detailActive, startSegmentDetails, stopSegmentDetails,
+    segmentDetail, detailActive, startSegmentDetails, stopSegmentDetails, fetchSegmentById,
     segmentEffort, effortActive, startSegmentEfforts, stopSegmentEfforts,
     bikeImages, setBikeImages, bikePhotoPrefs, setBikePhotoPrefs, getCoverPhoto,
     gearName: gid => getGearName(raw?.gearDetails, gid)
