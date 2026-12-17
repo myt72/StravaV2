@@ -36,6 +36,12 @@ address if your server has a different IP. Alternatively, set the
 configuration. The default remains localhost. The server is accessible on the
 network, so use a trusted network.
 
+Static JavaScript, CSS, fonts and images can be cached privately by the
+browser. Versioned build assets and bike-gallery photos can be reused without
+a server request; other cacheable static files are checked for changes before reuse.
+The HTML and API responses, including activity data, remain uncached. Cached
+images may remain on a device until the browser clears them.
+
 ## Garmin wellness
 
 The optional Garmin Connect Personal API integration fetches **daily steps,
