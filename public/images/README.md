@@ -2,6 +2,9 @@
 
 Photos added through the bike gallery modal are stored by the server in `public/images/bikes/<gearId>/` (gitignored).
 The server stores only jpeg, png, webp and gif files (max 15 MB each).
+Browsers may cache gallery photos privately for 30 days. Replacing a photo in
+the app creates a new URL immediately; if you manually overwrite a photo file,
+the old version may remain cached until it expires or the browser cache is cleared.
 
 ## HEIC / HEIF
 

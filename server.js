@@ -17,6 +17,7 @@ const photoBackfill = require("./lib/photoBackfill");
 const { findChangedActivities } = require("./lib/activitySync");
 const { stravaActivityId } = require("./lib/stravaIds");
 const { createGarminWellness } = require("./lib/garminWellness");
+const { staticCacheOptions } = require("./lib/staticCache");
 
 const app = express();
 app.use(cors());
@@ -423,8 +424,10 @@ app.get("/dashboard", (req, res, next) => {
   next();
 });
 
-app.use("/dashboard", express.static(require("path").join(__dirname, "client", "dist")));
-app.use("/dashboard", express.static(require("path").join(__dirname, "public")));
+const clientDist = require("path").join(__dirname, "client", "dist");
+const publicDir = require("path").join(__dirname, "public");
+app.use("/dashboard", express.static(clientDist, staticCacheOptions(clientDist, { versionedAssets: true })));
+app.use("/dashboard", express.static(publicDir, staticCacheOptions(publicDir)));
 
 app.get("/auth", (req, res) => {
   const url =
