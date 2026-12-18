@@ -91,6 +91,32 @@ test("year and weekday apply to effort date, including missing and invalid dates
   assert.equal(buildSegmentAttempts(data, activities, null, { year: "2023" }).length, 0);
 });
 
+test("lookback filters attempts before calculating counts, best time and latest date", () => {
+  const now = Date.parse("2026-12-18T12:00:00Z");
+  const cutoff = now - 90 * 86400000;
+  const activities = [{ id: "1", start_date: "2026-12-01T12:00:00Z" }, { id: "2", start_date: null }];
+  const data = {
+    "1": [
+      { segment_id: 1, start_date: new Date(cutoff - 1).toISOString(), elapsed_time: 10 },
+      { segment_id: 1, start_date: new Date(cutoff).toISOString(), elapsed_time: 90 },
+      { segment_id: 1, elapsed_time: 80 },
+      { segment_id: 1, start_date: new Date(now).toISOString(), elapsed_time: 70 },
+      { segment_id: 1, start_date: new Date(now + 1).toISOString(), elapsed_time: 5 }
+    ],
+    "2": [{ segment_id: 1, elapsed_time: 1 }, { segment_id: 1, start_date: "invalid", elapsed_time: 2 }]
+  };
+  assert.equal(buildSegmentAttempts(data, activities)[0].attempts.length, 7);
+  const [row] = buildSegmentAttempts(data, activities, null, { from: cutoff, through: now });
+  assert.equal(row.attempts.length, 3);
+  assert.equal(row.bestTime, 70);
+  assert.equal(row.lastDate, new Date(now).toISOString());
+  const weekday = String((new Date(activities[0].start_date).getDay() + 6) % 7);
+  const [december] = buildSegmentAttempts(data, activities, null, { from: cutoff, through: now, year: "2026", weekday });
+  assert.equal(december.attempts.length, 1);
+  assert.equal(december.bestTime, 80);
+  assert.deepEqual(buildSegmentAttempts(data, activities, null, { from: cutoff, through: now, year: "2025" }), []);
+});
+
 test("yearly bests choose the fastest matching attempt and preserve its bike and activity", () => {
   const activities = [
     { id: "1", gear_id: "b1", start_date: "2026-03-01T10:00:00" },

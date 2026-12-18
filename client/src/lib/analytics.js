@@ -1187,7 +1187,7 @@ export function classifySegment(grade) {
 }
 
 /** Individual cached efforts, joined to the filtered activities that contain them. */
-export function buildSegmentAttempts(segmentData, activities, excludedSegmentIds, { year = "all", weekday = "all", segmentId = null, type = "all" } = {}) {
+export function buildSegmentAttempts(segmentData, activities, excludedSegmentIds, { year = "all", weekday = "all", segmentId = null, type = "all", from = null, through = null } = {}) {
   const rows = new Map();
   for (const activity of activities || []) {
     const efforts = segmentData?.[activity.id];
@@ -1202,6 +1202,7 @@ export function buildSegmentAttempts(segmentData, activities, excludedSegmentIds
       const validDate = parsed && Number.isFinite(parsed.getTime());
       if (year !== "all" && (!validDate || parsed.getFullYear() !== Number(year))) return;
       if (weekday !== "all" && (!validDate || weekdayIndex(parsed) !== Number(weekday))) return;
+      if ((from != null || through != null) && (!validDate || (from != null && parsed.getTime() < from) || (through != null && parsed.getTime() > through))) return;
       let row = rows.get(id);
       if (!row) {
         row = { id, name: effort.segment_name || `Segment ${id}`, distance: effort.distance, grade: null, climbCategory: null, elevationGain: null, attempts: [], bestTime: null, lastDate: null };

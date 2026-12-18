@@ -265,6 +265,8 @@ Segments excluded in the Segments page's By distance or By elevation tabs are st
 
 Segment list filters and each segment's detail filters are retained in the current browser tab's session, including when navigating to an activity and back. They reset when the session ends. The list search also accepts a full or partial segment ID; other filters still apply.
 
+The Segment attempts list has a **Last 90 days** checkbox, off by default. It restricts attempts to a rolling 90-day window through the current time, using the attempt date (or the activity date if unavailable). Undated attempts are excluded. Counts, best times, last attempts and the tries threshold use the matching attempts. The filter combines with the other list and global filters, but does not affect the summary panels or individual segment detail pages.
+
 On the Data page, **Fetch a segment by ID** requests that segment's details and paginated efforts without scanning other segments. It merges efforts only into rides that already have segment data; if any are skipped, run the PR backfill and fetch the segment again. This uses at least two API calls and the efforts endpoint may require a Strava subscription. On the Segments page, choose Tries = All to see a segment with one cached effort.
 
 The segment details backfill records HTTP 597 failures and continues with the remaining segments. Skipped IDs appear on the Data page; **Retry skipped** checks only those IDs again. Previously cached details are retained if a refresh fails.
