@@ -155,6 +155,28 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     assert.ok(!hasSegment(combined, 17));
     filters = { tries: "1", climbCategory: "HC", year: "2023", watch: "watching" };
     assert.match(categoryList(), /No segment attempts match the current filters/);
+
+    const now = Date.now();
+    global.segmentsTestData.raw.segmentData = {
+      "1": [
+        { segment_id: 20, segment_name: "Recent", start_date: new Date(now - 86400000).toISOString(), elapsed_time: 120 },
+        { segment_id: 20, segment_name: "Recent", start_date: new Date(now - 100 * 86400000).toISOString(), elapsed_time: 20 },
+        { segment_id: 21, segment_name: "Old only", start_date: new Date(now - 100 * 86400000).toISOString(), elapsed_time: 30 }
+      ]
+    };
+    global.segmentsTestData.filtered.activities = [activities[0]];
+    filters = { tries: "1" };
+    assert.ok(hasSegment(categoryList(), 21));
+    filters = { tries: "1", last90Days: true };
+    const recent = categoryList();
+    assert.match(recent, /type="checkbox" checked="".*Last 90 days/);
+    assert.ok(hasSegment(recent, 20));
+    assert.ok(!hasSegment(recent, 21));
+    assert.match(recent, /2m/);
+    filters = { tries: "2", last90Days: true };
+    assert.match(categoryList(), /No segment attempts match the current filters/);
+    filters = { tries: "1", last90Days: true, search: "Old only" };
+    assert.match(categoryList(), /No segment attempts match the current filters/);
   } finally {
     delete global.segmentsTestData;
     delete global.sessionStorage;

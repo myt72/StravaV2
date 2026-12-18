@@ -173,6 +173,7 @@ export default function Segments({ route }) {
   const [tries, setTries] = useSessionState("segments:tries", "2");
   const [year, setYear] = useSessionState("segments:year", "all");
   const [weekday, setWeekday] = useSessionState("segments:weekday", "all");
+  const [last90Days, setLast90Days] = useSessionState("segments:last90Days", false);
   const [search, setSearch] = useSessionState("segments:search", "");
   const [type, setType] = useSessionState("segments:type", "all");
   const [category, setCategory] = useSessionState("segments:climbCategory", "all");
@@ -203,14 +204,19 @@ export default function Segments({ route }) {
     const query = search.trim().toLowerCase();
     const bound = (text, scale) => { const n = text.trim() === "" ? NaN : Number(text); return Number.isFinite(n) ? n * scale : null; };
     const distScale = units.metric ? 1000 : M_PER_MI;
-    return filterSegmentRanges(buildSegmentAttempts(raw.segmentData, filtered.activities, null, { year, weekday, type }), {
+    const now = Date.now();
+    return filterSegmentRanges(buildSegmentAttempts(raw.segmentData, filtered.activities, null, {
+      year, weekday, type,
+      from: last90Days ? now - 90 * 86400000 : null,
+      through: last90Days ? now : null
+    }), {
       minDistance: bound(range.minDist, distScale), maxDistance: bound(range.maxDist, distScale),
       minTime: bound(range.minMin, 60), maxTime: bound(range.maxMin, 60)
     }).filter(row => (!query || row.name.toLowerCase().includes(query) || row.id.includes(query))
       && row.attempts.length >= Number(tries)
       && (category === "all" || (category === "none" ? !formatClimbCategory(row.climbCategory, "") : String(row.climbCategory) === category))
       && (watch === "all" || (watch === "watching") === watchedSet.has(row.id)));
-  }, [raw.segmentData, filtered.activities, year, weekday, type, category, search, range, units.metric, tries, watch, watchedSet]);
+  }, [raw.segmentData, filtered.activities, year, weekday, type, category, search, range, units.metric, tries, watch, watchedSet, last90Days]);
   const missing = filtered.activities.filter(a => a.sport_type === "Ride" && !Object.hasOwn(raw.segmentData || {}, a.id)).length;
   const columns = [
     { key: "name", label: "Segment", wrap: true, render: row => <a href={`#/segments/${encodeURIComponent(row.id)}`} data-segment-id={row.id} onClick={() => { lastOpened.current = { id: row.id, scrollY: window.scrollY }; }}>{row.name}</a> },
@@ -237,7 +243,7 @@ export default function Segments({ route }) {
       <SegmentPanels tab={tab} />
       <div hidden={tab !== "summary"}>
       {missing > 0 && <div className="notice" role="status">{comma(missing)} filtered rides have no cached segment data. Attempts may be incomplete; use the PR backfill on the <a href="#/admin">Data page</a>.</div>}
-      <p className="hint">Cached attempts may be incomplete. Year and weekday use the attempt date in your browser’s local time zone. The global filters apply; segment exclusions do not. Solo versus group rides cannot be filtered because the cache does not contain a reliable classification.</p>
+      <p className="hint">Cached attempts may be incomplete. Year and weekday use the attempt date in your browser’s local time zone. Last 90 days uses a rolling 90-day window and applies to this list, not the segment detail page. The global filters apply; segment exclusions do not. Solo versus group rides cannot be filtered because the cache does not contain a reliable classification.</p>
       <Card title="Segment attempts">
         <div className="toolbar segment-filters">
           <label>Search <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Segment name or ID" /></label>
@@ -246,6 +252,7 @@ export default function Segments({ route }) {
             {year !== "all" && !years.includes(Number(year)) && <option value={year}>{year}</option>}
             {years.map(value => <option key={value} value={value}>{value}</option>)}
           </select></label>
+          <label className="check"><input type="checkbox" checked={last90Days} onChange={e => setLast90Days(e.target.checked)} /> Last 90 days</label>
           <label>Day of week <select value={weekday} onChange={e => setWeekday(e.target.value)}>
             <option value="all">All days</option>
             {WEEKDAYS.map((day, index) => <option key={day} value={index}>{day}</option>)}
