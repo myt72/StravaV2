@@ -99,10 +99,12 @@ for key management and expiry.
 
 **Year in Review** (`#/year-end`) summarizes the current calendar year using
 all cached activities, independently of global filters. Its sidebar link appears
-only in December; the URL works year-round. Ride distance, elevation and count
-are compared with the previous full calendar year and ranked among years with
-recorded rides (ties share a rank). The current year and incomplete caches can
-make comparisons partial. Monthly bars and Everest equivalents use ride data;
+only in December; the URL works year-round. Distance and elevation include all
+activities, while ride count and ride moving time include rides only. These are
+compared with the previous full calendar year and ranked among years with
+activities or rides respectively (ties share a rank). The current year and
+incomplete caches can make comparisons partial. Monthly bars use all activity distance;
+Everest equivalents use all activity elevation:
 one Everest is 29,031.7 feet of elevation gain, not an actual summit.
 Bike leaders exclude rides without a bike. Walks and swims are exact Strava
 sport types; active days and the longest consecutive-day streak include all

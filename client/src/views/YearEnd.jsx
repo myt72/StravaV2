@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useAppData } from "../context/AppData.jsx";
 import { useUnits } from "../context/Units.jsx";
 import { ActivityLink } from "../components/ui.jsx";
-import { comma, formatDate, MONTHS, ordinal } from "../lib/format.js";
+import { comma, formatDate, formatDurationGrouped, MONTHS, ordinal } from "../lib/format.js";
 import { FT_PER_M } from "../lib/units.js";
 import { buildYearEnd } from "../lib/yearEnd.js";
 import "../styles/year-end.css";
@@ -15,9 +15,10 @@ export default function YearEnd() {
   const format = {
     distance: value => units.fmtDistance(value),
     elevation: value => units.fmtElevation(value),
-    count: value => comma(value)
+    count: value => comma(value),
+    movingTime: value => formatDurationGrouped(value)
   };
-  const labels = { distance: "Ride distance", elevation: "Elevation gained", count: "Rides" };
+  const labels = { distance: "Total distance", elevation: "Elevation gained", count: "Rides", movingTime: "Ride moving time" };
   const maxMonth = Math.max(...recap.monthly, 0);
   const recordRows = [
     ["Longest ride", recap.records.distance, a => units.fmtDistance(a.distance)],
@@ -36,17 +37,18 @@ export default function YearEnd() {
     <div className="year-end-kpis">
       {Object.keys(labels).map(metric => <section className="card year-end-kpi" key={metric}>
         <h2>{labels[metric]}</h2><strong>{format[metric](recap.totals[metric])}</strong>
-        <p>{recap.previous ? `${year - 1}: ${format[metric](recap.previous[metric])}` : `${year - 1}: no rides recorded`}</p>
-        <span>{recap.ranks[metric] ? `${ordinal(recap.ranks[metric])} of ${recap.rankedYears} riding years` : "No rides to rank"}</span>
+        {metric === "count" && <p className="year-end-total-activities">{comma(recap.totals.activities)} total activities</p>}
+        <p>{recap.previous ? `${year - 1}: ${format[metric](recap.previous[metric])}` : `${year - 1}: no activities recorded`}</p>
+        <span>{recap.ranks[metric] ? `${ordinal(recap.ranks[metric])} of ${recap.rankedYears[metric]} ${metric === "count" || metric === "movingTime" ? "riding" : "active"} years` : `No ${metric === "count" || metric === "movingTime" ? "rides" : "activities"} to rank`}</span>
       </section>)}
       <section className="card year-end-kpi"><h2>Everests climbed</h2>
         <strong>{(recap.totals.elevation * FT_PER_M / 29031.7).toFixed(2)}×</strong>
-        <p>Ride elevation ÷ 29,031.7 ft</p><span>Vertical gain, not summits</span>
+        <p>All activity elevation ÷ 29,031.7 ft</p><span>Vertical gain, not summits</span>
       </section>
     </div>
     <div className="year-end-grid">
-      <section className="card year-end-chart"><h2>Ride distance by month</h2>
-        <div className="year-end-bars" role="img" aria-label={`Monthly ride distance: ${recap.monthly.map((value, i) => `${MONTHS[i]} ${units.fmtDistance(value)}`).join(", ")}`}>
+      <section className="card year-end-chart"><h2>Activity distance by month</h2>
+        <div className="year-end-bars" role="img" aria-label={`Monthly activity distance: ${recap.monthly.map((value, i) => `${MONTHS[i]} ${units.fmtDistance(value)}`).join(", ")}`}>
           {recap.monthly.map((value, i) => <div className="year-end-bar-column" key={MONTHS[i]} title={`${MONTHS[i]}: ${units.fmtDistance(value)}`}>
             <div className="year-end-bar-track"><div className="year-end-bar" style={{ height: `${maxMonth ? value / maxMonth * 100 : 0}%` }} /></div>
             <span>{MONTHS[i]}</span>
@@ -54,17 +56,17 @@ export default function YearEnd() {
         </div>
       </section>
       <section className="card year-end-bikes"><h2>Leading bikes <span>· rides only</span></h2>
-        {Object.keys(labels).map(metric => <div className="year-end-row" key={metric}>
+        {["distance", "elevation", "count"].map(metric => <div className="year-end-row" key={metric}>
           <span>{metric === "count" ? "Most rides" : metric === "distance" ? "Most distance" : "Most climbing"}</span>
-          <strong>{recap.leaders[metric].length ? recap.leaders[metric].map(bike => gearName(bike.id)).join(", ") : "—"}</strong>
-          {recap.leaders[metric].length > 0 && <small>{format[metric](recap.leaders[metric][0][metric])}</small>}
+          <strong>{recap.leaders[metric].length ? format[metric](recap.leaders[metric][0][metric]) : "—"}</strong>
+          {recap.leaders[metric].length > 0 && <small>{recap.leaders[metric].map(bike => gearName(bike.id)).join(", ")}</small>}
         </div>)}
         <p className="year-end-note">Rides without a bike are excluded.</p>
       </section>
       <section className="card year-end-records"><h2>Standout rides</h2>
         {recordRows.map(([label, activity, value]) => <div className="year-end-record" key={label}>
           <span>{label}</span>
-          {activity ? <div><ActivityLink activity={activity} /> <small>· {value(activity)} · {formatDate(activity.start_date)}</small></div> : <strong>—</strong>}
+          {activity ? <><strong>{value(activity)}</strong><div><ActivityLink activity={activity} /> <small>· {formatDate(activity.start_date)}</small></div></> : <strong>—</strong>}
         </div>)}
         <p className="year-end-note">Kudos reflect cached counts; missing counts are excluded.</p>
       </section>
@@ -78,6 +80,6 @@ export default function YearEnd() {
         </div>
       </section>
     </div>
-    <p className="year-end-footer">Rankings include years with recorded rides; comparisons use full calendar years and may be incomplete while data is being collected. Dates use your browser's local time zone.</p>
+    <p className="year-end-footer">Distance and elevation rankings include years with activities; ride rankings include years with rides. Full-year comparisons may be incomplete. Dates use your browser's local time zone.</p>
   </div>;
 }
