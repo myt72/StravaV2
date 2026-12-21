@@ -1,0 +1,66 @@
+import { computeMaxStreak, rankYearValues } from "./analytics.js";
+import { getDateKey } from "./format.js";
+
+const valueOf = (activity, field) => {
+  const value = activity[field];
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
+};
+
+export function buildYearEnd(activities, year) {
+  const years = {};
+  const monthly = Array(12).fill(0);
+  const bikes = {};
+  const days = new Set();
+  const sports = { Walk: { count: 0, distance: 0 }, Swim: { count: 0, distance: 0 } };
+  const records = { distance: null, elevation: null, kudos: null };
+  const fields = { distance: "distance", elevation: "total_elevation_gain", kudos: "kudos_count" };
+
+  for (const activity of activities || []) {
+    if (!activity?.start_date) continue;
+    const date = new Date(activity.start_date);
+    if (!Number.isFinite(date.getTime())) continue;
+    const activityYear = date.getFullYear();
+    if (activityYear === year) {
+      days.add(getDateKey(date));
+      if (sports[activity.sport_type]) {
+        sports[activity.sport_type].count++;
+        sports[activity.sport_type].distance += valueOf(activity, "distance");
+      }
+    }
+    if (activity.sport_type !== "Ride") continue;
+    const totals = years[activityYear] ||= { distance: 0, elevation: 0, count: 0 };
+    totals.distance += valueOf(activity, "distance");
+    totals.elevation += valueOf(activity, "total_elevation_gain");
+    totals.count++;
+    if (activityYear !== year) continue;
+    monthly[date.getMonth()] += valueOf(activity, "distance");
+    if (activity.gear_id) {
+      const bike = bikes[activity.gear_id] ||= { id: activity.gear_id, distance: 0, elevation: 0, count: 0 };
+      bike.distance += valueOf(activity, "distance");
+      bike.elevation += valueOf(activity, "total_elevation_gain");
+      bike.count++;
+    }
+    for (const [key, field] of Object.entries(fields)) {
+      const value = activity[field];
+      if (typeof value === "number" && Number.isFinite(value) && value >= 0 &&
+          (!records[key] || value > records[key][field])) records[key] = activity;
+    }
+  }
+
+  const totals = years[year] || { distance: 0, elevation: 0, count: 0 };
+  const ranks = {};
+  const leaders = {};
+  for (const metric of ["distance", "elevation", "count"]) {
+    ranks[metric] = rankYearValues(Object.fromEntries(
+      Object.entries(years).map(([key, row]) => [key, row[metric]])
+    )).ranked.find(row => row.year === year)?.rank ?? null;
+    const rows = Object.values(bikes);
+    const max = Math.max(0, ...rows.map(row => row[metric]));
+    leaders[metric] = rows.filter(row => row[metric] === max && (metric === "count" || max > 0));
+  }
+  return {
+    year, totals, previous: years[year - 1] || null, ranks,
+    rankedYears: Object.keys(years).length, leaders, records, monthly, sports,
+    activeDays: days.size, maxStreak: computeMaxStreak([...days])
+  };
+}
