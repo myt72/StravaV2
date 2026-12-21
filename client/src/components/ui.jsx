@@ -8,6 +8,7 @@ const paths = {
   dashboard: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   "dashboard-explore": "M3 19V9h5v10H3zM10 19V4h5v15h-5zM17 19v-7h4v7h-4z",
   overview: "M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z",
+  "year-end": "M4 5h16v16H4zM4 9h16M8 3v4M16 3v4M8 16l2 2 5-5",
   trends: "M3 17l6-6 4 4 8-8M15 7h6v6",
   patterns: "M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   records: "M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3",

@@ -27,7 +27,7 @@ test("dashboard routes remain accessible while their sidebar links are hidden", 
   global.localStorage = { getItem: () => null, setItem: () => {} };
   try {
     const { default: App } = await server.ssrLoadModule("/src/App.jsx");
-    const { navFor } = await server.ssrLoadModule("/src/components/Shell.jsx");
+    const { navFor, visibleNavFor } = await server.ssrLoadModule("/src/components/Shell.jsx");
     for (const [hash, label] of [["#/dashboard", "Dashboard"], ["#/dashboard-explore", "Dashboard 2"]]) {
       global.window.location.hash = hash;
       const html = renderToStaticMarkup(React.createElement(App));
@@ -40,7 +40,12 @@ test("dashboard routes remain accessible while their sidebar links are hidden", 
     for (const theme of ["default", "severance"]) {
       assert.ok(navFor(theme).some(item => item.id === "dashboard"));
       assert.ok(navFor(theme).some(item => item.id === "dashboard-explore"));
+      assert.ok(navFor(theme).some(item => item.id === "year-end"));
+      assert.ok(visibleNavFor(theme, new Date(2026, 11, 1)).some(item => item.id === "year-end"));
+      assert.ok(!visibleNavFor(theme, new Date(2026, 0, 1)).some(item => item.id === "year-end"));
     }
+    global.window.location.hash = "#/year-end";
+    assert.match(renderToStaticMarkup(React.createElement(App)), /<main[^>]*aria-label="Year in Review"/);
   } finally {
     delete global.window;
     delete global.localStorage;

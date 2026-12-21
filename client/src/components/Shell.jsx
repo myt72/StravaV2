@@ -12,6 +12,7 @@ export const NAV = [
   { id: "dashboard", label: "Dashboard", hidden: true },
   { id: "dashboard-explore", label: "Dashboard 2", hidden: true },
   { id: "overview", label: "Overview" },
+  { id: "year-end", label: "Year in Review", decemberOnly: true },
   { id: "trends", label: "Trends" },
   { id: "patterns", label: "Patterns" },
   { id: "records", label: "Records" },
@@ -56,6 +57,10 @@ export function QuickLinks() {
 /** Nav entries available for a theme (entries with a themeId are shown only for that theme). */
 export function navFor(themeId) {
   return NAV.filter(n => !n.themeId || n.themeId === themeId);
+}
+
+export function visibleNavFor(themeId, date = new Date()) {
+  return navFor(themeId).filter(item => !item.hidden && (!item.decemberOnly || date.getMonth() === 11));
 }
 
 function ProfileLink() {
@@ -126,7 +131,7 @@ export function Sidebar({ current, themeState, collapsed, onToggleNav }) {
       </button>
       <ProfileLink />
       <nav className="nav" id="main-nav" aria-label="Main">
-        {navFor(theme.id).filter(item => !item.hidden).map(item => (
+        {visibleNavFor(theme.id).map(item => (
           <a key={item.id} href={`#/${item.id}`} className="nav-link" aria-label={item.label} title={item.label}
             aria-current={current === item.id ? "page" : undefined}>
             <Icon name={item.id === "admin" ? "admin" : item.id} />

@@ -97,6 +97,19 @@ for key management and expiry.
 
 ## Dashboard
 
+**Year in Review** (`#/year-end`) summarizes the current calendar year using
+all cached activities, independently of global filters. Its sidebar link appears
+only in December; the URL works year-round. Ride distance, elevation and count
+are compared with the previous full calendar year and ranked among years with
+recorded rides (ties share a rank). The current year and incomplete caches can
+make comparisons partial. Monthly bars and Everest equivalents use ride data;
+one Everest is 29,031.7 feet of elevation gain, not an actual summit.
+Bike leaders exclude rides without a bike. Walks and swims are exact Strava
+sport types; active days and the longest consecutive-day streak include all
+activity types within the year, using the browser's local time zone. Kudos
+records exclude missing cached counts. The layout fits a typical desktop screen;
+smaller screens may scroll to keep all details readable.
+
 The Dashboard and Dashboard 2 are hidden from the sidebar but remain available
 at `#/dashboard` and `#/dashboard-explore`, respectively.
 
