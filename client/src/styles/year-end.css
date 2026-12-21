@@ -4,12 +4,13 @@
 .year-end-head p, .year-end-head label { color: var(--text-muted); font-size: .78rem; }
 .year-end-head label { display: flex; align-items: center; gap: 6px; }
 .year-end-head .year-end-eyebrow { color: var(--accent-strong); font-weight: 700; letter-spacing: .12em; }
-.year-end-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.year-end-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .year-end .card { padding: 12px 14px; }
 .year-end .card h2 { margin: 0 0 6px; font-size: .87rem; }
 .year-end-kpi strong { display: block; font-size: clamp(1.25rem, 2vw, 1.8rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
 .year-end-kpi p, .year-end-kpi span, .year-end-note, .year-end-footer { color: var(--text-muted); font-size: .73rem; }
 .year-end-kpi span { color: var(--accent-strong); font-weight: 600; }
+.year-end-kpi .year-end-total-activities { color: var(--text); font-weight: 600; }
 .year-end-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
 .year-end-chart, .year-end-bikes, .year-end-records, .year-end-other { min-width: 0; }
 .year-end-bars { height: clamp(95px, 17vh, 150px); display: flex; gap: 5px; }
@@ -17,12 +18,11 @@
 .year-end-bar-track { flex: 1; display: flex; align-items: end; background: var(--surface-2); border-radius: 3px 3px 0 0; }
 .year-end-bar { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; }
 .year-end-bikes h2 span { color: var(--text-muted); font-weight: 400; }
-.year-end-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 3px 0; font-size: .8rem; }
+.year-end-row, .year-end-record { display: grid; grid-template-columns: 100px minmax(80px, auto) minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 5px 0; font-size: .85rem; }
 .year-end-row span, .year-end-record > span, .year-end-other-grid span { color: var(--text-muted); }
-.year-end-row strong { overflow-wrap: anywhere; }
-.year-end-row small, .year-end-record small { color: var(--text-muted); }
-.year-end-record { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 8px; padding: 3px 0; font-size: .8rem; }
-.year-end-record div { min-width: 0; overflow-wrap: anywhere; }
+.year-end-row strong, .year-end-record strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.year-end-row small, .year-end-record small { color: var(--text-muted); font-size: .8rem; }
+.year-end-record div, .year-end-row small { min-width: 0; overflow-wrap: anywhere; }
 .year-end-note { margin-top: 5px; }
 .year-end-other-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .year-end-other-grid div { display: flex; flex-direction: column; font-size: .78rem; }
@@ -34,4 +34,7 @@
   .year-end-kpis, .year-end-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .year-end-grid > * { grid-column: 1 / -1; }
 }
-@media (max-width: 420px) { .year-end-row { grid-template-columns: 80px minmax(0, 1fr); } .year-end-row small { grid-column: 2; } }
+@media (max-width: 420px) {
+  .year-end-row, .year-end-record { grid-template-columns: 90px minmax(0, 1fr); }
+  .year-end-row small, .year-end-record div { grid-column: 2; }
+}
