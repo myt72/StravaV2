@@ -5,7 +5,7 @@ import { ActivityLink } from "../components/ui.jsx";
 import { comma, formatDate, formatDurationGrouped, getDateKey, MONTHS, ordinal } from "../lib/format.js";
 import { FT_PER_M } from "../lib/units.js";
 import { rankYearValues } from "../lib/analytics.js";
-import { buildYearEnd, buildYearEndSeries } from "../lib/yearEnd.js";
+import { buildYearEnd, buildYearEndSeries, yearEndPeriodCount } from "../lib/yearEnd.js";
 import { GarminDataContent, useGarminData } from "../components/GarminContext.jsx";
 import { aggregateGarminWellness, garminDaysInPeriod, garminPeriodTotals } from "../lib/garminWellness.js";
 import "../styles/year-end.css";
@@ -58,7 +58,7 @@ export default function YearEnd() {
         const value = values[metric];
         total[metric] += typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
       }
-      if (activityYear !== year) continue;
+      if (activityYear !== year && activityYear !== year - 1) continue;
       const key = getDateKey(date);
       const row = daily.get(key) || { distance: 0, elevation: 0, count: 0, movingTime: 0 };
       for (const metric of Object.keys(row)) {
@@ -70,7 +70,6 @@ export default function YearEnd() {
     return { daily, totalsByYear };
   }, [raw.activities, sportView, year]);
   const current = totalsByYear[year] || { distance: 0, elevation: 0, count: 0, movingTime: 0 };
-  const previous = totalsByYear[year - 1];
   const ranks = Object.fromEntries(["distance", "elevation", "count", "movingTime"].map(metric => {
     const ranked = rankYearValues(Object.fromEntries(Object.entries(totalsByYear).map(([y, totals]) => [y, totals[metric]]))).ranked;
     return [metric, { rank: ranked.find(row => row.year === year)?.rank, count: ranked.length }];
@@ -89,30 +88,47 @@ export default function YearEnd() {
   const labels = { distance: "Total distance", elevation: "Elevation gained", count: countLabel, movingTime: "Moving time", everests: "Everests climbed" };
   const chartMetric = garminMetric || metricView;
   const chartLabel = GARMIN_LABELS[chartMetric] || labels[chartMetric];
-  const series = useMemo(() => {
+  const { series, comparison } = useMemo(() => {
     const entries = garminMetric
       ? aggregateGarminWellness(garmin.data?.days || [], "day").map(row => [row.key, row[garminMetric]])
       : [...daily].map(([key, row]) => [key, metricView === "everests" ? row.elevation * FT_PER_M / 29031.7 : row[metricView]]);
-    return buildYearEndSeries(entries, year, periodView, garminMetric ? null : 0);
-  }, [daily, metricView, periodView, year, garminMetric, garmin.data]);
+    const previousHasData = garminMetric
+      ? entries.some(([key, value]) => key.startsWith(`${year - 1}-`) && typeof value === "number" && Number.isFinite(value))
+      : Boolean(totalsByYear[year - 1]);
+    return {
+      series: buildYearEndSeries(entries, year, periodView, garminMetric ? null : 0),
+      comparison: buildYearEndSeries(entries, year - 1, periodView, garminMetric || !previousHasData ? null : 0)
+    };
+  }, [daily, totalsByYear, metricView, periodView, year, garminMetric, garmin.data]);
   const valuesByMetric = series.buckets;
   const chartLabels = periodView === "monthly" ? MONTHS : valuesByMetric.map((_, i) => `W${i + 1}`);
-  const chartMax = Math.max(...valuesByMetric.filter(value => value != null), 0);
+  const chartMax = Math.max(...valuesByMetric.filter(value => value != null), ...comparison.buckets.filter(value => value != null), 0);
   const chartWidth = 1000;
   const chartHeight = 240;
   const chartBottom = 220;
-  const chartPoints = valuesByMetric.map((value, i) => value == null ? null : ({
-    x: 24 + i * ((chartWidth - 48) / Math.max(valuesByMetric.length - 1, 1)),
+  const pointsFor = values => values.map((value, i) => value == null ? null : ({
+    x: 24 + i * ((chartWidth - 48) / Math.max(chartLabels.length - 1, 1)),
     y: chartBottom - (chartMax ? value / chartMax : 0) * 164
   }));
-  const segments = [];
-  for (const point of chartPoints) {
-    if (!point) { if (segments.length && segments[segments.length - 1].length) segments.push([]); continue; }
-    if (!segments.length) segments.push([]);
-    segments[segments.length - 1].push(point);
-  }
-  const peakIndex = valuesByMetric.indexOf(chartMax);
+  const segmentsFor = points => {
+    const segments = [];
+    for (const point of points) {
+      if (!point) { if (segments.length && segments[segments.length - 1].length) segments.push([]); continue; }
+      if (!segments.length) segments.push([]);
+      segments[segments.length - 1].push(point);
+    }
+    return segments.filter(segment => segment.length);
+  };
+  const chartPoints = pointsFor(valuesByMetric);
+  const segments = segmentsFor(chartPoints);
+  const comparisonSegments = segmentsFor(pointsFor(comparison.buckets));
+  const currentMax = Math.max(...valuesByMetric.filter(value => value != null), 0);
+  const peakIndex = valuesByMetric.indexOf(currentMax);
   const peak = chartPoints[peakIndex];
+  const periodCount = yearEndPeriodCount(year, periodView);
+  const averageFormat = (metric, value) => metric === "count"
+    ? new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value)
+    : format[metric](value);
   const quarters = [0, 1, 2, 3].map(index => ({
     index, value: series.quarters[index], names: QUARTER_NAMES[index]
   }));
@@ -151,12 +167,11 @@ export default function YearEnd() {
       <div className="year-end-kpis">
         {Object.keys(labels).map(metric => {
           const value = metric === "everests" ? current.elevation * FT_PER_M / 29031.7 : current[metric];
-          const previousValue = previous && (metric === "everests" ? previous.elevation * FT_PER_M / 29031.7 : previous[metric]);
           return <button type="button" className={`year-end-kpi${!garminMetric && metricView === metric ? " active" : ""}`} key={metric}
             aria-pressed={!garminMetric && metricView === metric} onClick={() => { setMetricView(metric); setGarminMetric(null); }}>
-            <div className="year-end-kpi-head"><h2>{labels[metric]}</h2><span>{metric === "everests" ? "Elevation" : ranks[metric].rank ? `${ordinal(ranks[metric].rank)} of ${ranks[metric].count}` : "No rank"}</span></div>
-            <strong>{format[metric](value)}</strong>
-            <p>{previous ? `${year - 1}: ${format[metric](previousValue)}` : `${year - 1}: no data recorded`}</p>
+            <div className="year-end-kpi-head"><h2>{labels[metric]}</h2><span>a {periodView === "weekly" ? "week" : "month"}</span></div>
+            <div className="year-end-kpi-values"><strong>{format[metric](value)}</strong><span>{periodCount ? averageFormat(metric, value / periodCount) : "—"}</span></div>
+            {metric !== "everests" && <small className="year-end-kpi-rank">{ranks[metric].rank ? `${ordinal(ranks[metric].rank)} of ${ranks[metric].count} years` : "No rank"}</small>}
           </button>;
         })}
       </div>
@@ -168,14 +183,17 @@ export default function YearEnd() {
       <section className="year-end-chart" aria-label={`${periodView} ${chartLabel.toLowerCase()}`}>
         <div className="year-end-chart-head">
           <h2>{chartLabel} by {periodView === "monthly" ? "month" : "week"}</h2>
-          <div className="year-end-period-switch" role="group" aria-label="Graph period">
-            <button type="button" className={periodView === "weekly" ? "active" : ""} aria-pressed={periodView === "weekly"} onClick={() => setPeriodView("weekly")}>Weekly</button>
-            <button type="button" className={periodView === "monthly" ? "active" : ""} aria-pressed={periodView === "monthly"} onClick={() => setPeriodView("monthly")}>Monthly</button>
+          <div className="year-end-chart-controls">
+            <div className="year-end-period-switch" role="group" aria-label="Graph period">
+              <button type="button" className={periodView === "weekly" ? "active" : ""} aria-pressed={periodView === "weekly"} onClick={() => setPeriodView("weekly")}>Weekly</button>
+              <button type="button" className={periodView === "monthly" ? "active" : ""} aria-pressed={periodView === "monthly"} onClick={() => setPeriodView("monthly")}>Monthly</button>
+            </div>
+            <div className="year-end-legend"><span aria-hidden="true" />{year - 1}{comparisonSegments.length === 0 && " · no data"}</div>
           </div>
         </div>
-        {chartMax > 0 && peak && <div className="year-end-peak" style={{ left: `${peak.x / chartWidth * 100}%`, top: `${peak.y / chartHeight * 78}%` }}>Peak: {format[chartMetric](chartMax)}</div>}
+        {currentMax > 0 && peak && <div className="year-end-peak" style={{ left: `${peak.x / chartWidth * 100}%`, top: `${peak.y / chartHeight * 78}%` }}>Peak: {format[chartMetric](currentMax)}</div>}
         {garminMetric && valuesByMetric.every(value => value == null) && <p className="year-end-chart-empty">No {chartLabel.toLowerCase()} data for {year}.</p>}
-        <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} role="img" aria-label={`${chartLabel} by ${periodView}: ${valuesByMetric.map((value, i) => `${chartLabels[i]} ${value == null ? "no data" : format[chartMetric](value)}`).join(", ")}`} preserveAspectRatio="none">
+        <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} role="img" aria-label={`${chartLabel} by ${periodView}. ${year}: ${valuesByMetric.map((value, i) => `${chartLabels[i]} ${value == null ? "no data" : format[chartMetric](value)}`).join(", ")}. ${year - 1}: ${comparison.buckets.map((value, i) => `${chartLabels[i]} ${value == null ? "no data" : format[chartMetric](value)}`).join(", ")}`} preserveAspectRatio="none">
           <defs>
             <linearGradient id="year-end-area" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#efff8a" stopOpacity=".42" />
@@ -187,7 +205,11 @@ export default function YearEnd() {
             const line = segment.map((point, index) => `${index ? "L" : "M"} ${point.x} ${point.y}`).join(" ");
             return <g key={i}><path className="year-end-chart-area" d={`${line} L ${segment[segment.length - 1].x} ${chartBottom} L ${segment[0].x} ${chartBottom} Z`} /><path className="year-end-chart-line" d={line} />{segment.length === 1 && <circle className="year-end-chart-point" cx={segment[0].x} cy={segment[0].y} r="3" />}</g>;
           })}
-          {chartMax > 0 && peak && <><circle className="year-end-chart-peak-ring" cx={peak.x} cy={peak.y} r="8" /><circle className="year-end-chart-peak-dot" cx={peak.x} cy={peak.y} r="4" /></>}
+          {comparisonSegments.map((segment, i) => {
+            const line = segment.map((point, index) => `${index ? "L" : "M"} ${point.x} ${point.y}`).join(" ");
+            return <g key={i}><path className="year-end-chart-comparison" d={line} />{segment.length === 1 && <circle className="year-end-chart-comparison-point" cx={segment[0].x} cy={segment[0].y} r="3" />}</g>;
+          })}
+          {currentMax > 0 && peak && <><circle className="year-end-chart-peak-ring" cx={peak.x} cy={peak.y} r="8" /><circle className="year-end-chart-peak-dot" cx={peak.x} cy={peak.y} r="4" /></>}
         </svg>
         <div className={`year-end-chart-axis${periodView === "weekly" ? " weekly" : ""}`} style={{ gridTemplateColumns: `repeat(${chartLabels.length}, 1fr)` }}>{chartLabels.map((label, i) => periodView === "weekly"
           ? (i % 4 === 0 ? <span key={label}>{label}</span> : <span key={label} />)
@@ -239,6 +261,6 @@ export default function YearEnd() {
         <p className="year-end-note">Garmin data is independent of sport filters; missing values are excluded. Vigorous intensity minutes count twice.</p>
       </section>
     </div>
-    <p className="year-end-footer">Rankings include years with matching activities. Full-year comparisons may be incomplete. Activity dates use your browser's local time zone; weekly buckets start January 1.</p>
+    <p className="year-end-footer">Rankings include years with matching activities. Averages use elapsed calendar time for the current year and the full year for past years. Comparisons may be incomplete. Activity dates use your browser's local time zone; weekly buckets start January 1.</p>
   </div>;
 }

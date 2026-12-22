@@ -99,3 +99,61 @@ test("wellness series preserves missing periods separately from recorded zeros",
   assert.deepEqual(intensity.quarters, [20, null, null, null]);
   assert.equal(intensity.buckets.filter(value => value != null).length, 1);
 });
+
+test("tile averages use elapsed calendar time or the complete selected year", async () => {
+  const { yearEndPeriodCount } = await import("../client/src/lib/yearEnd.js");
+  const now = new Date(2024, 1, 29, 12);
+  assert.equal(yearEndPeriodCount(2024, "monthly", now), 2);
+  assert.equal(yearEndPeriodCount(2024, "weekly", now), 60 / 7);
+  assert.equal(yearEndPeriodCount(2023, "monthly", now), 12);
+  assert.equal(yearEndPeriodCount(2023, "weekly", now), 365 / 7);
+  assert.equal(yearEndPeriodCount(2025, "monthly", now), 0);
+  assert.equal(yearEndPeriodCount(2024, "monthly", new Date(2024, 0, 1)), 1 / 31);
+});
+
+test("year-end renders previous activity series with a dynamic legend", async () => {
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const path = require("node:path");
+  const { createServer } = await import("vite");
+  const year = new Date().getFullYear();
+  global.yearEndFixture = {
+    activities: [ride(`${year}-01-01`, { distance: 10000 }), ride(`${year - 1}-01-01`, { distance: 20000 })]
+  };
+  const server = await createServer({
+    configFile: path.join(__dirname, "../client/vite.config.mjs"),
+    root: path.join(__dirname, "../client"),
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true },
+    plugins: [{
+      name: "year-end-comparison-fixture",
+      enforce: "pre",
+      resolveId(source, importer) {
+        if (!importer?.endsWith("/views/YearEnd.jsx")) return;
+        if (source === "../context/AppData.jsx") return "\0year-end-data";
+        if (source === "../context/Units.jsx") return "\0year-end-units";
+        if (source === "../components/GarminContext.jsx") return "\0year-end-garmin";
+      },
+      load(id) {
+        if (id === "\0year-end-data") return "export const useAppData = () => ({ raw: globalThis.yearEndFixture, gearName: () => 'Bike' });";
+        if (id === "\0year-end-units") return "export const useUnits = () => ({ system: 'metric', fmtDistance: n => `${n} m`, fmtElevation: n => `${n} m` });";
+        if (id === "\0year-end-garmin") return "export const useGarminData = () => ({ data: null }); export const GarminDataContent = () => null;";
+      }
+    }]
+  });
+  try {
+    const { default: YearEnd } = await server.ssrLoadModule("/src/views/YearEnd.jsx");
+    const html = renderToStaticMarkup(React.createElement(YearEnd));
+    assert.match(html, new RegExp(`class="year-end-legend".*?${year - 1}`));
+    assert.match(html, new RegExp(`${year - 1}: Jan 20000 m`));
+    assert.match(html, /class="year-end-chart-comparison"/);
+    assert.match(html, /a month/);
+    global.yearEndFixture.activities = [ride(`${year}-01-01`, { distance: 10000 })];
+    const emptyHtml = renderToStaticMarkup(React.createElement(YearEnd));
+    assert.match(emptyHtml, /no data/);
+    assert.doesNotMatch(emptyHtml, /class="year-end-chart-comparison"/);
+  } finally {
+    delete global.yearEndFixture;
+    await server.close();
+  }
+});
