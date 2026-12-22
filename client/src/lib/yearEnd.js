@@ -74,3 +74,21 @@ export function buildYearEnd(activities, year) {
     activeDays: days.size, maxStreak: computeMaxStreak([...days])
   };
 }
+
+export function buildYearEndSeries(entries, year, period, missing = 0) {
+  const start = Date.UTC(year, 0, 1);
+  const daysInYear = (Date.UTC(year + 1, 0, 1) - start) / 86400000;
+  const buckets = Array(period === "weekly" ? Math.ceil(daysInYear / 7) : 12).fill(missing);
+  const quarters = Array(4).fill(missing);
+  for (const [key, value] of entries) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || typeof value !== "number" || !Number.isFinite(value)) continue;
+    const date = new Date(`${key}T00:00:00Z`);
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== key || date.getUTCFullYear() !== year) continue;
+    const month = date.getUTCMonth();
+    const bucket = period === "weekly" ? Math.floor((date.getTime() - start) / 86400000 / 7) : month;
+    const quarter = Math.floor(month / 3);
+    buckets[bucket] = (buckets[bucket] ?? 0) + value;
+    quarters[quarter] = (quarters[quarter] ?? 0) + value;
+  }
+  return { buckets, quarters };
+}

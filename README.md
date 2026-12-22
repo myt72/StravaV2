@@ -97,15 +97,19 @@ for key management and expiry.
 
 ## Dashboard
 
-**Year in Review** (`#/year-end`) summarizes the current calendar year using
-all cached activities, independently of global filters. Its sidebar link appears
-only in December; the URL works year-round. Distance and elevation include all
-activities, while ride count and ride moving time include rides only. These are
-compared with the previous full calendar year and ranked among years with
-activities or rides respectively (ties share a rank). The current year and
-incomplete caches can make comparisons partial. Monthly bars use all activity distance;
-Everest equivalents use all activity elevation:
-one Everest is 29,031.7 feet of elevation gain, not an actual summit.
+**Year in Review** (`#/year-end`) starts with the current calendar year and
+lets you navigate between years covered by cached activity or Garmin data. Its
+sidebar link appears only in December; the URL works year-round. Overview uses
+all cached activities, independently of global filters; Rides, Swims and Walks
+filter the activity tiles and chart. Select a tile to chart that metric by month
+or by seven-day periods starting January 1. Quarter totals always use calendar
+quarters, even in weekly view. Rankings compare years with matching activities
+(ties share a rank). Incomplete caches can make comparisons partial. Everest
+equivalents use elevation gain: one Everest is 29,031.7 feet, not an actual summit.
+Steps, floors climbed and intensity minutes select Garmin wellness data for the
+chart and quarters, independently of the sport filter. Missing Garmin values
+are not zero; vigorous intensity minutes count twice. Garmin data requires the
+Data & Admin password and must first be imported.
 Bike leaders exclude rides without a bike. Walks and swims are exact Strava
 sport types; active days and the longest consecutive-day streak include all
 activity types within the year, using the browser's local time zone. Kudos
