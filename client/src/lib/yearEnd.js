@@ -92,3 +92,14 @@ export function buildYearEndSeries(entries, year, period, missing = 0) {
   }
   return { buckets, quarters };
 }
+
+export function yearEndPeriodCount(year, period, now = new Date()) {
+  const currentYear = now.getFullYear();
+  if (year > currentYear) return 0;
+  const daysInYear = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000;
+  if (year < currentYear) return period === "weekly" ? daysInYear / 7 : 12;
+  const elapsedDays = (Date.UTC(year, now.getMonth(), now.getDate()) - Date.UTC(year, 0, 1)) / 86400000 + 1;
+  if (period === "weekly") return elapsedDays / 7;
+  const daysInMonth = new Date(year, now.getMonth() + 1, 0).getDate();
+  return now.getMonth() + now.getDate() / daysInMonth;
+}

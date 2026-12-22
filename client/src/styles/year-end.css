@@ -173,22 +173,19 @@
   margin: 0;
   padding: 0;
 }
-.year-end-kpi > strong {
+.year-end-kpi-values { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+.year-end-kpi-values > strong {
   display: block;
   margin-top: 3px;
   color: #fff;
-  font-size: clamp(1.55rem, 2.5vw, 2.45rem);
+  font-size: clamp(1.15rem, 1.8vw, 2rem);
   line-height: 1;
   letter-spacing: -.045em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.year-end-kpi > p {
-  display: none;
-  margin: 5px 0 0;
-  font-size: .62rem;
-}
-.year-end-kpi .year-end-total-activities { display: block; color: rgba(255,255,255,.62); }
+.year-end-kpi-values > span { flex: 0 1 auto; text-align: right; color: #fff; font-size: .67rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.year-end-kpi-rank { display: block; margin-top: 5px; color: rgba(255,255,255,.58); font-size: .58rem; }
 .year-end-everest { border-color: rgba(241, 255, 98, .28); }
 .year-end-grid { display: flex; flex-direction: column; }
 .year-end-chart {
@@ -209,6 +206,9 @@
   gap: 12px;
 }
 .year-end-chart-head h2 { margin: 0; color: rgba(255,255,255,.78); font-size: .72rem; letter-spacing: 0; }
+.year-end-chart-controls { display: grid; justify-items: end; gap: 5px; }
+.year-end-legend { display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,.8); font-size: .68rem; }
+.year-end-legend span { width: 19px; border-top: 2px dotted rgba(255,255,255,.75); }
 .year-end-period-switch { display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px; background: rgba(15,28,94,.48); }
 .year-end-period-switch button {
   border: 0;
@@ -235,6 +235,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.year-end-chart-comparison { fill: none; stroke: rgba(255,255,255,.72); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.year-end-chart-comparison-point { fill: rgba(255,255,255,.72); }
 .year-end-chart-peak-ring { fill: rgba(241,255,98,.18); stroke: var(--year-lime); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .year-end-chart-peak-dot { fill: var(--year-lime); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .year-end-chart-point { fill: var(--year-line); }
@@ -375,7 +377,6 @@
   .year-end-nav select { width: 86px; }
   .year-end-kpis { grid-template-columns: 1fr 1fr; }
   .year-end-kpi { min-height: 72px; padding: 10px; }
-  .year-end-kpi > strong { font-size: 1.35rem; }
-  .year-end-kpi-head > span { display: none; }
+  .year-end-kpi-values > strong { font-size: 1.35rem; }
   .year-end-chart-axis { font-size: .56rem; }
 }
