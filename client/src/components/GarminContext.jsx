@@ -16,7 +16,7 @@ function hasSavedPassword() {
   try { return Boolean(localStorage.getItem("adminPw")); } catch { return false; }
 }
 
-export function GarminData({ children }) {
+export function useGarminData() {
   const [attempt, setAttempt] = useState(() => hasSavedPassword() ? 1 : 0);
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -41,11 +41,21 @@ export function GarminData({ children }) {
     return () => { active = false; };
   }, [attempt]);
 
-  if (!attempt) return <p className="hint">Garmin data requires the admin password. <button className="btn sm" type="button" onClick={() => setAttempt(1)}>Load Garmin wellness</button></p>;
+  return { attempt, data, error, loading, load: () => setAttempt(n => n + 1) };
+}
+
+export function GarminDataContent({ state, children }) {
+  const { attempt, data, error, loading, load } = state;
+  if (!attempt) return <p className="hint">Garmin data requires the admin password. <button className="btn sm" type="button" onClick={load}>Load Garmin wellness</button></p>;
   if (loading || (!data && !error)) return <p className="muted" role="status">Loading Garmin wellness…</p>;
-  if (error) return <p className="notice error" role="alert">{error} <button className="btn sm" type="button" onClick={() => setAttempt(n => n + 1)}>Retry</button></p>;
+  if (error) return <p className="notice error" role="alert">{error} <button className="btn sm" type="button" onClick={load}>Retry</button></p>;
   if (!data.days?.length) return <p className="hint">No Garmin wellness data has been fetched. Import it on Data &amp; Admin.</p>;
   return children(data.days);
+}
+
+export function GarminData({ children }) {
+  const state = useGarminData();
+  return <GarminDataContent state={state}>{children}</GarminDataContent>;
 }
 
 function WellnessValues({ days, daily = false }) {

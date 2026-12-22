@@ -21,7 +21,7 @@
 .year-end-nav {
   min-height: 54px;
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto minmax(260px, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   border-bottom: 1px solid rgba(255, 255, 255, .1);
@@ -52,7 +52,8 @@
   border: 1px solid #fff;
   border-radius: 999px;
 }
-.year-end-tabs { display: flex; align-items: center; gap: 18px; font-size: .78rem; font-weight: 700; color: rgba(255,255,255,.78); }
+.year-end-tabs { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: 14px; font-size: .78rem; font-weight: 700; color: rgba(255,255,255,.78); }
+.year-end-tab-separator { color: rgba(255,255,255,.5); }
 .year-end-tabs button {
   position: relative;
   border: 0;
@@ -69,7 +70,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -17px;
+  bottom: 0;
   height: 2px;
   background: var(--year-lime);
 }
@@ -99,7 +100,7 @@
   padding: 22px 0 10px;
 }
 .year-end-year-block > p:first-child {
-  margin: 0 0 10px;
+  margin: 0 0 18px;
   font-size: .78rem;
   font-weight: 700;
   letter-spacing: .01em;
@@ -111,10 +112,24 @@
   font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
   font-size: clamp(8rem, 16vw, 14rem);
   font-weight: 900;
-  line-height: .72;
+  line-height: .95;
   letter-spacing: -.055em;
   transform-origin: left bottom;
 }
+.year-end-year-nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.year-end-year-nav button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--year-lime);
+  font-size: .65rem;
+}
+.year-end-year-nav button:hover:not(:disabled) { color: #fff; }
+.year-end-year-nav button:disabled { opacity: .3; }
 .year-end-hero-average {
   margin-top: 28px !important;
   font-size: .88rem;
@@ -222,6 +237,7 @@
 }
 .year-end-chart-peak-ring { fill: rgba(241,255,98,.18); stroke: var(--year-lime); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .year-end-chart-peak-dot { fill: var(--year-lime); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.year-end-chart-point { fill: var(--year-line); }
 .year-end-peak {
   position: absolute;
   z-index: 2;
@@ -242,7 +258,7 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.year-end-chart-axis.weekly { grid-template-columns: repeat(52, 1fr); }
+.year-end-chart-empty { position: absolute; top: 45%; left: 0; right: 0; text-align: center; font-size: .8rem; }
 .year-end-stages {
   min-height: 74px;
   display: grid;
@@ -305,6 +321,9 @@
 .year-end-record small { color: rgba(255,255,255,.58); font-size: .66rem; }
 .year-end-record div,
 .year-end-row small { min-width: 0; overflow-wrap: anywhere; }
+.year-end-record-title { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.year-end-record-title .cell-link { flex: 0 1 auto; min-width: 0; max-width: 20ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--year-lime); }
+.year-end-record-title small { flex: none; white-space: nowrap; }
 .year-end-detail-grid a { color: var(--year-lime); }
 .year-end-note { margin: 8px 0 0; color: rgba(255,255,255,.48) !important; font-size: .58rem !important; }
 .year-end-other-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -320,6 +339,7 @@
 }
 .year-end-garmin h2 { margin: 0 0 10px; color: #fff; font-size: .82rem; letter-spacing: 0; }
 .year-end-garmin h2 span { color: rgba(255,255,255,.58); }
+.year-end-garmin-status { padding: 18px 0; }
 .year-end-garmin-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
 .year-end-garmin-grid div { display: flex; flex-direction: column; min-height: 72px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.06); }
 .year-end-garmin-grid span { color: rgba(255,255,255,.66); font-size: .68rem; }
@@ -329,7 +349,7 @@
 
 @media (max-width: 1100px) {
   .year-end-nav { grid-template-columns: minmax(220px, 1fr) auto; }
-  .year-end-tabs { display: none; }
+  .year-end-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
   .year-end-hero { grid-template-columns: minmax(220px, .7fr) minmax(380px, 1.3fr); }
   .year-end-year-block h1 { font-size: clamp(7rem, 16vw, 10rem); }
   .year-end-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -340,7 +360,7 @@
   .year-end-nav { grid-template-columns: minmax(0, 1fr) auto; }
   .year-end-brand small { display: none; }
   .year-end-hero { grid-template-columns: 1fr; align-items: start; gap: 14px; padding-top: 18px; }
-  .year-end-year-block h1 { font-size: clamp(7rem, 35vw, 10rem); }
+  .year-end-year-block h1 { font-size: clamp(5rem, 25vw, 10rem); }
   .year-end-hero-average { margin-top: 18px !important; }
   .year-end-kpis { padding: 0; }
   .year-end-chart { height: 220px; }

@@ -73,3 +73,29 @@ test("missing and tied data do not fabricate records or bike leaders", async () 
   assert.equal(tied.records.kudos, null);
   assert.equal(tied.activeDays, 2);
 });
+
+test("year-end series keeps calendar quarters and the final partial week", async () => {
+  const { buildYearEndSeries } = await import("../client/src/lib/yearEnd.js");
+  const days = [["2024-01-01", 1], ["2024-03-31", 2], ["2024-04-01", 4], ["2024-12-31", 8], ["2025-01-01", 100]];
+  const monthly = buildYearEndSeries(days, 2024, "monthly");
+  const weekly = buildYearEndSeries(days, 2024, "weekly");
+  assert.deepEqual(monthly.quarters, [3, 4, 0, 8]);
+  assert.deepEqual(weekly.quarters, monthly.quarters);
+  assert.equal(weekly.buckets.length, 53);
+  assert.equal(weekly.buckets[52], 8);
+  assert.equal(weekly.buckets.reduce((a, b) => a + b, 0), 15);
+});
+
+test("wellness series preserves missing periods separately from recorded zeros", async () => {
+  const { buildYearEndSeries } = await import("../client/src/lib/yearEnd.js");
+  const { aggregateGarminWellness } = await import("../client/src/lib/garminWellness.js");
+  const rows = aggregateGarminWellness([
+    { date: "2026-01-01", steps: 0, floors: null, moderate: 10, vigorous: 5 },
+    { date: "2026-04-01", steps: 1200, floors: 3, moderate: null, vigorous: 4 }
+  ], "day");
+  const steps = buildYearEndSeries(rows.map(row => [row.key, row.steps]), 2026, "monthly", null);
+  const intensity = buildYearEndSeries(rows.map(row => [row.key, row.intensity]), 2026, "weekly", null);
+  assert.deepEqual(steps.quarters, [0, 1200, null, null]);
+  assert.deepEqual(intensity.quarters, [20, null, null, null]);
+  assert.equal(intensity.buckets.filter(value => value != null).length, 1);
+});
