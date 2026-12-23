@@ -118,7 +118,7 @@ another; the caption also works with a keyboard.
 Add SVG, PNG, JPG, WebP or AVIF images to `client/src/assets/year-end-art/` on
 the machine running the server, then reload the page or reselect Art. No rebuild
 is needed for image changes. Art rotates every ten seconds; click the background
-to choose a different image randomly. Remove `night.svg` to replace the sample.
+to advance through images in filename order, looping back to the first. Remove `night.svg` to replace the sample.
 Use 16:9 images (for example 1920 × 1080); the background
 crops to fit different screen sizes. Rotation pauses while the page is hidden;
 with reduced motion, route changes are instant and art does not rotate.

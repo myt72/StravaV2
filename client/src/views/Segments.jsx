@@ -154,7 +154,9 @@ function SegmentDetail({ id }) {
         </div>
         <h3>Best efforts by year</h3>
         <p className="hint">Fastest elapsed time per year among the matching attempts; use the arrow to show up to the top 10. Attempts without a valid date or elapsed time are excluded.</p>
-        <DataTable columns={yearlyColumns} rows={yearlyBests} rowKey={row => row.year} initialSort={{ key: "year", dir: "desc" }} expand={groupExpand("year", row => row.year)} caption={`Best efforts by year on ${row.name}`} empty="No matching attempts have a valid date and elapsed time." />
+        <div className="segment-yearly-efforts">
+          <DataTable columns={yearlyColumns} rows={yearlyBests} rowKey={row => row.year} initialSort={{ key: "year", dir: "desc" }} expand={groupExpand("year", row => row.year)} caption={`Best efforts by year on ${row.name}`} empty="No matching attempts have a valid date and elapsed time." />
+        </div>
         <h3>Best efforts by bike</h3>
         <p className="hint">Fastest elapsed time for each bike among the matching attempts; use the arrow to show up to the top 10. Select all bikes above to compare every bike.</p>
         <DataTable columns={bikeColumns} rows={bikeBests} rowKey={row => row.bikeId == null ? "missing" : `bike:${row.bikeId}`} initialSort={{ key: "elapsed", dir: "asc" }} expand={groupExpand("bike", row => bikeLabel(row.bikeId))} caption={`Best efforts by bike on ${row.name}`} empty="No attempts on this segment match the current filters." />

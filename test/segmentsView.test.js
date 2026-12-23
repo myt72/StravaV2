@@ -63,6 +63,7 @@ test("Segments keeps excluded segments in the summary and list but excludes them
     assert.doesNotMatch(list, /Other bike|<option value="2023">/);
     const detail = render(["segments", "1"]);
     assert.match(detail, /Attempts on Records excluded/);
+    assert.match(detail, /class="segment-yearly-efforts".*Best efforts by year on Records excluded.*Moving time.*Bike/);
     global.segmentsTestData.raw.segmentDetails = { "1": { checkedAt: "x", status: "skipped", reason: "HTTP 597" } };
     assert.match(render(["segments", "1"]), /request returned HTTP 597/);
     global.segmentsTestData.raw.segmentDetails["1"].distance = 100;
