@@ -24,8 +24,8 @@ export function decodePolyline(encoded) {
   return points;
 }
 
-/** SVG path data (viewBox 0 0 size size, y flipped, aspect preserved) for an encoded polyline. */
-export function polylineToSvgPath(encoded, size = 48, pad = 3, maxPoints = 60) {
+/** SVG path data (y flipped, aspect preserved) for an encoded polyline. */
+export function polylineToSvgPath(encoded, size = 48, pad = 3, maxPoints = 60, height = size) {
   const pts = decodePolyline(encoded);
   if (pts.length < 2) return "";
   const step = Math.max(1, Math.ceil(pts.length / maxPoints));
@@ -35,9 +35,9 @@ export function polylineToSvgPath(encoded, size = 48, pad = 3, maxPoints = 60) {
   const xy = sampled.map(([la, lo]) => [lo * cos, la]);
   const xs = xy.map(p => p[0]), ys = xy.map(p => p[1]);
   const minX = Math.min(...xs), minY = Math.min(...ys);
-  const span = Math.max(Math.max(...xs) - minX, Math.max(...ys) - minY) || 1;
-  const scale = (size - pad * 2) / span;
-  const offX = (size - (Math.max(...xs) - minX) * scale) / 2;
-  const offY = (size - (Math.max(...ys) - minY) * scale) / 2;
-  return xy.map(([x, y], i) => `${i ? "L" : "M"}${(offX + (x - minX) * scale).toFixed(1)} ${(size - (offY + (y - minY) * scale)).toFixed(1)}`).join("");
+  const spanX = Math.max(...xs) - minX, spanY = Math.max(...ys) - minY;
+  const scale = spanX || spanY ? Math.min(spanX ? (size - pad * 2) / spanX : Infinity, spanY ? (height - pad * 2) / spanY : Infinity) : 1;
+  const offX = (size - spanX * scale) / 2;
+  const offY = (height - spanY * scale) / 2;
+  return xy.map(([x, y], i) => `${i ? "L" : "M"}${(offX + (x - minX) * scale).toFixed(1)} ${(height - (offY + (y - minY) * scale)).toFixed(1)}`).join("");
 }

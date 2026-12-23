@@ -110,9 +110,14 @@ The dotted line shows the previous calendar year on the same scale, when data is
 available. Tile averages use elapsed calendar time (including today) for the
 current year and the full year for completed years; months use calendar-month
 fractions and weeks use seven days.
-The background switch offers a night-ride illustration or rotating GPS routes
-from rides in the selected year. Route rotation pauses for reduced-motion
-preferences; years without mapped rides show a message instead.
+The background switch offers Art or rotating landscape GPS routes from rides in
+the selected year. Routes are chosen randomly, favoring longer rides and shapes
+closer to 16:9; click the background or use Change route to pick another.
+Add SVG, PNG, JPG, WebP or AVIF images to `client/src/assets/year-end-art/`
+before building. Art rotates every ten seconds; remove `night.svg` to replace
+the sample. Use 16:9 images (for example 1920 × 1080); the background crops to
+fit different screen sizes. Automatic rotation pauses for reduced-motion
+preferences and while the page is hidden.
 Steps, floors climbed and intensity minutes select Garmin wellness data for the
 chart and quarters, independently of the sport filter. Missing Garmin values
 are not zero; vigorous intensity minutes count twice. Garmin data requires the
@@ -164,7 +169,7 @@ Until an image is available, its link displays initials instead.
 
 ## Ride flipbook
 
-The Activities page has a ride-only flipbook beside Activity videos. It follows the current activity filters and search, starting with the newest ride. Use Previous/Next or swipe to turn pages. Play loops through rides, with an adjustable speed, and Pause stops it. Each page shows the cached route shape, date, name and basic metrics; rides without a route show a placeholder. Tap the page or select Expand for fullscreen, where the ride name becomes a tall, narrow backdrop sized to fit behind the route; when the browser does not support fullscreen for a panel, the flipbook uses an expanded in-page view instead.
+The Activities page has a ride-only flipbook beside Activity videos. It follows the current activity filters and search, starting with the newest ride. Use Previous/Next or swipe to turn pages. Play loops through rides, with an adjustable speed, and Pause stops it. Each page shows the cached route shape over a tall, narrow title backdrop, plus the date and basic metrics; rides without a route show a placeholder. Tap the page or select Expand for fullscreen; when the browser does not support fullscreen for a panel, the flipbook uses an expanded in-page view instead.
 
 ## Activity videos
 

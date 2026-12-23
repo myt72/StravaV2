@@ -23,9 +23,9 @@
   isolation: isolate;
   min-width: 0;
 }
-.year-end-top-night {
-  background: linear-gradient(rgba(18, 30, 78, .68), rgba(18, 30, 78, .68)),
-    url("./year-end-night.svg") center / cover no-repeat;
+.year-end-top-art {
+  background: linear-gradient(rgba(18, 30, 78, .80), rgba(18, 30, 78, .80)),
+    var(--year-art) center / cover no-repeat;
 }
 .year-end-route-background {
   position: absolute;
@@ -116,6 +116,16 @@
   white-space: nowrap;
 }
 .year-end-background-switch button[aria-pressed="true"] { color: #1b2a79; background: var(--year-lime); }
+.year-end-next-route {
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 999px;
+  padding: 6px 9px;
+  background: rgba(15,28,94,.48);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .year-end-nav label {
   justify-self: end;
   display: flex;
