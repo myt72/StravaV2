@@ -34,7 +34,7 @@ test("ride sequence identity ignores refreshed data but changes with the ordered
   assert.notEqual(key([]), key(activities));
 });
 
-test("expanded title fitting accounts for stretched height and long unbroken words", async () => {
+test("title fitting accounts for stretched height and long unbroken words", async () => {
   const { fitFlipbookTitle } = await import("../client/src/lib/rideFlipbook.js");
   const stage = { clientWidth: 200, clientHeight: 180 };
   let widthFactor = 1;
@@ -75,7 +75,7 @@ test("flipbook shows newest ride, route or placeholder, and an empty state", asy
     assert.match(html, /New ride/);
     assert.doesNotMatch(html, /Old ride|>Walk</);
     assert.match(html, /<svg[^>]*aria-label="Route for New ride"/);
-    assert.match(html, /class="ride-flipbook-art"[^>]*>.*class="ride-flipbook-title"[^>]*>New ride<\/strong>.*<svg[^>]*class="ride-flipbook-route"/);
+    assert.match(html, /class="ride-flipbook-art"[^>]*>.*class="ride-flipbook-title"[^>]*style="--ride-title-height-scale:2"[^>]*>New ride<\/strong>.*<svg[^>]*class="ride-flipbook-route"/);
     assert.match(html, /class="ride-flipbook-route-halo"/);
     assert.match(html, /1 of 2 · newest first/);
     assert.match(html, /Flipbook speed/);

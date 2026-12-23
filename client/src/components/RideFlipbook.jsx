@@ -16,7 +16,7 @@ function RideCard({ ride, units, expanded }) {
   useEffect(() => {
     const stage = stageRef.current;
     const title = titleRef.current;
-    if (!expanded || !stage || !title) return;
+    if (!stage || !title) return;
     const fitTitle = () => fitFlipbookTitle(stage, title, TITLE_HEIGHT_SCALE);
     fitTitle();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fitTitle);
@@ -31,7 +31,7 @@ function RideCard({ ride, units, expanded }) {
   return <span className="ride-flipbook-paper ride-flipbook-turn">
     <span className="ride-flipbook-date">{ride.start_date ? formatDate(ride.start_date) : "Date unavailable"}</span>
     <span className="ride-flipbook-art" ref={stageRef}>
-      <strong className="ride-flipbook-title" ref={titleRef} style={expanded ? { "--ride-title-height-scale": TITLE_HEIGHT_SCALE } : undefined}>{ride.name || "Ride"}</strong>
+      <strong className="ride-flipbook-title" ref={titleRef} style={{ "--ride-title-height-scale": TITLE_HEIGHT_SCALE }}>{ride.name || "Ride"}</strong>
       {route ? <svg viewBox="0 0 200 200" className="ride-flipbook-route" role="img" aria-label={`Route for ${ride.name || "ride"}`}>
         <path className="ride-flipbook-route-halo" d={route} fill="none" stroke="var(--surface)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
         <path d={route} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
