@@ -134,8 +134,23 @@ test("background routes favor longer landscape rides and avoid immediate repeats
   assert.equal(duplicate.length, 1);
   assert.equal(duplicate[0].name, "Newer");
   assert.equal(yearEndRoutes([ride("2026-01-01", { summary_polyline: landscape })], 2026)[0].name, "Ride");
+  const fallback = yearEndRoutes([
+    ride("2026-01-01", { summary_polyline: landscape }),
+    ride("2026-01-02", { summary_polyline: "??_}hQ_ibE_ibE~hbE" })
+  ], 2026);
+  assert.equal(fallback.length, 2);
+  assert.equal(fallback.filter(route => route.landscape).length, 1);
   const coordinates = routes[0].path.match(/[\d.]+/g).map(Number);
   assert.ok(coordinates.every((value, index) => value >= 0 && value <= (index % 2 ? 112.5 : 200)));
+});
+
+test("clicking art chooses a different image when possible", async () => {
+  const { randomArtIndex } = await import("../client/src/lib/yearEndBackground.js");
+  assert.equal(randomArtIndex(0, 0, () => 0), 0);
+  assert.equal(randomArtIndex(1, 0, () => 0), 0);
+  assert.equal(randomArtIndex(3, 1, () => 0), 0);
+  assert.equal(randomArtIndex(3, 1, () => 0.99), 2);
+  assert.equal(randomArtIndex(2, 0, () => 0), 1);
 });
 
 test("year-end renders previous activity series with a dynamic legend", async () => {
@@ -175,6 +190,7 @@ test("year-end renders previous activity series with a dynamic legend", async ()
     assert.match(html, /class="year-end-route-background"[^>]*aria-hidden="true"/);
     assert.match(html, new RegExp(`class="year-end-route-caption".*Sunrise ride.*· ${year}`));
     assert.match(html, /aria-label="Background".*aria-pressed="true">Routes<\/button>.*aria-pressed="false">Art<\/button>/);
+    assert.doesNotMatch(html, />Change route<\/button>/);
     assert.match(html, new RegExp(`class="year-end-legend".*?${year - 1}`));
     assert.match(html, new RegExp(`${year - 1}: Jan 20000 m`));
     assert.match(html, /class="year-end-chart-comparison"/);
@@ -185,7 +201,7 @@ test("year-end renders previous activity series with a dynamic legend", async ()
       ride(`${year}-02-01`, { sport_type: "Swim", summary_polyline: "??_ibE_seK~hbE_ibE" })
     ];
     const unmappedHtml = renderToStaticMarkup(React.createElement(YearEnd));
-    assert.match(unmappedHtml, new RegExp(`No landscape mapped rides for ${year}`));
+    assert.match(unmappedHtml, new RegExp(`No mapped rides for ${year}`));
     assert.doesNotMatch(unmappedHtml, /class="year-end-route-background"/);
     assert.doesNotMatch(unmappedHtml, /class="year-end-route-caption"/);
     global.yearEndFixture.activities = [ride(`${year}-01-01`, { distance: 10000 })];

@@ -8,13 +8,13 @@ import { rankYearValues } from "../lib/analytics.js";
 import { buildYearEnd, buildYearEndSeries, yearEndPeriodCount } from "../lib/yearEnd.js";
 import { GarminDataContent, useGarminData } from "../components/GarminContext.jsx";
 import { aggregateGarminWellness, garminDaysInPeriod, garminPeriodTotals } from "../lib/garminWellness.js";
-import { randomRouteIndex, yearEndRoutes } from "../lib/yearEndBackground.js";
+import { randomArtIndex, randomRouteIndex, yearEndRoutes } from "../lib/yearEndBackground.js";
+import { fetchYearEndArt } from "../lib/api.js";
 import { usePersistentState } from "../lib/storage.js";
 import "../styles/year-end.css";
 
 const GARMIN_LABELS = { steps: "Steps", floors: "Floors climbed", intensity: "Intensity minutes" };
 const QUARTER_NAMES = ["Jan - Mar", "Apr - Jun", "Jul - Sep", "Oct - Dec"];
-const ART_IMAGES = Object.values(import.meta.glob("../assets/year-end-art/*.{svg,SVG,png,PNG,jpg,JPG,jpeg,JPEG,webp,WEBP,avif,AVIF}", { eager: true, query: "?url", import: "default" }));
 
 export default function YearEnd() {
   const { raw, gearName } = useAppData();
@@ -28,22 +28,37 @@ export default function YearEnd() {
   const background = storedBackground === "night" || storedBackground === "art" ? "art" : "routes";
   const routes = useMemo(() => yearEndRoutes(raw.activities, year), [raw.activities, year]);
   const [routeIndex, setRouteIndex] = useState(-1);
+  const [artImages, setArtImages] = useState(null);
+  const [artError, setArtError] = useState("");
   const [artIndex, setArtIndex] = useState(0);
   const route = routes[routeIndex] || routes[0];
+  useEffect(() => {
+    if (background !== "art") return;
+    let active = true;
+    setArtImages(null);
+    setArtError("");
+    fetchYearEndArt().then(images => {
+      if (active) { setArtImages(images); setArtIndex(0); }
+    }).catch(error => {
+      if (active) setArtError(error.message || "Could not load background art.");
+    });
+    return () => { active = false; };
+  }, [background]);
   useEffect(() => {
     setRouteIndex(randomRouteIndex(routes));
   }, [routes]);
   useEffect(() => {
-    if ((background === "routes" && routes.length < 2) || (background === "art" && ART_IMAGES.length < 2)) return;
+    if ((background === "routes" && routes.length < 2) || (background === "art" && (!artImages || artImages.length < 2))) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const timer = setInterval(() => {
-      if (motion.matches || document.hidden) return;
+      if (document.hidden || (background === "art" && motion.matches)) return;
       if (background === "routes") setRouteIndex(current => randomRouteIndex(routes, current));
-      else setArtIndex(current => (current + 1) % ART_IMAGES.length);
+      else setArtIndex(current => (current + 1) % artImages.length);
     }, background === "routes" ? 5000 : 10000);
     return () => clearInterval(timer);
-  }, [background, routes]);
+  }, [background, routes, artImages]);
   const nextRoute = () => setRouteIndex(current => randomRouteIndex(routes, current));
+  const nextArt = () => setArtIndex(current => randomArtIndex(artImages.length, current));
   const garmin = useGarminData();
   const years = useMemo(() => {
     const result = [new Date().getFullYear()];
@@ -163,15 +178,21 @@ export default function YearEnd() {
 
   return <div className="year-end">
     <div className={`year-end-top year-end-top-${background}`}
-      style={background === "art" && ART_IMAGES.length ? { "--year-art": `url(${JSON.stringify(ART_IMAGES[artIndex % ART_IMAGES.length])})` } : undefined}
+      style={background === "art" && artImages?.length ? { "--year-art": `url(${JSON.stringify(artImages[artIndex % artImages.length])})` } : undefined}
       onClick={event => {
-        if (background === "routes" && routes.length > 1 && !event.target.closest("button, a, select, input, textarea, [role='button']")) nextRoute();
+        if (event.target.closest("button, a, select, input, textarea, [role='button']")) return;
+        if (background === "routes" && routes.length > 1) nextRoute();
+        if (background === "art" && artImages?.length > 1) nextArt();
       }}>
     {background === "routes" && (route
       ? <svg className="year-end-route-background" viewBox="0 0 200 112.5" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
         <path key={route.path} d={route.path} fill="none" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      : <p className="year-end-route-empty" role="status">No landscape mapped rides for {year}.</p>)}
+      : <p className="year-end-route-empty" role="status">No mapped rides for {year}.</p>)}
+    {background === "routes" && route && routes.length === 1 && <p className="year-end-route-empty" role="status">Only one mapped route for {year}.</p>}
+    {background === "art" && (artError
+      ? <p className="year-end-route-empty" role="alert">{artError}</p>
+      : artImages?.length === 0 && <p className="year-end-route-empty" role="status">No images found in the background art folder.</p>)}
     <nav className="year-end-nav" aria-label="Year in Review navigation">
       <div className="year-end-brand"><span className="year-end-brand-mark" aria-hidden="true" /> <strong>Year in Review</strong><small>Strava recap</small></div>
       <div className="year-end-tabs" role="group" aria-label="Dashboard sections">
@@ -188,15 +209,17 @@ export default function YearEnd() {
         <button type="button" aria-pressed={background === "routes"} onClick={() => setBackground("routes")}>Routes</button>
         <button type="button" aria-pressed={background === "art"} onClick={() => setBackground("art")}>Art</button>
       </div>
-      {background === "routes" && routes.length > 1 && <button className="year-end-next-route" type="button" onClick={nextRoute}>Change route</button>}
       <label>Units <select value={units.system} onChange={e => units.setSystem(e.target.value)}>
         <option value="imperial">Imperial</option><option value="metric">Metric</option>
       </select></label>
       </div>
     </nav>
-    {background === "routes" && route && <div className="year-end-route-caption">
+    {background === "art" && artImages?.length > 1 &&
+      <button type="button" className="sr-only year-end-art-next" onClick={nextArt}>Change background art</button>}
+    {background === "routes" && route && <button type="button" className="year-end-route-caption"
+      disabled={routes.length < 2} onClick={nextRoute} aria-label={`${route.name}, ${year}${routes.length > 1 ? ". Change background route" : ""}`}>
       <span title={route.name}>{route.name}</span><span>· {year}</span>
-    </div>}
+    </button>}
     <section className="year-end-hero">
       <div className="year-end-year-block">
         <p>Jan 1 - Dec 31 · All cached activities</p>

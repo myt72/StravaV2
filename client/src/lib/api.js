@@ -55,6 +55,15 @@ export async function fetchAnalyticsAuto() {
   return data;
 }
 
+export async function fetchYearEndArt(options) {
+  const { data, ok, status } = await request("/api/year-end-art", options);
+  if (!ok || data.error) throw new ApiError(data.error || "Could not load background art.", { status });
+  if (!Array.isArray(data.images) || !data.images.every(image => typeof image === "string")) {
+    throw new ApiError("Invalid background art response.");
+  }
+  return data.images;
+}
+
 export const PULLS = {
   refresh: "/api/analytics?refresh=1&segments=1&updated=1",
   resume: "/api/analytics?resume=1",
