@@ -47,6 +47,20 @@
   font-size: .68rem;
   pointer-events: none;
 }
+.year-end-route-caption {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+  color: rgba(235, 239, 255, .72);
+  font-size: .68rem;
+}
+.year-end-route-caption span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.year-end-route-caption span:last-child { flex: none; }
 .year-end-nav {
   min-height: 54px;
   display: grid;

@@ -20,9 +20,13 @@ export function yearEndRoutes(activities, year) {
     const distance = Number.isFinite(ride.distance) && ride.distance > 0 ? ride.distance : 0;
     const weight = (1 + Math.sqrt(distance / 1609.344)) / (1 + Math.abs(Math.log(ratio / (16 / 9))));
     const path = polylineToSvgPath(ride.summary_polyline, 200, 8, 300, 112.5);
-    if (path) routes.set(path, (routes.get(path) || 0) + weight);
+    if (path) {
+      const existing = routes.get(path);
+      if (existing) existing.weight += weight;
+      else routes.set(path, { path, weight, name: ride.name || "Ride" });
+    }
   }
-  return Array.from(routes, ([path, weight]) => ({ path, weight }));
+  return Array.from(routes.values());
 }
 
 export function randomRouteIndex(routes, current = -1, random = Math.random) {
