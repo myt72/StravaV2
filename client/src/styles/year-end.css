@@ -352,8 +352,9 @@
 @media (max-width: 1100px) {
   .year-end-nav { grid-template-columns: minmax(220px, 1fr) auto; }
   .year-end-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
-  .year-end-hero { grid-template-columns: minmax(220px, .7fr) minmax(380px, 1.3fr); }
+  .year-end-hero { grid-template-columns: 1fr; align-items: start; gap: 14px; min-height: 0; }
   .year-end-year-block h1 { font-size: clamp(7rem, 16vw, 10rem); }
+  .year-end-kpis { padding: 0; }
   .year-end-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .year-end-other { grid-column: 1 / -1; }
 }
