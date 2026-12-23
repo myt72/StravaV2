@@ -19,8 +19,33 @@
 .year-end h2 { line-height: 1.05; letter-spacing: -.035em; }
 .year-end p { color: rgba(235, 239, 255, .82); }
 .year-end-top {
+  position: relative;
+  isolation: isolate;
   min-width: 0;
-  background: url("./year-end-waves.svg") center / 100% 100% no-repeat;
+}
+.year-end-top-night {
+  background: linear-gradient(rgba(18, 30, 78, .68), rgba(18, 30, 78, .68)),
+    url("./year-end-night.svg") center / cover no-repeat;
+}
+.year-end-route-background {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: rgba(224, 238, 255, .18);
+  pointer-events: none;
+}
+.year-end-route-background path { animation: year-end-route-fade .6s ease-out; }
+@keyframes year-end-route-fade { from { opacity: 0; } to { opacity: 1; } }
+.year-end-route-empty {
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  margin: 0;
+  color: rgba(255,255,255,.7) !important;
+  font-size: .68rem;
+  pointer-events: none;
 }
 .year-end-nav {
   min-height: 54px;
@@ -78,6 +103,19 @@
   height: 2px;
   background: var(--year-lime);
 }
+.year-end-nav-controls { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.year-end-background-switch { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(15,28,94,.48); }
+.year-end-background-switch button {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 9px;
+  background: transparent;
+  color: rgba(255,255,255,.8);
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.year-end-background-switch button[aria-pressed="true"] { color: #1b2a79; background: var(--year-lime); }
 .year-end-nav label {
   justify-self: end;
   display: flex;
@@ -365,6 +403,7 @@
 @media (max-width: 760px) {
   .year-end { padding: 10px 12px 20px; }
   .year-end-nav { grid-template-columns: minmax(0, 1fr) auto; }
+  .year-end-nav-controls { flex-wrap: wrap; gap: 6px; }
   .year-end-brand small { display: none; }
   .year-end-hero { grid-template-columns: 1fr; align-items: start; gap: 14px; padding-top: 18px; }
   .year-end-year-block h1 { font-size: clamp(5rem, 25vw, 10rem); }
@@ -377,9 +416,13 @@
   .year-end-detail-grid { grid-template-columns: 1fr; }
   .year-end-other { grid-column: auto; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .year-end-route-background path { animation: none; }
+}
 @media (max-width: 430px) {
-  .year-end-nav label { font-size: 0; }
-  .year-end-nav select { width: 86px; }
+  .year-end-nav { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .year-end-nav-controls { grid-row: 2; justify-content: flex-start; }
+  .year-end-tabs { grid-row: 3; }
   .year-end-kpis { grid-template-columns: 1fr 1fr; }
   .year-end-kpi { min-height: 72px; padding: 10px; }
   .year-end-kpi-values > strong { font-size: 1.35rem; }

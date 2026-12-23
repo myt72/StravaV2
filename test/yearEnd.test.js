@@ -118,7 +118,7 @@ test("year-end renders previous activity series with a dynamic legend", async ()
   const { createServer } = await import("vite");
   const year = new Date().getFullYear();
   global.yearEndFixture = {
-    activities: [ride(`${year}-01-01`, { distance: 10000 }), ride(`${year - 1}-01-01`, { distance: 20000 })]
+    activities: [ride(`${year}-01-01`, { distance: 10000, summary_polyline: "_p~iF~ps|U_ulLnnqC_mqNvxq`@" }), ride(`${year - 1}-01-01`, { distance: 20000 })]
   };
   const server = await createServer({
     configFile: path.join(__dirname, "../client/vite.config.mjs"),
@@ -144,11 +144,21 @@ test("year-end renders previous activity series with a dynamic legend", async ()
   try {
     const { default: YearEnd } = await server.ssrLoadModule("/src/views/YearEnd.jsx");
     const html = renderToStaticMarkup(React.createElement(YearEnd));
-    assert.match(html, /class="year-end-top".*class="year-end-chart".*<\/section><\/div><div class="year-end-grid"><section class="year-end-stages"/);
+    assert.match(html, /class="year-end-top year-end-top-routes".*class="year-end-chart".*<\/section><\/div><div class="year-end-grid"><section class="year-end-stages"/);
+    assert.match(html, /class="year-end-route-background"[^>]*aria-hidden="true"/);
+    assert.match(html, /aria-label="Background".*aria-pressed="true">Routes<\/button>.*aria-pressed="false">Night ride<\/button>/);
     assert.match(html, new RegExp(`class="year-end-legend".*?${year - 1}`));
     assert.match(html, new RegExp(`${year - 1}: Jan 20000 m`));
     assert.match(html, /class="year-end-chart-comparison"/);
     assert.match(html, /a month/);
+    global.yearEndFixture.activities = [
+      ride(`${year}-01-01`, { distance: 10000, summary_polyline: "invalid" }),
+      ride(`${year - 1}-01-01`, { summary_polyline: "_p~iF~ps|U_ulLnnqC_mqNvxq`@" }),
+      ride(`${year}-02-01`, { sport_type: "Swim", summary_polyline: "_p~iF~ps|U_ulLnnqC_mqNvxq`@" })
+    ];
+    const unmappedHtml = renderToStaticMarkup(React.createElement(YearEnd));
+    assert.match(unmappedHtml, new RegExp(`No mapped rides for ${year}`));
+    assert.doesNotMatch(unmappedHtml, /class="year-end-route-background"/);
     global.yearEndFixture.activities = [ride(`${year}-01-01`, { distance: 10000 })];
     const emptyHtml = renderToStaticMarkup(React.createElement(YearEnd));
     assert.match(emptyHtml, /no data/);
