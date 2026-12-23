@@ -194,6 +194,9 @@ export default function YearEnd() {
       </select></label>
       </div>
     </nav>
+    {background === "routes" && route && <div className="year-end-route-caption">
+      <span title={route.name}>{route.name}</span><span>· {year}</span>
+    </div>}
     <section className="year-end-hero">
       <div className="year-end-year-block">
         <p>Jan 1 - Dec 31 · All cached activities</p>

@@ -115,21 +115,25 @@ test("background routes favor longer landscape rides and avoid immediate repeats
   const { yearEndRoutes, randomRouteIndex } = await import("../client/src/lib/yearEndBackground.js");
   const landscape = "??_ibE_seK~hbE_ibE";
   const routes = yearEndRoutes([
-    ride("2026-03-01", { distance: 160934, summary_polyline: landscape }),
-    ride("2026-02-01", { distance: 16093, summary_polyline: "??_ibE_ibE~hbE_seK" }),
+    ride("2026-03-01", { name: "Long ride", distance: 160934, summary_polyline: landscape }),
+    ride("2026-02-01", { name: "Short ride", distance: 16093, summary_polyline: "??_ibE_ibE~hbE_seK" }),
     ride("2026-01-01", { summary_polyline: "??_}hQ_ibE_ibE~hbE" }),
     ride("2025-01-01", { summary_polyline: landscape }),
     ride("2026-01-01", { summary_polyline: "invalid" }),
     ride("2026-01-01", { sport_type: "Walk", summary_polyline: landscape })
   ], 2026);
   assert.equal(routes.length, 2);
+  assert.deepEqual(routes.map(route => route.name), ["Long ride", "Short ride"]);
   assert.ok(routes[0].weight > routes[1].weight);
   assert.equal(randomRouteIndex(routes, -1, () => 0), 0);
   assert.equal(randomRouteIndex(routes, -1, () => 0.999), 1);
   assert.equal(randomRouteIndex(routes, 0, () => 0), 1);
   assert.equal(randomRouteIndex([], -1, () => 0), -1);
   assert.equal(randomRouteIndex([routes[0]], 0, () => 0), 0);
-  assert.equal(yearEndRoutes([ride("2026-01-01", { summary_polyline: landscape }), ride("2026-01-02", { summary_polyline: landscape })], 2026).length, 1);
+  const duplicate = yearEndRoutes([ride("2026-01-01", { name: "Older", summary_polyline: landscape }), ride("2026-01-02", { name: "Newer", summary_polyline: landscape })], 2026);
+  assert.equal(duplicate.length, 1);
+  assert.equal(duplicate[0].name, "Newer");
+  assert.equal(yearEndRoutes([ride("2026-01-01", { summary_polyline: landscape })], 2026)[0].name, "Ride");
   const coordinates = routes[0].path.match(/[\d.]+/g).map(Number);
   assert.ok(coordinates.every((value, index) => value >= 0 && value <= (index % 2 ? 112.5 : 200)));
 });
@@ -141,7 +145,7 @@ test("year-end renders previous activity series with a dynamic legend", async ()
   const { createServer } = await import("vite");
   const year = new Date().getFullYear();
   global.yearEndFixture = {
-    activities: [ride(`${year}-01-01`, { distance: 10000, summary_polyline: "??_ibE_seK~hbE_ibE" }), ride(`${year - 1}-01-01`, { distance: 20000 })]
+    activities: [ride(`${year}-01-01`, { name: "Sunrise ride", distance: 10000, summary_polyline: "??_ibE_seK~hbE_ibE" }), ride(`${year - 1}-01-01`, { distance: 20000 })]
   };
   const server = await createServer({
     configFile: path.join(__dirname, "../client/vite.config.mjs"),
@@ -169,6 +173,7 @@ test("year-end renders previous activity series with a dynamic legend", async ()
     const html = renderToStaticMarkup(React.createElement(YearEnd));
     assert.match(html, /class="year-end-top year-end-top-routes".*class="year-end-chart".*<\/section><\/div><div class="year-end-grid"><section class="year-end-stages"/);
     assert.match(html, /class="year-end-route-background"[^>]*aria-hidden="true"/);
+    assert.match(html, new RegExp(`class="year-end-route-caption".*Sunrise ride.*· ${year}`));
     assert.match(html, /aria-label="Background".*aria-pressed="true">Routes<\/button>.*aria-pressed="false">Art<\/button>/);
     assert.match(html, new RegExp(`class="year-end-legend".*?${year - 1}`));
     assert.match(html, new RegExp(`${year - 1}: Jan 20000 m`));
@@ -182,6 +187,7 @@ test("year-end renders previous activity series with a dynamic legend", async ()
     const unmappedHtml = renderToStaticMarkup(React.createElement(YearEnd));
     assert.match(unmappedHtml, new RegExp(`No landscape mapped rides for ${year}`));
     assert.doesNotMatch(unmappedHtml, /class="year-end-route-background"/);
+    assert.doesNotMatch(unmappedHtml, /class="year-end-route-caption"/);
     global.yearEndFixture.activities = [ride(`${year}-01-01`, { distance: 10000 })];
     const emptyHtml = renderToStaticMarkup(React.createElement(YearEnd));
     assert.match(emptyHtml, /no data/);
