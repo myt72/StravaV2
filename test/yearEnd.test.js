@@ -144,6 +144,7 @@ test("year-end renders previous activity series with a dynamic legend", async ()
   try {
     const { default: YearEnd } = await server.ssrLoadModule("/src/views/YearEnd.jsx");
     const html = renderToStaticMarkup(React.createElement(YearEnd));
+    assert.match(html, /class="year-end-top".*class="year-end-chart".*<\/section><\/div><div class="year-end-grid"><section class="year-end-stages"/);
     assert.match(html, new RegExp(`class="year-end-legend".*?${year - 1}`));
     assert.match(html, new RegExp(`${year - 1}: Jan 20000 m`));
     assert.match(html, /class="year-end-chart-comparison"/);
