@@ -8,7 +8,8 @@ import { rankYearValues } from "../lib/analytics.js";
 import { buildYearEnd, buildYearEndSeries, yearEndPeriodCount } from "../lib/yearEnd.js";
 import { GarminDataContent, useGarminData } from "../components/GarminContext.jsx";
 import { aggregateGarminWellness, garminDaysInPeriod, garminPeriodTotals } from "../lib/garminWellness.js";
-import { randomArtIndex, randomRouteIndex, yearEndRoutes } from "../lib/yearEndBackground.js";
+import { randomRouteIndex, yearEndRoutes } from "../lib/yearEndBackground.js";
+import { flipbookIndex } from "../lib/rideFlipbook.js";
 import { fetchYearEndArt } from "../lib/api.js";
 import { usePersistentState } from "../lib/storage.js";
 import "../styles/year-end.css";
@@ -53,12 +54,12 @@ export default function YearEnd() {
     const timer = setInterval(() => {
       if (document.hidden || (background === "art" && motion.matches)) return;
       if (background === "routes") setRouteIndex(current => randomRouteIndex(routes, current));
-      else setArtIndex(current => (current + 1) % artImages.length);
+      else setArtIndex(current => flipbookIndex(current, 1, artImages.length));
     }, background === "routes" ? 5000 : 10000);
     return () => clearInterval(timer);
   }, [background, routes, artImages]);
   const nextRoute = () => setRouteIndex(current => randomRouteIndex(routes, current));
-  const nextArt = () => setArtIndex(current => randomArtIndex(artImages.length, current));
+  const nextArt = () => setArtIndex(current => flipbookIndex(current, 1, artImages.length));
   const garmin = useGarminData();
   const years = useMemo(() => {
     const result = [new Date().getFullYear()];

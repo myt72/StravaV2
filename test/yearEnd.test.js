@@ -144,15 +144,6 @@ test("background routes favor longer landscape rides and avoid immediate repeats
   assert.ok(coordinates.every((value, index) => value >= 0 && value <= (index % 2 ? 112.5 : 200)));
 });
 
-test("clicking art chooses a different image when possible", async () => {
-  const { randomArtIndex } = await import("../client/src/lib/yearEndBackground.js");
-  assert.equal(randomArtIndex(0, 0, () => 0), 0);
-  assert.equal(randomArtIndex(1, 0, () => 0), 0);
-  assert.equal(randomArtIndex(3, 1, () => 0), 0);
-  assert.equal(randomArtIndex(3, 1, () => 0.99), 2);
-  assert.equal(randomArtIndex(2, 0, () => 0), 1);
-});
-
 test("year-end renders previous activity series with a dynamic legend", async () => {
   const React = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");

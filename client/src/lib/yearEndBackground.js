@@ -43,10 +43,3 @@ export function randomRouteIndex(routes, current = -1, random = Math.random) {
   }
   return candidates[candidates.length - 1].index;
 }
-
-export function randomArtIndex(length, current, random = Math.random) {
-  if (length < 2) return 0;
-  current = ((current % length) + length) % length;
-  const index = Math.floor(random() * (length - 1));
-  return index >= current ? index + 1 : index;
-}
