@@ -110,15 +110,18 @@ The dotted line shows the previous calendar year on the same scale, when data is
 available. Tile averages use elapsed calendar time (including today) for the
 current year and the full year for completed years; months use calendar-month
 fractions and weeks use seven days.
-The background switch offers Art or rotating landscape GPS routes from rides in
-the selected year. Routes are chosen randomly, favoring longer rides and shapes
-closer to 16:9; the current ride name and year appear above the chart. Click the
-background or use Change route to pick another.
-Add SVG, PNG, JPG, WebP or AVIF images to `client/src/assets/year-end-art/`
-before building. Art rotates every ten seconds; remove `night.svg` to replace
-the sample. Use 16:9 images (for example 1920 × 1080); the background crops to
-fit different screen sizes. Automatic rotation pauses for reduced-motion
-preferences and while the page is hidden.
+The background switch offers Art or rotating GPS routes from rides in the
+selected year. Routes change every five seconds, favoring longer, landscape
+rides closer to 16:9. If fewer than two landscape routes are available, other
+mapped rides are included. Click the background or its ride caption to pick
+another; the caption also works with a keyboard.
+Add SVG, PNG, JPG, WebP or AVIF images to `client/src/assets/year-end-art/` on
+the machine running the server, then reload the page or reselect Art. No rebuild
+is needed for image changes. Art rotates every ten seconds; click the background
+to choose a different image randomly. Remove `night.svg` to replace the sample.
+Use 16:9 images (for example 1920 × 1080); the background
+crops to fit different screen sizes. Rotation pauses while the page is hidden;
+with reduced motion, route changes are instant and art does not rotate.
 Steps, floors climbed and intensity minutes select Garmin wellness data for the
 chart and quarters, independently of the sport filter. Missing Garmin values
 are not zero; vigorous intensity minutes count twice. Garmin data requires the

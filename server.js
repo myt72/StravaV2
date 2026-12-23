@@ -18,6 +18,7 @@ const { findChangedActivities } = require("./lib/activitySync");
 const { stravaActivityId } = require("./lib/stravaIds");
 const { createGarminWellness } = require("./lib/garminWellness");
 const { staticCacheOptions } = require("./lib/staticCache");
+const { createYearEndArtRouter } = require("./lib/yearEndArt");
 
 const app = express();
 app.use(cors());
@@ -232,6 +233,7 @@ app.use((req, res, next) => {
   res.setHeader("Expires", "0");
   next();
 });
+app.use("/api/year-end-art", createYearEndArtRouter(require("path").join(__dirname, "client", "src", "assets", "year-end-art")));
 
 app.get("/api/garmin-wellness", requireAdmin, (req, res) => {
   try {
