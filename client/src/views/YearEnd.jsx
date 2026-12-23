@@ -39,7 +39,7 @@ export default function YearEnd() {
     setArtImages(null);
     setArtError("");
     fetchYearEndArt().then(images => {
-      if (active) { setArtImages(images); setArtIndex(0); }
+      if (active) { setArtImages(images); setArtIndex(Math.floor(Math.random() * images.length)); }
     }).catch(error => {
       if (active) setArtError(error.message || "Could not load background art.");
     });
