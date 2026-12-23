@@ -349,7 +349,7 @@
 .year-end-garmin-grid small { margin-top: auto; color: rgba(255,255,255,.48); font-size: .58rem; }
 .year-end-footer { margin: 10px 0 0; color: rgba(255,255,255,.42) !important; text-align: center; font-size: .58rem; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .year-end-nav { grid-template-columns: minmax(220px, 1fr) auto; }
   .year-end-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
   .year-end-hero { grid-template-columns: 1fr; align-items: start; gap: 14px; min-height: 0; }
