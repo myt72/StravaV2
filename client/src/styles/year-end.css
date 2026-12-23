@@ -18,6 +18,10 @@
 .year-end h1,
 .year-end h2 { line-height: 1.05; letter-spacing: -.035em; }
 .year-end p { color: rgba(235, 239, 255, .82); }
+.year-end-top {
+  min-width: 0;
+  background: url("./year-end-waves.svg") center / 100% 100% no-repeat;
+}
 .year-end-nav {
   min-height: 54px;
   display: grid;

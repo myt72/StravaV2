@@ -139,6 +139,7 @@ export default function YearEnd() {
   ];
 
   return <div className="year-end">
+    <div className="year-end-top">
     <nav className="year-end-nav" aria-label="Year in Review navigation">
       <div className="year-end-brand"><span className="year-end-brand-mark" aria-hidden="true" /> <strong>Year in Review</strong><small>Strava recap</small></div>
       <div className="year-end-tabs" role="group" aria-label="Dashboard sections">
@@ -176,10 +177,9 @@ export default function YearEnd() {
         })}
       </div>
     </section>
-    <div className="year-end-grid">
       {garminMetric && (!garmin.data?.days?.length || garmin.loading || garmin.error) ? <div className="year-end-garmin-status">
         <GarminDataContent state={garmin}>{() => null}</GarminDataContent>
-      </div> : <>
+      </div> :
       <section className="year-end-chart" aria-label={`${periodView} ${chartLabel.toLowerCase()}`}>
         <div className="year-end-chart-head">
           <h2>{chartLabel} by {periodView === "monthly" ? "month" : "week"}</h2>
@@ -215,12 +215,16 @@ export default function YearEnd() {
           ? (i % 4 === 0 ? <span key={label}>{label}</span> : <span key={label} />)
           : <span key={label}>{label.slice(0, 3)}</span>)}</div>
       </section>
+      }
+    </div>
+    <div className="year-end-grid">
+      {!(garminMetric && (!garmin.data?.days?.length || garmin.loading || garmin.error)) &&
       <section className="year-end-stages" aria-label={`${chartLabel} by quarter`}>
         {quarters.map(quarter => <div className="year-end-stage" key={quarter.index}>
           <div><span>Quarter {quarter.index + 1}</span><small>{quarter.names}</small></div><strong>{quarter.value == null ? "—" : format[chartMetric](quarter.value)}</strong>
         </div>)}
       </section>
-      </>}
+      }
       <div className="year-end-detail-grid">
       <section className="year-end-bikes"><h2>Leading bikes <span>· rides only</span></h2>
         {["distance", "elevation", "count"].map(metric => <div className="year-end-row" key={metric}>
