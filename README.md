@@ -110,6 +110,9 @@ The dotted line shows the previous calendar year on the same scale, when data is
 available. Tile averages use elapsed calendar time (including today) for the
 current year and the full year for completed years; months use calendar-month
 fractions and weeks use seven days.
+The background switch offers a night-ride illustration or rotating GPS routes
+from rides in the selected year. Route rotation pauses for reduced-motion
+preferences; years without mapped rides show a message instead.
 Steps, floors climbed and intensity minutes select Garmin wellness data for the
 chart and quarters, independently of the sport filter. Missing Garmin values
 are not zero; vigorous intensity minutes count twice. Garmin data requires the

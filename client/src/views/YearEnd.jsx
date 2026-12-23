@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAppData } from "../context/AppData.jsx";
 import { useUnits } from "../context/Units.jsx";
 import { ActivityLink } from "../components/ui.jsx";
@@ -8,10 +8,41 @@ import { rankYearValues } from "../lib/analytics.js";
 import { buildYearEnd, buildYearEndSeries, yearEndPeriodCount } from "../lib/yearEnd.js";
 import { GarminDataContent, useGarminData } from "../components/GarminContext.jsx";
 import { aggregateGarminWellness, garminDaysInPeriod, garminPeriodTotals } from "../lib/garminWellness.js";
+import { polylineToSvgPath } from "../lib/polyline.js";
+import { flipbookIndex, flipbookRides } from "../lib/rideFlipbook.js";
+import { usePersistentState } from "../lib/storage.js";
 import "../styles/year-end.css";
 
 const GARMIN_LABELS = { steps: "Steps", floors: "Floors climbed", intensity: "Intensity minutes" };
 const QUARTER_NAMES = ["Jan - Mar", "Apr - Jun", "Jul - Sep", "Oct - Dec"];
+
+function RouteBackground({ activities, year }) {
+  const routes = useMemo(() => flipbookRides(activities)
+    .filter(ride => {
+      if (!ride.start_date || !ride.summary_polyline) return false;
+      const date = new Date(ride.start_date);
+      return Number.isFinite(date.getTime()) && date.getFullYear() === year;
+    })
+    .map(ride => polylineToSvgPath(ride.summary_polyline, 200, 12, 300))
+    .filter(Boolean), [activities, year]);
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (routes.length < 2) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = setInterval(() => {
+      if (!motion.matches && !document.hidden) setIndex(current => flipbookIndex(current, 1, routes.length));
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [routes.length]);
+
+  const route = routes[index % routes.length];
+  return <>
+    {route ? <svg className="year-end-route-background" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <path key={index % routes.length} d={route} fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg> : <p className="year-end-route-empty" role="status">No mapped rides for {year}.</p>}
+  </>;
+}
 
 export default function YearEnd() {
   const { raw, gearName } = useAppData();
@@ -21,6 +52,8 @@ export default function YearEnd() {
   const [periodView, setPeriodView] = useState("monthly");
   const [garminMetric, setGarminMetric] = useState(null);
   const [year, setYear] = useState(() => new Date().getFullYear());
+  const [storedBackground, setBackground] = usePersistentState("yearEndBackground", "routes");
+  const background = storedBackground === "night" ? "night" : "routes";
   const garmin = useGarminData();
   const years = useMemo(() => {
     const result = [new Date().getFullYear()];
@@ -139,7 +172,8 @@ export default function YearEnd() {
   ];
 
   return <div className="year-end">
-    <div className="year-end-top">
+    <div className={`year-end-top year-end-top-${background}`}>
+    {background === "routes" && <RouteBackground activities={raw.activities} year={year} key={year} />}
     <nav className="year-end-nav" aria-label="Year in Review navigation">
       <div className="year-end-brand"><span className="year-end-brand-mark" aria-hidden="true" /> <strong>Year in Review</strong><small>Strava recap</small></div>
       <div className="year-end-tabs" role="group" aria-label="Dashboard sections">
@@ -151,9 +185,15 @@ export default function YearEnd() {
           <button type="button" key={id} className={garminMetric === id ? "active" : ""} aria-pressed={garminMetric === id} onClick={() => setGarminMetric(id)}>{label}</button>
         )}
       </div>
+      <div className="year-end-nav-controls">
+      <div className="year-end-background-switch" role="group" aria-label="Background">
+        <button type="button" aria-pressed={background === "routes"} onClick={() => setBackground("routes")}>Routes</button>
+        <button type="button" aria-pressed={background === "night"} onClick={() => setBackground("night")}>Night ride</button>
+      </div>
       <label>Units <select value={units.system} onChange={e => units.setSystem(e.target.value)}>
         <option value="imperial">Imperial</option><option value="metric">Metric</option>
       </select></label>
+      </div>
     </nav>
     <section className="year-end-hero">
       <div className="year-end-year-block">

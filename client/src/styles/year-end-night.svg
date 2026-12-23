@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#081638"/>
+      <stop offset="1" stop-color="#304783"/>
+    </linearGradient>
+    <linearGradient id="road" x2=".6" y2="1">
+      <stop stop-color="#334c78"/>
+      <stop offset="1" stop-color="#111e42"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v700H0z"/>
+  <g fill="#e1edff" opacity=".8">
+    <circle cx="95" cy="80" r="2"/><circle cx="175" cy="165" r="1.5"/><circle cx="270" cy="62" r="1.5"/>
+    <circle cx="355" cy="130" r="2"/><circle cx="430" cy="54" r="1"/><circle cx="530" cy="180" r="1.5"/>
+    <circle cx="615" cy="100" r="2"/><circle cx="710" cy="42" r="1.5"/><circle cx="815" cy="145" r="1"/>
+    <circle cx="895" cy="55" r="2"/><circle cx="1070" cy="100" r="1.5"/><circle cx="1140" cy="185" r="2"/>
+  </g>
+  <circle cx="1000" cy="115" r="35" fill="#e8efff" opacity=".75"/>
+  <path fill="#354d7e" d="M0 430 165 260 290 378 435 215 580 390 765 245 920 388 1065 260 1200 410V700H0z"/>
+  <path fill="#1e315b" d="M0 480 130 390 250 445 390 330 520 470 690 345 825 455 960 340 1200 480V700H0z"/>
+  <path fill="#111f43" d="M0 555 200 470 345 525 510 430 665 520 805 440 990 515 1200 445V700H0z"/>
+  <path fill="url(#road)" d="M0 700c210-88 500-95 610-130 110-34 60-70-19-83 169 4 238 48 164 93-57 34-221 65-262 120z"/>
+  <path d="M107 700c180-54 374-75 484-106 82-24 111-51 64-73" fill="none" stroke="#e8efff" stroke-width="2" stroke-dasharray="14 24" opacity=".55"/>
+</svg>
