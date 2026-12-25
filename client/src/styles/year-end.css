@@ -208,7 +208,7 @@
 .year-end-hero-average strong { color: var(--year-lime); }
 .year-end-kpis {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 8px;
   padding-bottom: 4px;
 }
@@ -243,7 +243,7 @@
   margin: 0;
   padding: 0;
 }
-.year-end-kpi-values { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+.year-end-kpi-values { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
 .year-end-kpi-values > strong {
   display: block;
   margin-top: 3px;
@@ -252,7 +252,7 @@
   line-height: 1;
   letter-spacing: -.045em;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .year-end-kpi-values > span { flex: 0 1 auto; text-align: right; color: #fff; font-size: .67rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .year-end-kpi-rank { display: block; margin-top: 5px; color: rgba(255,255,255,.58); font-size: .58rem; }
@@ -451,7 +451,6 @@
   .year-end-nav { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .year-end-nav-controls { grid-row: 2; justify-content: flex-start; }
   .year-end-tabs { grid-row: 3; }
-  .year-end-kpis { grid-template-columns: 1fr 1fr; }
   .year-end-kpi { min-height: 72px; padding: 10px; }
   .year-end-kpi-values > strong { font-size: 1.35rem; }
   .year-end-chart-axis { font-size: .56rem; }

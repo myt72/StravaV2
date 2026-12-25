@@ -44,7 +44,7 @@ export function RidePatternPanels({ activities }) {
           </div>
         )}
       </Card>
-      <Card title="Weekly mileage ramp" className="fill">
+      <Card title="Weekly mileage ramp" className="fill weekly-ramp" right={<span className="hint weekly-ramp-hint">Red weeks increased more than 10% over the previous week.</span>}>
         <div className="scroll-region grow" role="region" aria-label="Weekly ride mileage, newest week first" tabIndex={0}>
           <div className="ramp-row head"><span>Week of</span><span aria-hidden="true" /><span className="r">{units.metric ? "Km" : "Miles"}</span><span className="r">Change</span></div>
           {rampRows.map(row => (
@@ -56,7 +56,6 @@ export function RidePatternPanels({ activities }) {
             </div>
           ))}
         </div>
-        <p className="hint">Red weeks increased more than 10% over the previous week.</p>
       </Card>
     </div>
   );
