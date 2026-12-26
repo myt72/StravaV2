@@ -18,11 +18,6 @@ export default function YearBike({ activities, year, onClose }) {
   }, []);
 
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) {
-      setElapsed(rides.length * 100);
-      return;
-    }
     setElapsed(0);
     const start = performance.now();
     let frame;

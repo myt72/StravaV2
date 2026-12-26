@@ -36,6 +36,8 @@ test("bike recap traces ten rides per second and fades completed batches until f
   assert.deepEqual(yearBikeFrame(2100, 21), { count: 21, progress: 0 });
   assert.deepEqual(yearBikeFrame(5000, 21), { count: 21, progress: 0 });
   assert.deepEqual(yearBikeFrame(50, 0), { count: 0, progress: 0 });
+  assert.equal(yearBikeFrame(16699, 167).count, 166);
+  assert.deepEqual(yearBikeFrame(16700, 167), { count: 167, progress: 0 });
   assert.equal(yearBikeRouteColor(0, 9, 21), "current");
   assert.equal(yearBikeRouteColor(9, 10, 21), "past");
   assert.equal(yearBikeRouteColor(10, 11, 21), "current");
