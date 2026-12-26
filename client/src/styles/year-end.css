@@ -131,7 +131,17 @@
   height: 2px;
   background: var(--year-lime);
 }
-.year-end-nav-controls { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.year-end-nav-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+.year-bike-open {
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: rgba(15,28,94,.48);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .year-end-background-switch { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(15,28,94,.48); }
 .year-end-background-switch button {
   border: 0;
