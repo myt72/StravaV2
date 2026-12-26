@@ -32,7 +32,7 @@ export function yearBikeTotals(rides) {
 }
 
 export function yearBikeRouteColor(index, count, total) {
-  return count === total || index >= Math.floor(count / 10) * 10 ? "current" : "past";
+  return count === total || index >= Math.floor(count / 20) * 20 ? "current" : "past";
 }
 
 export function yearBikeFrame(elapsedMs, total) {

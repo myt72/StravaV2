@@ -113,8 +113,9 @@ fractions and weeks use seven days.
 The **My Year on the Bike** button opens a portrait recap for the selected year.
 It traces ride routes one at a time at ten activities per second and counts all
 rides, including those without GPS routes. The animation plays even when reduced
-motion is enabled. The panel follows the selected units, can be maximized, and
-closes when clicked or when Escape is pressed.
+motion is enabled. Every 20 rides, completed routes fade to blue-gray; all routes
+return to pink at the end. The panel follows the selected units, can be maximized,
+and closes when clicked or when Escape is pressed.
 The background switch offers Art or rotating GPS routes from rides in the
 selected year. Routes change every five seconds, favoring longer, landscape
 rides closer to 16:9. If fewer than two landscape routes are available, other
