@@ -38,10 +38,14 @@ test("bike recap traces ten rides per second and fades completed batches until f
   assert.deepEqual(yearBikeFrame(50, 0), { count: 0, progress: 0 });
   assert.equal(yearBikeFrame(16699, 167).count, 166);
   assert.deepEqual(yearBikeFrame(16700, 167), { count: 167, progress: 0 });
-  assert.equal(yearBikeRouteColor(0, 9, 21), "current");
-  assert.equal(yearBikeRouteColor(9, 10, 21), "past");
-  assert.equal(yearBikeRouteColor(10, 11, 21), "current");
-  assert.equal(yearBikeRouteColor(0, 21, 21), "current");
+  assert.equal(yearBikeRouteColor(0, 10, 41), "current");
+  assert.equal(yearBikeRouteColor(19, 19, 41), "current");
+  assert.equal(yearBikeRouteColor(19, 20, 41), "past");
+  assert.equal(yearBikeRouteColor(20, 20, 41), "current");
+  assert.equal(yearBikeRouteColor(20, 39, 41), "current");
+  assert.equal(yearBikeRouteColor(20, 40, 41), "past");
+  assert.equal(yearBikeRouteColor(0, 41, 41), "current");
+  assert.equal(yearBikeRouteColor(0, 20, 20), "current");
 });
 
 test("year-end recap combines all-activity totals and keeps ride metrics separate", async () => {

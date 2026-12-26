@@ -40,6 +40,7 @@
 }
 .year-bike-art { position: relative; width: 100%; }
 .year-bike-art svg { width: 100%; display: block; }
+.year-bike-art path { transition: stroke .6s ease, stroke-width .6s ease, opacity .6s ease; }
 .year-bike-route-current { stroke: #db5bad; stroke-width: .25; opacity: .8; }
 .year-bike-route-past { stroke: #777d9e; stroke-width: .16; opacity: .34; }
 .year-bike-dialog .year-bike-empty {
