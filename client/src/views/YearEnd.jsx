@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAppData } from "../context/AppData.jsx";
 import { useUnits } from "../context/Units.jsx";
 import { ActivityLink } from "../components/ui.jsx";
+import YearBike from "../components/YearBike.jsx";
 import { comma, formatDate, formatDurationGrouped, getDateKey, MONTHS, ordinal } from "../lib/format.js";
 import { FT_PER_M } from "../lib/units.js";
 import { rankYearValues } from "../lib/analytics.js";
@@ -24,6 +25,7 @@ export default function YearEnd() {
   const [metricView, setMetricView] = useState("distance");
   const [periodView, setPeriodView] = useState("monthly");
   const [garminMetric, setGarminMetric] = useState(null);
+  const [showYearBike, setShowYearBike] = useState(false);
   const [year, setYear] = useState(() => new Date().getFullYear());
   const [storedBackground, setBackground] = usePersistentState("yearEndBackground", "routes");
   const background = storedBackground === "night" || storedBackground === "art" ? "art" : "routes";
@@ -206,6 +208,7 @@ export default function YearEnd() {
         )}
       </div>
       <div className="year-end-nav-controls">
+      <button type="button" className="year-bike-open" aria-haspopup="dialog" onClick={() => setShowYearBike(true)}>My Year on the Bike</button>
       <div className="year-end-background-switch" role="group" aria-label="Background">
         <button type="button" aria-pressed={background === "routes"} onClick={() => setBackground("routes")}>Routes</button>
         <button type="button" aria-pressed={background === "art"} onClick={() => setBackground("art")}>Art</button>
@@ -215,6 +218,7 @@ export default function YearEnd() {
       </select></label>
       </div>
     </nav>
+    {showYearBike && <YearBike activities={raw.activities} year={year} onClose={() => setShowYearBike(false)} />}
     {background === "art" && artImages?.length > 1 &&
       <button type="button" className="sr-only year-end-art-next" onClick={nextArt}>Change background art</button>}
     {background === "routes" && route && <button type="button" className="year-end-route-caption"

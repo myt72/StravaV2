@@ -6,6 +6,39 @@ const ride = (date, extra = {}) => ({
   distance: 0, total_elevation_gain: 0, ...extra
 });
 
+test("bike recap counts only the selected year's rides, including unmapped rides", async () => {
+  const { yearBikeRides, yearBikeTotals } = await import("../client/src/lib/yearBike.js");
+  const rides = yearBikeRides([
+    ride("2026-02-01", { distance: 2000, moving_time: 300, total_elevation_gain: 30 }),
+    ride("2026-01-01", { distance: 1000, moving_time: 600, total_elevation_gain: 50, summary_polyline: "??_ibE_ibE" }),
+    ride("2026-03-01", { distance: -1, moving_time: null, total_elevation_gain: NaN }),
+    ride("2025-01-01", { distance: 9999 }),
+    ride("invalid", { distance: 9999 }),
+    ride("2026-01-01", { sport_type: "Walk", distance: 9999 })
+  ], 2026);
+  assert.equal(rides.length, 3);
+  assert.ok(rides[0].path);
+  assert.equal(rides[1].path, "");
+  assert.deepEqual(yearBikeTotals(rides), [
+    { distance: 0, movingTime: 0, elevation: 0 },
+    { distance: 1000, movingTime: 600, elevation: 50 },
+    { distance: 3000, movingTime: 900, elevation: 80 },
+    { distance: 3000, movingTime: 900, elevation: 80 }
+  ]);
+});
+
+test("bike recap reveals ten rides per second and fades completed batches until finished", async () => {
+  const { yearBikeCount, yearBikeRouteColor } = await import("../client/src/lib/yearBike.js");
+  assert.equal(yearBikeCount(99, 21), 0);
+  assert.equal(yearBikeCount(1000, 21), 10);
+  assert.equal(yearBikeCount(2100, 21), 21);
+  assert.equal(yearBikeCount(5000, 21), 21);
+  assert.equal(yearBikeRouteColor(0, 9, 21), "current");
+  assert.equal(yearBikeRouteColor(9, 10, 21), "past");
+  assert.equal(yearBikeRouteColor(10, 11, 21), "current");
+  assert.equal(yearBikeRouteColor(0, 21, 21), "current");
+});
+
 test("year-end recap combines all-activity totals and keeps ride metrics separate", async () => {
   const { buildYearEnd } = await import("../client/src/lib/yearEnd.js");
   const data = [
