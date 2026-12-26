@@ -27,12 +27,15 @@ test("bike recap counts only the selected year's rides, including unmapped rides
   ]);
 });
 
-test("bike recap reveals ten rides per second and fades completed batches until finished", async () => {
-  const { yearBikeCount, yearBikeRouteColor } = await import("../client/src/lib/yearBike.js");
-  assert.equal(yearBikeCount(99, 21), 0);
-  assert.equal(yearBikeCount(1000, 21), 10);
-  assert.equal(yearBikeCount(2100, 21), 21);
-  assert.equal(yearBikeCount(5000, 21), 21);
+test("bike recap traces ten rides per second and fades completed batches until finished", async () => {
+  const { yearBikeFrame, yearBikeRouteColor } = await import("../client/src/lib/yearBike.js");
+  assert.deepEqual(yearBikeFrame(0, 21), { count: 0, progress: 0 });
+  assert.deepEqual(yearBikeFrame(50, 21), { count: 0, progress: 0.5 });
+  assert.deepEqual(yearBikeFrame(1000, 21), { count: 10, progress: 0 });
+  assert.deepEqual(yearBikeFrame(1050, 21), { count: 10, progress: 0.5 });
+  assert.deepEqual(yearBikeFrame(2100, 21), { count: 21, progress: 0 });
+  assert.deepEqual(yearBikeFrame(5000, 21), { count: 21, progress: 0 });
+  assert.deepEqual(yearBikeFrame(50, 0), { count: 0, progress: 0 });
   assert.equal(yearBikeRouteColor(0, 9, 21), "current");
   assert.equal(yearBikeRouteColor(9, 10, 21), "past");
   assert.equal(yearBikeRouteColor(10, 11, 21), "current");

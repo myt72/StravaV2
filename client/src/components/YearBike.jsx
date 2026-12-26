@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useUnits } from "../context/Units.jsx";
 import { comma, formatDurationGrouped } from "../lib/format.js";
-import { yearBikeCount, yearBikeRides, yearBikeRouteColor, yearBikeTotals } from "../lib/yearBike.js";
+import { yearBikeFrame, yearBikeRides, yearBikeRouteColor, yearBikeTotals } from "../lib/yearBike.js";
 import "../styles/year-bike.css";
 
 export default function YearBike({ activities, year, onClose }) {
@@ -9,7 +9,7 @@ export default function YearBike({ activities, year, onClose }) {
   const units = useUnits();
   const rides = useMemo(() => yearBikeRides(activities, year), [activities, year]);
   const totals = useMemo(() => yearBikeTotals(rides), [rides]);
-  const [count, setCount] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -20,22 +20,23 @@ export default function YearBike({ activities, year, onClose }) {
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) {
-      setCount(rides.length);
+      setElapsed(rides.length * 100);
       return;
     }
-    setCount(0);
+    setElapsed(0);
     const start = performance.now();
     let frame;
     const tick = now => {
-      const next = yearBikeCount(now - start, rides.length);
-      setCount(next);
-      if (next < rides.length) frame = requestAnimationFrame(tick);
+      const next = Math.min(rides.length * 100, Math.max(0, now - start));
+      setElapsed(next);
+      if (next < rides.length * 100) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [rides]);
 
-  const total = totals[Math.min(count, rides.length)];
+  const { count, progress } = yearBikeFrame(elapsed, rides.length);
+  const total = totals[count];
   const mappedCount = rides.filter(ride => ride.path).length;
 
   return <dialog ref={dialogRef} className={`year-bike-dialog${expanded ? " year-bike-expanded" : ""}`}
@@ -54,7 +55,9 @@ export default function YearBike({ activities, year, onClose }) {
         <svg viewBox="0 0 100 100" aria-label={`${mappedCount} mapped rides`} role="img">
           <defs><clipPath id="year-bike-circle"><circle cx="50" cy="50" r="49" /></clipPath></defs>
           <g clipPath="url(#year-bike-circle)" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {rides.slice(0, count).map((ride, index) => ride.path && <path key={index} d={ride.path}
+            {rides.slice(0, Math.min(count + 1, rides.length)).map((ride, index) => ride.path && <path key={index} d={ride.path}
+              pathLength="1" strokeDasharray={index === count ? 1 : undefined}
+              strokeDashoffset={index === count ? 1 - progress : undefined}
               className={`year-bike-route-${yearBikeRouteColor(index, count, rides.length)}`} />)}
           </g>
         </svg>

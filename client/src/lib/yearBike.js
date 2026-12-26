@@ -35,6 +35,8 @@ export function yearBikeRouteColor(index, count, total) {
   return count === total || index >= Math.floor(count / 10) * 10 ? "current" : "past";
 }
 
-export function yearBikeCount(elapsedMs, total) {
-  return Math.min(total, Math.max(0, Math.floor(elapsedMs / 100)));
+export function yearBikeFrame(elapsedMs, total) {
+  const position = Math.min(total, Math.max(0, elapsedMs / 100));
+  const count = Math.floor(position);
+  return { count, progress: position - count };
 }
