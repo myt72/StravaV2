@@ -111,7 +111,7 @@ available. Tile averages use elapsed calendar time (including today) for the
 current year and the full year for completed years; months use calendar-month
 fractions and weeks use seven days.
 The **My Year on the Bike** button opens a portrait recap for the selected year.
-It draws ride routes at ten activities per second and counts all rides, including
+It traces ride routes one at a time at ten activities per second and counts all rides, including
 those without GPS routes. The panel follows the selected units, can be maximized,
 and closes when clicked or when Escape is pressed. With reduced motion enabled,
 the completed recap is shown immediately.
