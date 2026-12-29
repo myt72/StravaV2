@@ -4,6 +4,7 @@ import { isBackfillActive, useAppData } from "../context/AppData.jsx";
 import { comma, formatDateTime } from "../lib/format.js";
 import { Card, ConfirmDialog, PageHead } from "../components/ui.jsx";
 import GarminFetch from "../components/GarminFetch.jsx";
+import AxsSync from "../components/AxsSync.jsx";
 
 function Row({ label, children }) {
   return <div className="stat-row"><span className="muted">{label}</span><span className="num">{children}</span></div>;
@@ -96,6 +97,7 @@ export default function Admin() {
       </Card>
 
       <GarminFetch />
+      <AxsSync />
 
       <div className="grid two">
         <Card title="Pull data from Strava">

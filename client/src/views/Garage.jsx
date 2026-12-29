@@ -17,6 +17,7 @@ import BikeTimeline from "../components/BikeTimeline.jsx";
 import BikeMilestones from "../components/BikeMilestones.jsx";
 import { BikeAttributePanel, useBikeAttributes } from "../components/BikeAttributes.jsx";
 import BikeSpecifications from "../components/BikeSpecifications.jsx";
+import AxsShifting from "../components/AxsShifting.jsx";
 
 const SORTS = [
   { value: "distance-desc", label: "Distance (high to low)" },
@@ -321,6 +322,9 @@ function GarageList({ bikes, activities }) {
       <CollapsibleGaragePanel title="Bikes through time">
         <BikeTimeline activities={activities} bikes={bikes.rows} embedded />
       </CollapsibleGaragePanel>
+      <CollapsibleGaragePanel title="AXS shifting">
+        <AxsShifting activities={activities} />
+      </CollapsibleGaragePanel>
       <div className="toolbar">
         <input type="search" placeholder="Search bikes…" aria-label="Search bikes" value={search} onChange={e => setSearch(e.target.value)} />
         <label className="toolbar">Sort
@@ -423,6 +427,7 @@ function BikeDetail({ bike, bikes }) {
   const { insights, bikeImages, setBikeImages, bikePhotoPrefs, getCoverPhoto } = useAppData();
   const [galleryAt, setGalleryAt] = useState(null);
   const attributes = useBikeAttributes(bike.gid);
+  const hasAxs = useAppData().raw?.axs?.bikes?.includes(bike.gid);
   const urls = bikeImages[bike.gid] || [];
   const cover = getCoverPhoto(bike.gid);
   const ins = insights.perBike[bike.gid] || {};
@@ -506,6 +511,12 @@ function BikeDetail({ bike, bikes }) {
           </table>
         </div>
       </Card>
+
+      {hasAxs && (
+        <CollapsibleGaragePanel title="AXS shifting">
+          <AxsShifting gid={bike.gid} />
+        </CollapsibleGaragePanel>
+      )}
 
       <BikeAttributePanel title="Components" section="components" attributes={attributes} />
       <BikeAttributePanel title="Geometry" section="geometry" attributes={attributes} />

@@ -11,6 +11,7 @@ import { Card, Chip, DataTable, Drawer, PageHead } from "../components/ui.jsx";
 import ActivityVideos from "../components/ActivityVideos.jsx";
 import RideFlipbook from "../components/RideFlipbook.jsx";
 import { ActivityGarmin } from "../components/GarminContext.jsx";
+import { AxsRideSummary } from "../components/AxsShifting.jsx";
 
 function FeaturedActivities({ activities, gearName, open }) {
   const units = useUnits();
@@ -68,6 +69,7 @@ function ActivityDrawer({ activity, efforts, gearName, onClose }) {
         )}
       </dl>
       <ActivityGarmin activity={activity} />
+      <AxsRideSummary activity={activity} />
       {isValidHttpUrl(activity.url) && (
         <a className="btn primary" href={activity.url} target="_blank" rel="noopener noreferrer">View on Strava</a>
       )}

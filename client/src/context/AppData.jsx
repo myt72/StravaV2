@@ -316,6 +316,23 @@ export function AppDataProvider({ children }) {
   }, [effortActive, pollSegmentEffort, load]);
 
   /* ----- admin actions ----- */
+  /* Runs beside the Strava refresh result, so a Garmin problem never turns a good refresh into a failed one. */
+  const syncAxs = useCallback(async () => {
+    try {
+      let s = await api.startAxs("refresh");
+      if (!s.running) return;
+      while (s.running && mounted.current) {
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        s = await api.fetchAxsStatus();
+      }
+      if (!mounted.current) return;
+      await load({ quiet: true });
+      if (s.failed) setNotice({ type: "error", text: `AXS sync: ${s.message}` });
+    } catch (err) {
+      setNotice({ type: "error", text: `AXS sync: ${err.message}` });
+    }
+  }, [load]);
+
   const pull = useCallback(async kind => {
     const labels = { refresh: "Refresh", resume: "Resume pull", full: "Full pull" };
     setBusy(kind);
@@ -325,6 +342,7 @@ export function AppDataProvider({ children }) {
       applyPayload(data);
       const result = { type: "success", text: data.message || `${labels[kind]} complete.` };
       setNotice(result);
+      if (kind === "refresh") void syncAxs();
       return result;
     } catch (err) {
       if (err.unauthenticated) setStatus("unauth");
@@ -334,7 +352,7 @@ export function AppDataProvider({ children }) {
     } finally {
       setBusy(null);
     }
-  }, [applyPayload]);
+  }, [applyPayload, syncAxs]);
 
   const startBackfill = useCallback(async () => {
     setBusy("start");
