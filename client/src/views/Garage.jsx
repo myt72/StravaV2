@@ -18,6 +18,7 @@ import BikeMilestones from "../components/BikeMilestones.jsx";
 import { BikeAttributePanel, useBikeAttributes } from "../components/BikeAttributes.jsx";
 import BikeSpecifications from "../components/BikeSpecifications.jsx";
 import AxsShifting from "../components/AxsShifting.jsx";
+import { summarizeAxs } from "../lib/axs.js";
 
 const SORTS = [
   { value: "distance-desc", label: "Distance (high to low)" },
@@ -28,33 +29,17 @@ const SORTS = [
   { value: "name-desc", label: "Name (Z–A)" }
 ];
 
-const typeMetrics = units => [
-  { value: "distance", label: units.metric ? "Kilometers" : "Miles" },
-  { value: "elevation", label: "Elevation" },
-  { value: "count", label: "Rides" },
-  { value: "hours", label: "Hours" }
-];
-const typeMetricValue = (row, metric, units) => (
-  metric === "distance" ? units.distance(row.distance)
-    : metric === "elevation" ? units.elevation(row.elevation)
-      : metric === "hours" ? row.hours
-        : row.count
-);
-
 const plural = (n, w) => `${comma(n)} ${w}${n === 1 ? "" : "s"}`;
-function GarageAnalytics({ activities, selectedType, onSelectType }) {
+export function GarageAnalytics({ activities, selectedType, onSelectType }) {
   const units = useUnits();
-  const TYPE_METRICS = typeMetrics(units);
   const rides = useMemo(() => activities.filter(a => a.sport_type === "Ride"), [activities]);
   const bikeTypes = useMemo(() => buildBikeTypeStats(rides, units), [rides, units]);
   const unmapped = useMemo(() => buildUnmappedBikes(rides), [rides]);
-  const [typeMetric, setTypeMetric] = usePersistentState("bikeTypeMetric", "distance");
-  const typeMax = Math.max(0, ...bikeTypes.map(row => typeMetricValue(row, typeMetric, units)));
 
   if (!rides.length) return null;
   return (
     <>
-      <Card title="Bike type comparison" right={<Segmented label="Bar metric" value={typeMetric} options={TYPE_METRICS} onChange={setTypeMetric} />}>
+      <Card title="Bike type comparison">
         <p className="hint">Select a type to filter the All bikes summary.</p>
         {bikeTypes.length ? (
           <div className="table-wrap">
@@ -64,11 +49,8 @@ function GarageAnalytics({ activities, selectedType, onSelectType }) {
                 <th scope="col">Type</th><th scope="col" className="r">Rides</th><th scope="col" className="r">{units.metric ? "Kilometers" : "Miles"}</th>
                 <th scope="col" className="r">Elevation ({units.elevUnit})</th><th scope="col" className="r">Avg ride ({units.distUnit})</th>
                 <th scope="col" className="r">{units.elevUnit} / {units.distUnit}</th><th scope="col" className="r">Avg {units.speedUnit}</th>
-                <th scope="col">{TYPE_METRICS.find(o => o.value === typeMetric).label}</th>
               </tr></thead>
-              <tbody>{bikeTypes.map(row => {
-                const value = typeMetricValue(row, typeMetric, units);
-                return (
+              <tbody>{bikeTypes.map(row => (
                   <tr key={row.type}>
                     <th scope="row" style={{ position: "static" }}><button type="button" className="cell-link" aria-pressed={selectedType === row.type} onClick={() => onSelectType(selectedType === row.type ? null : row.type)}>{row.type}</button></th>
                     <td className="r num">{comma(row.count)}</td>
@@ -77,14 +59,8 @@ function GarageAnalytics({ activities, selectedType, onSelectType }) {
                     <td className="r num">{row.avgRide.toFixed(1)}</td>
                     <td className="r num">{row.elevationPerDistance.toFixed(0)}</td>
                     <td className="r num">{row.avgSpeed > 0 ? row.avgSpeed.toFixed(1) : "—"}</td>
-                    <td className="bar-cell">
-                      <div className="bar-track" role="img" aria-label={`${row.type}: ${comma(value.toFixed(typeMetric === "count" ? 0 : 1))} ${TYPE_METRICS.find(o => o.value === typeMetric).label.toLowerCase()}`}>
-                        <div className="bar-fill" style={{ width: `${typeMax ? (value / typeMax) * 100 : 0}%` }} />
-                      </div>
-                    </td>
                   </tr>
-                );
-              })}</tbody>
+              ))}</tbody>
             </table>
           </div>
         ) : <p className="muted">No bike type data for the current filters.</p>}
@@ -198,19 +174,30 @@ function PrSegmentsDrawer({ bike, onClose }) {
   );
 }
 
-export function BikeSummary({ bikes, selectedType, onSelectType }) {
+export function BikeSummary({ bikes, selectedType, onSelectType, activities, axs }) {
   const units = useUnits();
   const [sort, setSort] = useState({ key: "distance", dir: "desc" });
   const [retiredOpen, setRetiredOpen] = usePersistentState("bikeSummaryRetiredOpen", false);
   const [combined, setCombined] = usePersistentState("bikeSummaryCombined", false);
   const [prBike, setPrBike] = useState(null);
   const selectedRows = useMemo(() => bikes.rows.filter(r => selectedType == null || r.type === selectedType), [bikes.rows, selectedType]);
-  const { rows, total } = useMemo(() => buildBikeSummaryRows(
-    Object.fromEntries(selectedRows.map(r => [r.gid, r.total])),
-    Object.fromEntries(selectedRows.map(r => [r.gid, { name: r.name }])),
-    gid => selectedRows.find(r => r.gid === gid)?.isRetired,
-    units
-  ), [selectedRows, units]);
+  const { rows, total } = useMemo(() => {
+    const result = buildBikeSummaryRows(
+      Object.fromEntries(selectedRows.map(r => [r.gid, r.total])),
+      Object.fromEntries(selectedRows.map(r => [r.gid, { name: r.name }])),
+      gid => selectedRows.find(r => r.gid === gid)?.isRetired,
+      units
+    );
+    const configured = new Set(axs?.bikes || []);
+    for (const row of result.rows) {
+      if (!configured.has(row.gid)) continue;
+      const summary = summarizeAxs(activities, axs, { bike: row.gid });
+      row.shifts = summary.withData ? summary.shifts : null;
+    }
+    const withShifts = result.rows.filter(row => row.shifts != null);
+    result.total.shifts = withShifts.length ? withShifts.reduce((sum, row) => sum + row.shifts, 0) : null;
+    return result;
+  }, [selectedRows, units, activities, axs]);
   const f1 = n => comma(n.toFixed(1));
   const f0 = n => comma(n.toFixed(0));
   const speed = n => (n > 0 ? n.toFixed(1) : "-"); // avgSpeed is already in the display unit
@@ -227,6 +214,7 @@ export function BikeSummary({ bikes, selectedType, onSelectType }) {
     { key: "time", label: "Total time", align: "r", render: r => formatHms(r.time) },
     { key: "avgTime", label: "Avg time", align: "r", render: r => formatHms(r.avgTime) },
     { key: "avgSpeed", label: `Avg speed (${units.speedUnit})`, align: "r", render: r => speed(r.avgSpeed) },
+    { key: "shifts", label: "Shifts", align: "r", render: r => r.shifts == null ? "—" : comma(r.shifts) },
     // PR counts open the list of PR segments for that bike (segmentData joined with the bike's activities).
     { key: "prs", label: "PRs", align: "r", render: r => r.gid && r.prs > 0
       ? <button type="button" className="cell-link" aria-haspopup="dialog" aria-label={`Show ${comma(r.prs)} PR segments for ${r.name}`} onClick={() => setPrBike(r)}>{comma(r.prs)}</button>
@@ -237,6 +225,7 @@ export function BikeSummary({ bikes, selectedType, onSelectType }) {
   const tableProps = { columns, rowKey: r => r.gid || "total", sort, onSortChange: setSort };
   return (
     <Card title="All bikes" right={<Segmented label="Bike summary layout" value={combined ? "combined" : "split"} options={[{ value: "split", label: "Separate" }, { value: "combined", label: "Combined" }]} onChange={value => setCombined(value === "combined")} />}>
+      <p className="hint">Shifts include imported AXS data only; a dash means no data. Totals may be incomplete.</p>
       {selectedType != null && <p>Type: <strong>{selectedType}</strong>{" "}<button type="button" className="cell-link" onClick={() => onSelectType(null)}>Show all bikes</button></p>}
       {!rows.length ? <p className="muted">No bikes match this type.</p> : combined ? (
         <DataTable {...tableProps} rows={rows} caption="All bikes summary" pinnedRows={[{ ...total, name: `Total (${rows.length} bikes)` }]} />
@@ -315,7 +304,7 @@ function GarageList({ bikes, activities }) {
         Pick a bike for its yearly history and photos, or tick “Compare” on several bikes.
       </PageHead>
       <GarageAnalytics activities={activities} selectedType={selectedType} onSelectType={setSelectedType} />
-      <BikeSummary bikes={bikes} selectedType={selectedType} onSelectType={setSelectedType} />
+      <BikeSummary bikes={bikes} selectedType={selectedType} onSelectType={setSelectedType} activities={activities} axs={raw?.axs} />
       <CollapsibleGaragePanel title="Bike milestone race">
         <BikeMilestones key={units.system} activities={raw.activities} gearName={gearName} embedded />
       </CollapsibleGaragePanel>
