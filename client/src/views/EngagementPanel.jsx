@@ -26,6 +26,12 @@ const axisTick = { fontSize: 12 };
 
 const avg = v => (v == null ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
+export function engagementChartData(periods, period, metric, perActivity) {
+  const recent = periods.slice(0, MAX_POINTS[period]);
+  if (period !== "year") recent.reverse();
+  return recent.map(p => ({ label: p.label, value: perActivity ? p[PER_KEY[metric]] : p[metric] }));
+}
+
 export default function EngagementPanel({ activities, gearName, snapshots }) {
   const units = useUnits();
   const { photoBackfill } = useAppData();
@@ -47,8 +53,7 @@ export default function EngagementPanel({ activities, gearName, snapshots }) {
   const series = useMemo(() => buildEngagementSnapshots(snapshots), [snapshots]);
 
   const chartData = useMemo(
-    () => periods.slice(0, MAX_POINTS[periodKey]).reverse()
-      .map(p => ({ label: p.label, value: perActivity ? p[PER_KEY[metricKey]] : p[metricKey] })),
+    () => engagementChartData(periods, periodKey, metricKey, perActivity),
     [periods, periodKey, metricKey, perActivity]
   );
 
