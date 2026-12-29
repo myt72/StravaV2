@@ -42,6 +42,28 @@ a server request; other cacheable static files are checked for changes before re
 The HTML and API responses, including activity data, remain uncached. Cached
 images may remain on a device until the browser clears them.
 
+## AXS shifting data
+
+Imports SRAM AXS gear changes from the Garmin FIT recording of each ride and
+shows shifts and time per rear gear on the ride, on each AXS bike's page and in
+the **AXS shifting** panel in the Garage (all years or one year, with a by-year
+table). It uses the same `GARMIN_PERSONAL_API_KEY` as Garmin wellness (below).
+
+1. On **Data & Admin → AXS shifting (from Garmin)**, tick your AXS bikes,
+   including retired ones.
+2. Choose **Backfill AXS data** once. The server lists Garmin activities, matches
+   them to Strava rides on those bikes by start time, and downloads FIT files for
+   those rides only.
+3. After that, every successful Strava refresh also imports new AXS rides
+   (rechecking the 30 days before the last sync).
+
+Rides use the bike currently assigned in Strava. If you add a bike or move older
+rides to another bike, run the backfill again. When several Garmin recordings
+match, pick one on Data & Admin. Time in gear counts while the recording timer
+runs, including stops if auto-pause is off. Rides without AXS data are reported
+as missing, not zero. Dropper post activations are not imported. Summaries are
+stored under `axs` in `cache.json`; FIT files are not kept.
+
 ## Garmin wellness
 
 The optional Garmin Connect Personal API integration fetches **daily steps,

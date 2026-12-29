@@ -17,6 +17,7 @@ const photoBackfill = require("./lib/photoBackfill");
 const { findChangedActivities } = require("./lib/activitySync");
 const { stravaActivityId } = require("./lib/stravaIds");
 const { createGarminWellness } = require("./lib/garminWellness");
+const { createAxsSync } = require("./lib/axs");
 const { staticCacheOptions } = require("./lib/staticCache");
 const { createYearEndArtRouter } = require("./lib/yearEndArt");
 
@@ -44,6 +45,16 @@ const garminWellness = createGarminWellness({
   file: require("path").join(__dirname, "garmin-wellness.json"),
   apiKey: garmin_personal_api_key,
   fetch
+});
+const axsSync = createAxsSync({
+  apiKey: garmin_personal_api_key,
+  fetch,
+  readCache: () => loadCache(),
+  persist: () => {
+    const cache = loadCache();
+    if (!cache) throw new Error("No activity cache available. Pull activities first.");
+    saveCache(cache, { skipClusters: true });
+  }
 });
 
 /* Rate limit tracking */
@@ -255,6 +266,21 @@ app.post("/api/garmin-wellness/start", requireAdmin, (req, res) => {
   }
 });
 
+app.get("/api/axs/status", requireAdmin, (req, res) => res.json(axsSync.status()));
+
+async function axsAction(res, action) {
+  try {
+    res.json(await action());
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+}
+
+app.put("/api/axs/bikes", requireAdmin, (req, res) => axsAction(res, () => axsSync.setBikes(req.body?.bikes)));
+app.post("/api/axs/start", requireAdmin, (req, res) => axsAction(res, () => axsSync.start(req.body?.mode === "refresh" ? "refresh" : "backfill")));
+app.post("/api/axs/stop", requireAdmin, (req, res) => axsAction(res, () => axsSync.stop()));
+app.post("/api/axs/match", requireAdmin, (req, res) => axsAction(res, () => axsSync.resolve(String(req.body?.activityId), String(req.body?.garminId))));
+
 /* ----------------- CACHE ----------------- */
 
 function loadCache() {
@@ -282,6 +308,9 @@ function saveCache(data, { skipClusters = false } = {}) {
       console.error("[Routes] Incremental clustering failed:", err);
     }
   }
+  // Full pulls rebuild the cache and long jobs save stale copies, so AXS data always comes from its owner.
+  const axs = axsSync.snapshot();
+  if (axs && data) data.axs = axs;
   const tmp = CACHE_FILE + ".tmp";
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
   fs.renameSync(tmp, CACHE_FILE);

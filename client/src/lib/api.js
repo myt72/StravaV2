@@ -90,6 +90,20 @@ export async function startGarminWellness(startDate) {
   return data;
 }
 
+async function axsRequest(path, method = "GET", body) {
+  const { data } = await request(`/api/axs/${path}`, {
+    method, ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+  }, adminFetch);
+  if (data.error) throw new ApiError(data.error);
+  return data;
+}
+
+export const fetchAxsStatus = () => axsRequest("status");
+export const saveAxsBikes = bikes => axsRequest("bikes", "PUT", { bikes });
+export const startAxs = mode => axsRequest("start", "POST", { mode });
+export const stopAxs = () => axsRequest("stop", "POST");
+export const matchAxsRide = (activityId, garminId) => axsRequest("match", "POST", { activityId, garminId });
+
 export async function fetchPrBackfillStatus() {
   const { data } = await request("/api/pr-backfill/status", undefined, adminFetch);
   return data.prBackfill;
