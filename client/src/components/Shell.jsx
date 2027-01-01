@@ -12,7 +12,7 @@ export const NAV = [
   { id: "dashboard", label: "Dashboard", hidden: true },
   { id: "dashboard-explore", label: "Dashboard 2", hidden: true },
   { id: "overview", label: "Overview" },
-  { id: "year-end", label: "Year in Review", decemberOnly: true },
+  { id: "year-end", label: "Year in Review" },
   { id: "trends", label: "Trends" },
   { id: "patterns", label: "Patterns" },
   { id: "records", label: "Records" },
@@ -60,7 +60,7 @@ export function navFor(themeId) {
 }
 
 export function visibleNavFor(themeId, date = new Date()) {
-  return navFor(themeId).filter(item => !item.hidden && (!item.decemberOnly || date.getMonth() === 11));
+  return navFor(themeId).filter(item => !item.hidden);
 }
 
 function ProfileLink() {
